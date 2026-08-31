@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v1.1 — 2026-08-31
+
+- 重制示例 `skeletons-pilot`:《一双跑鞋的 42 公里》——四类骨架按当前工艺全部重做
+  (OKLCH token、SlowMo 运镜、词块遮罩、count-up reveal、clip 显隐契约、split 纯图形双色、
+  re-layout B 挪位、inverse zoom 收尾);PLAYBOOK 新增素材 ID 下载坑。
+- README 面向公开发布重写(无本地路径)。
+
 ## v1.0 — 2026-08-30
 
 首个打包版本。源自内部视频工作区长期沉淀的 motion-recipes 技能。

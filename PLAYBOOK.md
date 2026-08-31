@@ -56,6 +56,7 @@
 | renders/ 多版本并存 | `ls renders/2*.mp4 | head -1` 取字典序**最旧**——audit/交付用带 bug 的旧版（两部片中招） | 一律 `ls -t | head -1`（mtime 最新）；渲染后先 cp review 再清理旧版 |
 | headless Edge 截图对相同 file:// URL 走磁盘缓存 | 改了 index/preview 但截图"纹丝不动"，以为修复无效（tea 印章三连坑） | URL 加时间戳参数：`preview.html?ts=<毫秒>&t=3` 或 `--disable-application-cache` |
 | Edge headless `--screenshot` 写相对路径 | 报 0x5 拒绝访问——headless 进程 CWD 不是 shell CWD | `--screenshot` 一律给绝对 Windows 路径（`D:\...\k3.png`） |
+| 凭记忆拼 Unsplash 图片 ID | CDN 返回 29 字节 `<html><body>404</body></html>`,文件存在但全黑 | 搜索摘要里的 ID 必须**整串复制**;下载后先 `stat` 体积(<1KB 即 404)再目检 |
 | preview / check 会向 index.html 注入 `data-hf-id` | **每次编辑前重读文件**，oldString 必须含注入后的属性 |
 | preview 服务与编辑并发改 index.html | 编辑前 `preview --stop` |
 | 终端窗口/进程关不掉 | `preview --stop` + 杀 chrome-headless-shell 与 hyperframes 的 node（别杀用户自己的 msedge） |
