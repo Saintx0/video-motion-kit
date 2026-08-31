@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>配方巡礼 RECIPES · 1080×1920</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/EasePack.min.js"></script>
+<style>
+@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"); font-display:swap; }
+@font-face { font-family:"Source Han Serif SC"; src:local("Source Han Serif SC"), local("Noto Serif SC"); font-display:swap; }
+@font-face { font-family:"Bahnschrift"; src:local("Bahnschrift"); font-display:swap; }
+@font-face { font-family:"Consolas"; src:local("Consolas"); font-display:swap; }
+@font-face { font-family:"DengXian Light"; src:local("DengXian Light"); font-display:swap; }
+@font-face { font-family:"DengXian"; src:local("DengXian"); font-display:swap; }
+@font-face { font-family:"Microsoft YaHei"; src:local("Microsoft YaHei"); font-display:swap; }
+@font-face { font-family:"Segoe UI"; src:local("Segoe UI"); font-display:swap; }
+:root{
+  --bg:#0B0F14; --ink:#EDF3F6; --dim:#93A8B4;
+  --cy:#57D7E8; --amb:#F0B35C; --line:rgba(87,215,232,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:"Noto Serif SC","Source Han Serif SC","Microsoft YaHei",serif;color:var(--ink)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+.num{font-family:"Bahnschrift","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.mono{font-family:"Consolas","Bahnschrift",monospace;letter-spacing:.08em}
+
+/* ==== 固定层:图纸网格 + 纸带 + 角标 ==== */
+#paper{position:absolute;inset:0;z-index:0;
+  background:
+    repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 96px),
+    repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 96px),
+    repeating-linear-gradient(0deg,rgba(87,215,232,.05) 0 1px,transparent 1px 24px),
+    repeating-linear-gradient(90deg,rgba(87,215,232,.05) 0 1px,transparent 1px 24px),
+    var(--bg)}
+#tint{position:absolute;inset:0;z-index:1;opacity:0;background:radial-gradient(120% 90% at 50% 40%,rgba(240,179,92,.14),transparent 70%)}
+#stage-vignette{position:absolute;inset:0;z-index:40;
+  background:radial-gradient(135% 112% at 50% 46%,transparent 66%,rgba(3,6,9,.55) 100%)}
+.dither{position:absolute;inset:0;z-index:41;opacity:.03;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23d)' opacity='.5'/%3E%3C/svg%3E")}
+.grain{position:absolute;inset:0;z-index:42;opacity:.07;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+#tape-top{position:absolute;left:8%;right:8%;top:56px;height:4px;z-index:50;display:flex;gap:12px}
+#tape-top i{flex:1;height:4px;background:rgba(147,168,180,.35);transform-origin:center center;will-change:transform}
+#corner{position:absolute;left:8%;top:88px;z-index:50;height:40px}
+#corner span{position:absolute;left:0;top:0;font-family:"Consolas",monospace;font-size:30px;
+  letter-spacing:.12em;color:var(--dim);opacity:0;white-space:nowrap}
+#corner span b{color:var(--cy);font-weight:400}
+#meta-br{position:absolute;right:8%;top:88px;z-index:50;font-family:"Consolas",monospace;
+  font-size:30px;letter-spacing:.1em;color:var(--dim)}
+
+/* ==== clip 公共件 ==== */
+.clip{position:absolute;inset:0;opacity:0;visibility:hidden;will-change:transform}
+#c0{opacity:1;visibility:visible}
+.clip .scene{position:absolute;inset:0;overflow:hidden}
+.kicker{font-family:"DengXian Light","DengXian",sans-serif;font-size:34px;letter-spacing:.2em;color:var(--dim)}
+.kicker b{color:var(--cy);font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:700;letter-spacing:.06em}
+.headline{font-size:84px;line-height:1.24;font-weight:900}
+.hl{color:var(--amb)}
+.note{font-size:34px;line-height:1.6;color:var(--dim);letter-spacing:.04em}
+.spec{position:absolute;left:8%;bottom:6%;display:inline-flex;align-items:center;gap:14px;
+  padding:14px 20px;border:1px solid rgba(87,215,232,.35);
+  background:rgba(11,15,20,.66);font-family:"Consolas",monospace;font-size:30px;
+  letter-spacing:.08em;color:var(--ink)}
+.spec i{font-style:normal;color:var(--cy)}
+.ph{position:absolute;inset:0;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.62) contrast(1.06) brightness(.74);will-change:transform}
+.scrim{position:absolute;inset:0}
+.msk{overflow:hidden;display:block}
+.glass{border:1px solid rgba(87,215,232,.35);background:linear-gradient(160deg,rgba(20,28,36,.72),rgba(11,15,20,.5));
+  box-shadow:inset 0 1px 0 rgba(237,243,246,.12),0 8px 32px rgba(2,5,8,.5)}
+
+/* ==== c0 砸场钩子 ==== */
+#c0 .slam{position:absolute;left:0;right:0;top:38%;height:130px;text-align:center}
+#c0 .slam span{position:absolute;left:0;right:0;top:0;font-size:104px;font-weight:900;letter-spacing:.08em;opacity:0}
+#c0 .ttl{position:absolute;left:0;right:0;top:44%;text-align:center;opacity:0}
+#c0 .ttl .t{font-size:128px;font-weight:900;letter-spacing:.1em;display:block}
+#c0 .ttl .t em{font-style:normal;color:var(--cy)}
+#c0 .ttl .s{display:block;margin-top:20px;font-family:"Consolas",monospace;font-size:32px;
+  letter-spacing:.4em;color:var(--dim)}
+
+/* ==== c1 迷你滚动相机 ==== */
+#c1-k{position:absolute;left:8%;top:12.5%}
+#c1 .frame{position:absolute;left:6%;right:6%;top:19%;height:1160px;overflow:hidden;border:1px solid rgba(87,215,232,.4)}
+#c1 .mini{position:absolute;top:0;left:0;width:1080px;height:3800px;will-change:transform}
+#c1 .mblock{position:absolute;left:0;width:1080px;height:1550px}
+#c1 #m1{top:0}#c1 #m2{top:2250px}
+#c1 .mblock .copy{position:absolute;left:8%;bottom:16%;max-width:80%}
+#c1 .mblock .copy h3{font-size:72px;font-weight:900;line-height:1.3;margin-top:44px}
+#c1 .mspacer{position:absolute;left:0;top:1550px;width:1080px;height:700px;text-align:center}
+#c1 .mspacer i{position:absolute;left:0;right:0;top:50%;height:180px;margin-top:-90px;
+  font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:800;font-size:180px;line-height:180px;
+  color:rgba(87,215,232,.1);-webkit-text-stroke:2px rgba(87,215,232,.14)}
+#c1 .mchip{position:absolute;right:24px;top:24px;padding:10px 16px;font-family:"Consolas",monospace;
+  font-size:30px;color:var(--cy)}
+#c1 .mspec{position:absolute;left:0;right:0;bottom:4.5%;text-align:center;
+  font-family:"Consolas",monospace;font-size:32px;color:var(--dim);letter-spacing:.1em}
+#c1 .mspec b{color:var(--amb);font-weight:400}
+
+/* ==== c2 同世界重排 A ==== */
+#c2 .board{position:absolute;left:50%;top:46%;width:640px;margin-left:-320px;padding:44px 40px;text-align:center;opacity:0}
+#c2 .row{position:relative;height:190px}
+#c2 .row .rk{font-family:"DengXian Light","DengXian",sans-serif;font-size:34px;letter-spacing:.2em;color:var(--dim)}
+#c2 .row .rv{font-size:120px;font-weight:800;line-height:1.2;display:block}
+#c2 .row .rv i{font-style:normal;font-size:56px;color:var(--cy)}
+#c2 #c2-rowB{visibility:hidden}
+
+/* ==== c3 count + bars ==== */
+#c3 .bigwrap{position:absolute;left:8%;top:22%;max-width:84%}
+#c3 .big{font-size:230px;font-weight:800;line-height:1;display:inline-block;transform-origin:left bottom;opacity:0}
+#c3 .big i{font-style:normal;font-size:90px;color:var(--cy)}
+#c3 .unit{font-size:38px;color:var(--dim);letter-spacing:.14em;margin-top:20px}
+#c3 .bars{position:absolute;left:8%;right:8%;top:52%;display:flex;flex-direction:column;gap:40px}
+#c3 .brow{display:flex;align-items:center;gap:20px}
+#c3 .blab{width:220px;font-size:34px;color:var(--dim);flex:none}
+#c3 .track{position:relative;height:54px;flex:1;background:rgba(237,243,246,.07)}
+#c3 .fill{position:absolute;left:0;top:0;bottom:0;transform-origin:left center}
+#c3 #c3-fa{width:100%;background:linear-gradient(90deg,#1B5E6E,var(--cy))}
+#c3 #c3-fb{width:43%;background:linear-gradient(90deg,#6E5326,var(--amb))}
+#c3 .bval{width:130px;font-size:34px;flex:none}
+
+/* ==== c4 圈层 + 词块 ==== */
+#c4 .rings{position:absolute;left:50%;top:20%;width:640px;height:640px;margin-left:-320px}
+#c4 .rings circle{fill:none;stroke-linecap:round}
+#c4 .r1{stroke:rgba(237,243,246,.3);stroke-width:3}
+#c4 .r2{stroke:rgba(87,215,232,.5);stroke-width:5}
+#c4 .r3{stroke:var(--cy);stroke-width:7}
+#c4 .r4{stroke:var(--amb);stroke-width:7}
+#c4 .quote{position:absolute;left:0;right:0;top:66%;text-align:center}
+#c4 .quote .msk span{display:block;font-size:56px;font-weight:900;letter-spacing:.1em;line-height:1.7}
+
+/* ==== c5 浮窗挪位 ==== */
+#c5 .card{position:absolute;left:10%;top:16%;width:440px;height:440px;padding:36px;opacity:0;will-change:transform}
+#c5-cbody{will-change:opacity}
+#c5 .card .ck{font-family:"Consolas",monospace;font-size:30px;color:var(--cy);letter-spacing:.12em}
+#c5 .card h3{font-size:56px;font-weight:900;line-height:1.35;margin-top:18px}
+#c5 .card p{font-size:30px;color:var(--dim);margin-top:16px;line-height:1.55}
+#c5 .cursor{position:absolute;left:0;top:0;width:110px;height:110px;border:3px solid var(--amb);
+  border-radius:50%;opacity:0;will-change:transform}
+#c5 .cursor i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--amb)}
+
+/* ==== c6 色彩叙事 ==== */
+#c6 .grade{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;will-change:opacity}
+#c6 #g-cy{background:radial-gradient(110% 80% at 50% 30%,rgba(87,215,232,.34),transparent 70%)}
+#c6 #g-am{background:radial-gradient(110% 80% at 50% 45%,rgba(240,179,92,.38),transparent 70%)}
+#c6 #g-mg{background:radial-gradient(110% 80% at 50% 60%,rgba(224,94,180,.36),transparent 70%)}
+#c6 .copy{position:absolute;left:8%;bottom:18%;max-width:84%}
+#c6 .glines{position:absolute;right:8%;top:14%;text-align:right}
+#c6 .glines span{display:block;font-family:"Consolas",monospace;font-size:30px;letter-spacing:.14em;
+  color:rgba(147,168,180,.5);margin-top:14px}
+#c6 .glines span.on{color:var(--cy)}
+
+/* ==== c7 bento ==== */
+#c7 .bento{position:absolute;left:8%;right:8%;top:26%;bottom:26%;display:flex;flex-wrap:wrap;gap:24px}
+#c7 .cell{width:calc(50% - 12px);height:calc(50% - 12px);padding:32px;opacity:0;will-change:transform,opacity}
+#c7 .cell .ck{font-family:"Consolas",monospace;font-size:30px;color:var(--cy);letter-spacing:.1em}
+#c7 .cell .cv{margin-top:24px}
+#c7 #c7-n{font-size:110px;font-weight:800;line-height:1.1;display:inline-block;opacity:0;transform-origin:left bottom}
+#c7 #c7-n i{font-style:normal;font-size:52px;color:var(--cy)}
+#c7 #c7-bar{position:relative;height:40px;background:rgba(237,243,246,.07);margin-top:40px}
+#c7 #c7-barf{position:absolute;left:0;top:0;bottom:0;width:72%;transform-origin:left center;
+  background:linear-gradient(90deg,#1B5E6E,var(--cy))}
+#c7 .ring{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px}
+#c7 .ring circle{fill:none;stroke:var(--amb);stroke-width:6;stroke-linecap:round}
+#c7 #c7-chip{display:inline-block;margin-top:44px;padding:14px 22px;font-family:"Consolas",monospace;
+  font-size:30px;color:var(--ink)}
+
+/* ==== c8 3D 翻转 ==== */
+#c8 .kicker{position:absolute;left:0;right:0;top:16%;text-align:center}
+#c8 .flipwrap{position:absolute;left:50%;top:34%;width:680px;height:820px;margin-left:-340px;perspective:1200px}
+#c8 .flip{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+#c8 .face{position:absolute;inset:0;padding:56px;backface-visibility:hidden;display:flex;
+  flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:28px}
+#c8 .face.back{transform:rotateY(180deg);opacity:0}
+#c8 .face h3{font-size:76px;font-weight:900;line-height:1.4}
+#c8 .face .fl{font-family:"Consolas",monospace;font-size:32px;color:var(--cy);letter-spacing:.2em}
+#c8 .face ul{list-style:none;text-align:left}
+#c8 .face li{font-size:36px;line-height:2;color:var(--ink)}
+#c8 .face li b{color:var(--amb);font-weight:900;font-family:"Consolas",monospace;font-size:30px;margin-right:16px}
+
+/* ==== c9 收尾 ==== */
+#c9 .ph img{opacity:.34}
+#c9 .ttl{position:absolute;left:0;right:0;top:34%;text-align:center;opacity:0}
+#c9 .ttl .t{font-size:120px;font-weight:900;letter-spacing:.1em;display:block}
+#c9 .ttl .t em{font-style:normal;color:var(--cy)}
+#c9 .ttl .s{display:block;margin-top:18px;font-family:"Consolas",monospace;font-size:32px;letter-spacing:.42em;color:var(--dim)}
+#c9 .wall{position:absolute;left:10%;right:10%;top:52%;display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+#c9 .wall span{padding:16px 24px;border:1px solid rgba(87,215,232,.3);background:rgba(11,15,20,.6);
+  font-size:30px;letter-spacing:.06em;opacity:0}
+#c9 .gl{position:absolute;left:50%;top:78%;width:260px;height:3px;margin-left:-130px;
+  background:linear-gradient(90deg,transparent,var(--cy),transparent);transform:scaleX(0);transform-origin:center center}
+#c9 .end{position:absolute;left:0;right:0;top:84%;text-align:center;font-family:"Consolas",monospace;
+  font-size:30px;letter-spacing:.2em;color:var(--dim);opacity:0}
+</style>
+
+<style id="pv-style">
+  html, body { width: 100% !important; height: 100% !important; overflow: hidden !important; }
+  body { background: #05070D; display: flex; flex-direction: column; }
+  #pv-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #pv-stage { flex: none; overflow: hidden; border-radius: 28px;
+              box-shadow: 0 0 0 10px #1B2333, 0 30px 80px rgba(0,0,0,.6); }
+  #pv-stage > #root { transform-origin: top left; }
+  #pv-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+            background: #0B1220; border-top: 1px solid #1E2A44; color: #E2E8F0;
+            font: 13px/1 Consolas, "Microsoft YaHei", monospace; }
+  .pv-btn { padding: 7px 14px; border: 1px solid #2A3A5C; border-radius: 8px; background: #101A30;
+            color: #E2E8F0; cursor: pointer; font: inherit; white-space: nowrap; }
+  .pv-btn:hover { background: #1A2A4A; }
+  .pv-btn.primary { background: #D8B45A; border-color: #D8B45A; color: #0A0E1A; font-weight: 700; }
+  #pv-slider { flex: 1; accent-color: #D8B45A; }
+  .pv-chip { padding: 5px 9px; border: 1px solid #2A3A5C; border-radius: 999px; background: transparent;
+             color: #9FB0D0; cursor: pointer; font: inherit; font-size: 12px; }
+  .pv-chip:hover { color: #F5F2E9; border-color: #D8B45A; }
+  #pv-time { min-width: 110px; text-align: center; color: #D8B45A; }
+  #pv-hint { color: #6C7A96; font: 12px/1 Consolas, monospace; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-preview-id="main" data-start="0" data-duration="50" data-width="1080" data-height="1920">
+  <div id="paper" data-stage-bg></div>
+  <div id="tint"></div>
+
+  <!-- c0 砸场钩子 -->
+  <div id="c0" class="clip" data-track-index="0" data-start="0" data-duration="4.2">
+    <div class="scene">
+      <div class="slam msk"><span id="w1">滚动相机</span><span id="w2">同世界重排</span><span id="w3">反呆板配方</span></div>
+      <div class="ttl" id="c0-ttl">
+        <span class="t">配方<em>巡礼</em></span>
+        <span class="s">RECIPES · A FIELD REEL</span>
+      </div>
+      <span class="spec" id="c0-spec" style="left:50%;transform:translateX(-50%);opacity:0"><i>10</i> 项手艺 · <i>50</i> 秒</span>
+    </div>
+  </div>
+
+  <!-- c1 滚动相机(迷你) -->
+  <div id="c1" class="clip" data-track-index="0" data-start="4.2" data-duration="7">
+    <div class="scene">
+      <p class="kicker" id="c1-k">转场 = <b>一台连续的摄影机</b></p>
+      <div class="frame">
+        <div class="mini" id="c1-mini">
+          <div class="mblock" id="m1">
+            <div class="ph"><img src="assets/ph-scroll.jpg" alt="" data-layout-allow-overflow></div>
+            <div class="scrim" style="background:linear-gradient(0deg,rgba(11,15,20,.85) 16%,rgba(11,15,20,.2) 50%,transparent 78%)"></div>
+            <div class="copy" id="c1-cp1"><p class="kicker">STOP 1 · 地表下 12 KM</p>
+              <h3 id="c1-h1">光从这里<br>开始消失</h3></div>
+            <div class="mchip glass" id="c1-mc1">DEPTH -12.26 KM</div>
+          </div>
+          <div class="mspacer"><i data-layout-allow-overflow>-12 KM</i></div>
+          <div class="mblock" id="m2">
+            <div class="ph"><img src="assets/ph-lava.jpg" alt="" data-layout-allow-overflow></div>
+            <div class="scrim" style="background:linear-gradient(180deg,rgba(11,15,20,.7) 8%,rgba(11,15,20,.15) 46%,rgba(11,15,20,.82) 92%)"></div>
+            <div class="copy" id="c1-cp2" style="opacity:0"><p class="kicker">STOP 2 · 2890 KM</p>
+              <h3>岩石的尽头<br><span class="hl">铁水开始</span></h3></div>
+            <div class="mchip glass" id="c1-mc2" style="opacity:0">DEPTH -2890 KM</div>
+          </div>
+        </div>
+      </div>
+      <p class="mspec" id="c1-ms" style="opacity:0">SCROLL-CAM · 冲刺 <b>power1.in</b> → 进站 <b>expo.out</b> · C¹ 接缝</p>
+    </div>
+  </div>
+
+  <!-- c2 同世界重排 A -->
+  <div id="c2" class="clip" data-track-index="0" data-start="11.2" data-duration="5.2">
+    <div class="scene">
+      <div class="ph"><img src="assets/ph-pour.jpg" alt="" data-layout-allow-overflow></div>
+      <div class="scrim" style="background:linear-gradient(180deg,rgba(11,15,20,.62) 12%,rgba(11,15,20,.28) 52%,rgba(11,15,20,.8) 94%)"></div>
+      <p class="kicker" id="c2-k" style="position:absolute;left:0;right:0;top:14%;text-align:center;opacity:0">「PPT 平滑」的正解 · <b>环境不动</b></p>
+      <div class="board glass" id="c2-board">
+        <div class="row" id="c2-rowA"><p class="rk">热萃 · 手冲注水</p><span class="rv num">1:15</span></div>
+        <div class="row" id="c2-rowB"><p class="rk">冰萃 · 浓缩置换</p><span class="rv num">1:<i>8</i></span></div>
+      </div>
+      <span class="spec" id="c2-spec" style="opacity:0"><i>RE-LAYOUT A</i> 容器不动 · 内容换血</span>
+    </div>
+  </div>
+
+  <!-- c3 count + bars -->
+  <div id="c3" class="clip" data-track-index="0" data-start="16.4" data-duration="4.8">
+    <div class="scene">
+      <div class="bigwrap">
+        <p class="kicker" id="c3-k" style="opacity:0">配方库 · 全部经过渲染验证</p>
+        <div style="margin-top:20px"><span class="big num" id="c3-big">0<i>份</i></span></div>
+        <p class="unit" id="c3-unit" style="opacity:0">配方文档 · references</p>
+      </div>
+      <div class="bars" id="c3-bars" style="opacity:0">
+        <div class="brow"><span class="blab">配方文档</span><span class="track"><i class="fill" id="c3-fa"></i></span><span class="bval num">14</span></div>
+        <div class="brow"><span class="blab">验证成片</span><span class="track"><i class="fill" id="c3-fb"></i></span><span class="bval num">6</span></div>
+      </div>
+      <p class="note" id="c3-note" style="position:absolute;left:8%;bottom:16%;opacity:0">文档 ↓ 逐条来自成片复盘 · 不写没验证过的配方</p>
+      <span class="spec" id="c3-spec" style="opacity:0"><i>COUNT-UP + BARS</i> 数字必须动起来</span>
+    </div>
+  </div>
+
+  <!-- c4 圈层 + 词块 -->
+  <div id="c4" class="clip" data-track-index="0" data-start="21.2" data-duration="4.6">
+    <div class="scene">
+      <svg class="rings" viewBox="0 0 640 640">
+        <circle class="r1" cx="320" cy="320" r="292" stroke-dasharray="1835" stroke-dashoffset="1835"/>
+        <circle class="r2" cx="320" cy="320" r="216" stroke-dasharray="1357" stroke-dashoffset="1357"/>
+        <circle class="r3" cx="320" cy="320" r="152" stroke-dasharray="955"  stroke-dashoffset="955"/>
+        <circle class="r4" cx="320" cy="320" r="58"  stroke-dasharray="364"  stroke-dashoffset="364"/>
+      </svg>
+      <div class="quote">
+        <span class="msk"><span id="c4-q1" style="opacity:0">让图形先开口</span></span>
+        <span class="msk"><span id="c4-q2" style="opacity:0">文字只做<em class="hl" style="font-style:normal">注解</em></span></span>
+      </div>
+      <span class="spec" id="c4-spec" style="opacity:0"><i>DRAW-ON</i> 圈层 + 词块遮罩升起</span>
+    </div>
+  </div>
+
+  <!-- c5 浮窗挪位 + 大光标 -->
+  <div id="c5" class="clip" data-track-index="0" data-start="25.8" data-duration="5.2">
+    <div class="scene">
+      <div class="ph"><img src="assets/ph-street.jpg" alt="" data-layout-allow-overflow></div>
+      <div class="scrim" style="background:linear-gradient(180deg,rgba(11,15,20,.5) 8%,rgba(11,15,20,.2) 50%,rgba(11,15,20,.78) 94%)"></div>
+      <p class="kicker" id="c5-k" style="position:absolute;left:8%;top:11%;opacity:0">关注点迁移 · <b>浮窗跟着走</b></p>
+      <div class="card glass" id="c5-card">
+        <div id="c5-cbody">
+          <p class="ck" id="c5-ck">FOCUS 01 · 招牌</p>
+          <h3 id="c5-ch">夜景的视觉锚点<br>在光源</h3>
+          <p id="c5-cp">卡片挪位 = 同一世界重排;内容随位置换血</p>
+        </div>
+      </div>
+      <div class="cursor" id="c5-cur"><i></i></div>
+      <span class="spec" id="c5-spec" style="opacity:0"><i>RE-LAYOUT B</i> 挪位 + 玻璃卡 + 大光标</span>
+    </div>
+  </div>
+
+  <!-- c6 色彩叙事 -->
+  <div id="c6" class="clip" data-track-index="0" data-start="31" data-duration="5">
+    <div class="scene">
+      <div class="ph"><img src="assets/ph-lava2.jpg" alt="" data-layout-allow-overflow style="filter:saturate(.7) contrast(1.05) brightness(.62)"></div>
+      <div class="grade" id="g-cy"></div>
+      <div class="grade" id="g-am"></div>
+      <div class="grade" id="g-mg"></div>
+      <div class="copy">
+        <p class="kicker" id="c6-k" style="opacity:0">一条色相 · 讲完全片</p>
+        <h2 class="headline" id="c6-h" style="opacity:0;margin-top:18px">色彩就是<span class="hl">叙事</span></h2>
+      </div>
+      <div class="glines" id="c6-g">
+        <span id="gl1">GRADE · CYAN</span><span id="gl2">GRADE · AMBER</span><span id="gl3">GRADE · MAGENTA</span>
+      </div>
+      <span class="spec" id="c6-spec" style="opacity:0"><i>COLOR STORY</i> grade 三拍叠化 · KB SlowMo</span>
+    </div>
+  </div>
+
+  <!-- c7 bento -->
+  <div id="c7" class="clip" data-track-index="0" data-start="36" data-duration="4.4">
+    <div class="scene">
+      <p class="kicker" id="c7-k" style="position:absolute;left:8%;top:15%;opacity:0">信息并列 · <b>bento 即节奏</b></p>
+      <div class="bento">
+        <div class="cell glass" id="cellA"><p class="ck">COUNT-UP</p>
+          <div class="cv"><span class="num" id="c7-n">0<i>%</i></span></div></div>
+        <div class="cell glass" id="cellB"><p class="ck">BAR</p>
+          <div class="cv"><span id="c7-bar"><i id="c7-barf"></i></span></div></div>
+        <div class="cell glass" id="cellC"><p class="ck">RING</p>
+          <svg class="ring" viewBox="0 0 240 240"><circle id="c7-ring" cx="120" cy="120" r="92" stroke-dasharray="578" stroke-dashoffset="578" transform="rotate(-90 120 120)"/></svg></div>
+        <div class="cell glass" id="cellD"><p class="ck">CHIP</p>
+          <span id="c7-chip" class="glass">到站脉冲 · 转场即内容</span></div>
+      </div>
+      <span class="spec" id="c7-spec" style="opacity:0"><i>BENTO</i> 2×2 · 错峰 + 各自循环</span>
+    </div>
+  </div>
+
+  <!-- c8 3D 翻转 -->
+  <div id="c8" class="clip" data-track-index="0" data-start="40.4" data-duration="4.6">
+    <div class="scene">
+      <p class="kicker" id="c8-k" style="opacity:0">翻面即转场 · <b>perspective 1200px</b></p>
+      <div class="flipwrap">
+        <div class="flip" id="c8-flip">
+          <div class="face glass front">
+            <p class="fl">TRANSITIONS</p>
+            <h3>转场二十式</h3>
+            <p class="fl" style="color:var(--dim)">六大族 · 一个选型算法</p>
+          </div>
+          <div class="face glass back">
+            <ul>
+              <li><b>01</b>硬切</li><li><b>02</b>光学溶解</li><li><b>03</b>机械擦除</li>
+              <li><b>04</b>运镜</li><li><b>05</b>世界连续</li><li><b>06</b>音频桥</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <span class="spec" id="c8-spec" style="opacity:0"><i>ROTATE-Y</i> 背面即新世界</span>
+    </div>
+  </div>
+
+  <!-- c9 zoom-through 收尾 -->
+  <div id="c9" class="clip" data-track-index="0" data-start="45" data-duration="5">
+    <div class="scene">
+      <div class="ph"><img src="assets/ph-galaxy.jpg" alt="" data-layout-allow-overflow></div>
+      <div class="scrim" style="background:linear-gradient(180deg,rgba(11,15,20,.72) 10%,rgba(11,15,20,.3) 50%,rgba(11,15,20,.85) 92%)"></div>
+      <div class="ttl" id="c9-ttl">
+        <span class="t">配方<em>巡礼</em></span>
+        <span class="s">RECIPES · KEEP SHOOTING</span>
+      </div>
+      <div class="wall" id="c9-wall">
+        <span>滚动相机</span><span>同世界重排</span><span>元素接力</span><span>count-up</span>
+        <span>条形对比</span><span>圈层 draw-on</span><span>词块遮罩</span><span>浮窗挪位</span>
+        <span>色彩叙事</span><span>bento 并列</span><span>3D 翻转</span><span>zoom-through</span>
+      </div>
+      <i class="gl" id="c9-gl"></i>
+      <p class="end" id="c9-end">别做成 PPT · 反呆板十条仍在审计</p>
+    </div>
+  </div>
+
+  <div id="stage-vignette"></div>
+  <div class="dither"></div>
+  <div class="grain"></div>
+  <div id="tape-top"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="corner">
+    <span><b>RECIPES 01/10</b> 砸场钩子</span><span><b>RECIPES 02/10</b> 滚动相机</span>
+    <span><b>RECIPES 03/10</b> 同世界重排</span><span><b>RECIPES 04/10</b> 计数与条形</span>
+    <span><b>RECIPES 05/10</b> 圈层与词块</span><span><b>RECIPES 06/10</b> 浮窗挪位</span>
+    <span><b>RECIPES 07/10</b> 色彩叙事</span><span><b>RECIPES 08/10</b> bento 并列</span>
+    <span><b>RECIPES 09/10</b> 3D 翻转</span><span><b>RECIPES 10/10</b> zoom 收尾</span>
+  </div>
+  <p id="meta-br">50S · 1080×1920 · 30FPS</p>
+
+  <!-- 元素接力:飞行 chip(c2→c3) -->
+  <span class="spec glass" id="relay" style="left:50%;margin-left:-160px;top:880px;opacity:0;will-change:transform"><i>1:8</i> 冰萃</span>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var tl = gsap.timeline({ paused: true });
+  var SLOW = "slow(0.75, 0.5, false)";
+  var $ = function (s) { return document.querySelector(s); };
+
+  /* ========== 初始态 ========== */
+  tl.set(["#w1", "#w2", "#w3"], { yPercent: 115 }, 0);
+  tl.set("#c0-ttl", { y: 40 }, 0);
+  tl.set("#c1-mini", { y: 0 }, 0);
+  tl.set("#c3-fa", { scaleX: 0 }, 0);
+  tl.set("#c3-fb", { scaleX: 0 }, 0);
+  tl.set("#c5-card", { x: 0, y: 0 }, 0);
+  tl.set("#c5-cur", { x: 120, y: 480 }, 0);
+  tl.set("#c7-barf", { scaleX: 0 }, 0);
+  tl.set("#relay", { x: 0, y: 0 }, 0);
+
+  /* ========== 段号角标 + 顶部纸带(贯穿载体,10 段确定性切换) ========== */
+  var SEG = [0, 4.2, 11.2, 16.4, 21.2, 25.8, 31.0, 36.0, 40.4, 45.0];
+  var spans = document.querySelectorAll("#corner span");
+  var ticks = document.querySelectorAll("#tape-top i");
+  tl.set(spans[0], { autoAlpha: 1 }, 0);
+  tl.set(ticks[0], { scaleY: 1.9 }, 0);
+  tl.set(ticks[0], { transformOrigin: "center center" }, 0);
+  for (var sI = 1; sI < SEG.length; sI++) {
+    (function (i) {
+      tl.set(spans[i - 1], { autoAlpha: 0 }, SEG[i]);
+      tl.set(spans[i], { autoAlpha: 1 }, SEG[i]);
+      tl.to(ticks[i - 1], { scaleY: 1, duration: 0.2 }, SEG[i]);
+      tl.to(ticks[i], { scaleY: 1.9, duration: 0.2 }, SEG[i]);
+    })(sI);
+  }
+
+  /* ========== clip 窗口显隐(逐 clip 契约:时间轴自管;c0 由 CSS 直显) ========== */
+  [["#c1", 4.2, 7], ["#c2", 11.2, 5.2], ["#c3", 16.4, 4.8], ["#c4", 21.2, 4.6],
+   ["#c5", 25.8, 5.2], ["#c6", 31, 5], ["#c7", 36, 4.4], ["#c8", 40.4, 4.6], ["#c9", 45, 5]
+  ].forEach(function (c) {
+    tl.set(c[0], { autoAlpha: 1 }, c[1]);
+    tl.set(c[0], { autoAlpha: 0 }, c[1] + c[2]);
+  });
+  tl.set("#c0", { autoAlpha: 0 }, 4.2);
+
+  /* ========== c0(0–4.2)词块快闪 + 标题 ========== */
+  tl.to("#w1", { yPercent: 0, autoAlpha: 1, duration: 0.16, ease: "expo.out", immediateRender: false }, 0.3);
+  tl.to("#w1", { yPercent: -115, duration: 0.14, ease: "power2.in" }, 0.84);
+  tl.to("#w2", { yPercent: 0, autoAlpha: 1, duration: 0.16, ease: "expo.out", immediateRender: false }, 0.92);
+  tl.to("#w2", { yPercent: -115, duration: 0.14, ease: "power2.in" }, 1.46);
+  tl.to("#w3", { yPercent: 0, autoAlpha: 1, duration: 0.16, ease: "expo.out", immediateRender: false }, 1.54);
+  tl.to("#w3", { yPercent: -115, duration: 0.14, ease: "power2.in" }, 1.98);
+  tl.set("#w1", { autoAlpha: 0 }, 0.99);   /* 退场词逐个硬隐,只留当拍 */
+  tl.set("#w2", { autoAlpha: 0 }, 1.61);
+  tl.set("#w3", { autoAlpha: 0 }, 2.15);
+  tl.to("#c0-ttl", { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, 2.0);
+  tl.fromTo("#c0-spec", { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3, ease: "power3.out", immediateRender: false }, 2.55);
+  /* 出场:硬切(节拍)——不淡出,直接交给 c1 */
+
+  /* ========== c1(4.2–11.2)迷你滚动相机:C¹ 双段进站 ========== */
+  tl.fromTo("#c1.scene", { x: 140, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, 4.2);
+  tl.to("#c1-k", { autoAlpha: 1, duration: 0.2, immediateRender: false }, 4.55);
+  /* 迷你相机:0 → -2475(站1中心)双段;两滚全部速度连续 */
+  tl.to("#c1-mini", { y: -1980, duration: 0.55, ease: "power1.in" }, 5.0);
+  tl.to("#c1-mini", { y: -2475, duration: 0.48, ease: "expo.out" }, 5.55);
+  tl.to("#c1-cp2", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 6.25);
+  tl.to("#c1-mc2", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 6.45);
+  /* 站内 KB(照片滑行途中已可见 → 不写 immediateRender:false) */
+  tl.fromTo("#m2 .ph img", { scale: 1.08 }, { scale: 1.15, duration: 3.4, ease: SLOW }, 4.2);
+  tl.fromTo("#m1 .ph img", { scale: 1.08 }, { scale: 1.14, duration: 1.6, ease: SLOW }, 4.2);
+  /* 第二滚:进站缓停后小漂移(power2.inOut 软跳) */
+  tl.to("#c1-mini", { y: -2700, duration: 0.9, ease: "power2.inOut" }, 8.6);
+  tl.to("#c1-ms", { autoAlpha: 1, duration: 0.3, immediateRender: false }, 9.9);
+  /* 出场:ctc LEFT 视差 */
+  tl.to("#c1.scene", { x: -90, autoAlpha: 0, duration: 0.32, ease: "power2.in" }, 10.88);
+  tl.set("#c1.scene", { autoAlpha: 0 }, 11.2);
+
+  /* ========== c2(11.2–16.4)同世界重排 A ========== */
+  tl.fromTo("#c2.scene", { x: 130, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.4, ease: "power3.out", immediateRender: false }, 11.2);
+  tl.fromTo("#c2 .ph img", { scale: 1.1 }, { scale: 1.17, duration: 5.2, ease: SLOW, immediateRender: false }, 11.2);
+  tl.to("#c2-k", { autoAlpha: 1, duration: 0.2, immediateRender: false }, 11.6);
+  tl.fromTo("#c2-board", { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, ease: "power3.out", immediateRender: false }, 11.9);
+  /* 换血:rowA 左出,rowB 右入;背景 KB 跨切换点连续 */
+  var re = 13.8;
+  tl.to("#c2-rowA", { x: -230, autoAlpha: 0, duration: 0.3, ease: "power4.in" }, re);
+  tl.set("#c2-rowA", { visibility: "hidden" }, re + 0.3);
+  tl.set("#c2-rowB", { visibility: "visible", x: 230, autoAlpha: 0.4 }, re + 0.28);
+  tl.to("#c2-rowB", { x: 0, autoAlpha: 1, duration: 0.4, ease: "power4.out" }, re + 0.3);
+  /* 挪位:容器+内容一起平滑移动(re-layout B),与换血组成 A+B 两式 */
+  tl.to("#c2-board", { x: 180, y: -300, scale: 0.7, duration: 0.7, ease: "power2.inOut" }, 14.7);
+  tl.set("#c2-spec", { textContent: "" }, 14.7);
+  tl.set("#c2-spec", { innerHTML: "<i>RE-LAYOUT A+B</i> 换血 + 挪位 · 容器内容同行" }, 14.8);
+  tl.to("#c2-spec", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 15.5);
+  tl.to("#c2.scene", { x: -60, autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 15.9);
+
+  /* ========== c3(16.4–21.2)count-up + 条形(入场=元素接力) ========== */
+  tl.set("#c2-board", { autoAlpha: 0 }, 16.4);
+  tl.fromTo("#relay", { autoAlpha: 0, x: 120, y: -330 }, { autoAlpha: 1, x: -350, y: -400, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 15.85);
+  tl.to("#relay", { autoAlpha: 0, duration: 0.2, immediateRender: false }, 16.7);
+  tl.fromTo("#c3.scene", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, immediateRender: false }, 16.4);
+  tl.to("#c3-k", { autoAlpha: 1, duration: 0.2, immediateRender: false }, 16.7);
+  countUp("#c3-big", 14, 16.9, 1.2);
+  tl.to("#c3-unit", { autoAlpha: 1, duration: 0.2, immediateRender: false }, 18.2);
+  tl.to("#c3-bars", { autoAlpha: 1, duration: 0.2, immediateRender: false }, 18.4);
+  tl.to("#c3-fa", { scaleX: 1, duration: 0.8, ease: "power3.out", immediateRender: false }, 18.6);
+  tl.to("#c3-fb", { scaleX: 1, duration: 0.7, ease: "power3.out", immediateRender: false }, 19.2);
+  tl.to("#c3-note", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 20.1);
+  tl.to("#c3-spec", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 20.3);
+  tl.to("#c3.scene", { autoAlpha: 0, duration: 0.4, ease: "power2.inOut" }, 20.75);
+
+  /* ========== c4(21.2–25.8)圈层 + 词块(入场=对角擦除) ========== */
+  tl.fromTo("#c4.scene", { clipPath: "polygon(0 0,0 0,0 100%,0 100%)" },
+    { clipPath: "polygon(0 0,100% 0,100% 100%,0 100%)", duration: 0.45, ease: "power3.inOut", immediateRender: false }, 21.2);
+  tl.to("#c4 .r1", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", immediateRender: false }, 21.7);
+  tl.to("#c4 .r2", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", immediateRender: false }, 22.0);
+  tl.to("#c4 .r3", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut", immediateRender: false }, 22.3);
+  tl.to("#c4 .r4", { strokeDashoffset: 0, duration: 0.5,  ease: "power2.inOut", immediateRender: false }, 22.6);
+  tl.fromTo("#c4-q1", { yPercent: 115 }, { yPercent: 0, duration: 0.45, ease: "expo.out", immediateRender: false }, 23.3);
+  tl.fromTo("#c4-q2", { yPercent: 115 }, { yPercent: 0, duration: 0.45, ease: "expo.out", immediateRender: false }, 23.65);
+  tl.to("#c4-spec", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 24.6);
+  tl.to("#c4.scene", { autoAlpha: 0, y: -70, duration: 0.4, ease: "power2.in" }, 25.38);
+  tl.set("#c4.scene", { autoAlpha: 0 }, 25.8);
+
+  /* ========== c5(25.8–31.0)浮窗挪位 + 大光标(入场=ctc UP) ========== */
+  tl.fromTo("#c5.scene", { y: 120, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, ease: "power3.out", immediateRender: false }, 25.8);
+  tl.to("#c5-k", { autoAlpha: 1, duration: 0.2, immediateRender: false }, 26.3);
+  tl.fromTo("#c5-card", { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, 26.4);
+  tl.to("#c5-cur", { autoAlpha: 1, x: 430, y: 620, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 26.5);
+  /* 挪位①:卡→右中(预算:x 420 → 左缘 528,右缘 968 ✓),光标先到并"按下" */
+  tl.to("#c5-cur", { x: 760, y: 760, scale: 0.86, duration: 0.55, ease: "power2.inOut" }, 27.5);
+  tl.to("#c5-card", { x: 420, y: 180, duration: 0.7, ease: "power2.inOut" }, 27.6);
+  /* 内容交叉换血:淡出→换词→淡入(瞬时 set 会产生重排版观感) */
+  tl.to("#c5-cbody", { autoAlpha: 0, duration: 0.15 }, 28.15);
+  tl.set("#c5-ck", { textContent: "FOCUS 02 · 车流" }, 28.3);
+  tl.set("#c5-ch", { innerHTML: "移动的光轨<br>是第二主角" }, 28.3);
+  tl.to("#c5-cbody", { autoAlpha: 1, duration: 0.25 }, 28.3);
+  /* 挪位②:卡→左下(x -80 → 左缘 28 ✓ 出镜预算修正),内容再次换血 */
+  tl.to("#c5-cur", { x: 300, y: 1240, scale: 0.86, duration: 0.55, ease: "power2.inOut" }, 28.95);
+  tl.to("#c5-card", { x: -80, y: 720, scale: 0.92, duration: 0.7, ease: "power2.inOut" }, 29.05);
+  tl.to("#c5-cbody", { autoAlpha: 0, duration: 0.15 }, 29.6);
+  tl.set("#c5-ck", { textContent: "FOCUS 03 · 街角" }, 29.75);
+  tl.set("#c5-ch", { innerHTML: "把注解放在<br>离主体最近的地方" }, 29.75);
+  tl.to("#c5-cbody", { autoAlpha: 1, duration: 0.25 }, 29.75);
+  tl.to("#c5-spec", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 30.15);
+  tl.to("#c5.scene", { autoAlpha: 0, duration: 0.35, ease: "power2.in" }, 30.6);
+  tl.set("#c5.scene", { autoAlpha: 0 }, 31.0);
+
+  /* ========== c6(31.0–36.0)色彩叙事(入场=颜色场) ========== */
+  tl.fromTo("#c6.scene", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, immediateRender: false }, 31.0);
+  tl.fromTo("#c6 .ph img", { scale: 1.1 }, { scale: 1.18, duration: 5.0, ease: SLOW, immediateRender: false }, 31.0);
+  tl.to("#tint", { opacity: 1, duration: 0.6 }, 31.0);
+  tl.to("#c6-k", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 31.5);
+  tl.to("#c6-h", { autoAlpha: 1, duration: 0.3, immediateRender: false }, 31.8);
+  tl.to("#g-cy", { opacity: 1, duration: 0.8, ease: "power1.inOut", immediateRender: false }, 31.6);
+  tl.to("#g-cy", { opacity: 0, duration: 0.8, ease: "power1.inOut" }, 33.0);
+  tl.to("#g-am", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, 33.0);
+  tl.set("#gl1", { className: "on" }, 31.7);
+  tl.set("#gl2", { className: "on" }, 33.1);
+  tl.set("#gl3", { className: "on" }, 34.5);
+  tl.to("#g-am", { opacity: 0, duration: 0.8, ease: "power1.inOut" }, 34.4);
+  tl.to("#g-mg", { opacity: 1, duration: 0.8, ease: "power1.inOut" }, 34.4);
+  tl.to("#c6-spec", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 35.0);
+  tl.to("#c6.scene", { autoAlpha: 0, duration: 0.45, ease: "power2.inOut" }, 35.5);
+  tl.set("#c6.scene", { autoAlpha: 0 }, 36.0);
+  tl.to("#tint", { opacity: 0, duration: 0.5 }, 35.5);
+  tl.set("#tint", { opacity: 0 }, 36.0);
+
+  /* ========== c7(36.0–40.4)bento(入场=luma 交叉) ========== */
+  tl.fromTo("#c7.scene", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, immediateRender: false }, 36.0);
+  tl.to("#c7-k", { autoAlpha: 1, duration: 0.22, immediateRender: false }, 36.3);
+  tl.fromTo(["#cellA", "#cellB", "#cellC", "#cellD"], { y: 60, autoAlpha: 0 },
+    { y: 0, autoAlpha: 1, duration: 0.4, ease: "power3.out", stagger: 0.15, immediateRender: false }, 36.5);
+  countUp("#c7-n", 20, 37.3, 1.0);
+  tl.to("#c7-barf", { scaleX: 1, duration: 0.8, ease: "power3.out", immediateRender: false }, 37.5);
+  tl.to("#c7-ring", { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut", immediateRender: false }, 37.7);
+  tl.fromTo("#c7-chip", { scale: 0.7, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.4, ease: "back.out(2)", immediateRender: false }, 37.9);
+  tl.to("#c7-spec", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 39.4);
+  tl.to("#c7.scene", { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 40.05);
+
+  /* ========== c8(40.4–45.0)3D 翻转(入场=硬切节拍) ========== */
+  tl.set("#c8.scene", { autoAlpha: 1 }, 40.4);
+  tl.to("#c8-k", { autoAlpha: 1, duration: 0.22, immediateRender: false }, 40.6);
+  tl.fromTo("#c8-flip", { rotationY: 0 }, { rotationY: 180, duration: 0.75, ease: "power3.inOut", immediateRender: false }, 41.0);
+  /* 90° 交接:正/背面 opacity 互换(视觉与 backface-visibility 一致,静态检查可判) */
+  tl.to("#c8 .front", { autoAlpha: 0, duration: 0.01 }, 41.36);
+  tl.set("#c8 .back", { autoAlpha: 1 }, 41.37);
+  tl.to("#c8-spec", { autoAlpha: 1, duration: 0.25, immediateRender: false }, 42.4);
+  /* 出场:inverse zoom-through 的出侧(缩小坠入) */
+  tl.to("#c8.scene", { scale: 0.45, autoAlpha: 0, duration: 0.42, ease: "power3.in", transformOrigin: "50% 46%" }, 44.58);
+  tl.set("#c8.scene", { autoAlpha: 0 }, 45.0);
+
+  /* ========== c9(45.0–50.0)zoom-through 收尾 ========== */
+  tl.fromTo("#c9.scene", { scale: 1.55, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.6, ease: "expo.out", immediateRender: false }, 45.0);
+  tl.fromTo("#c9 .ph img", { scale: 1.14 }, { scale: 1.2, duration: 5.0, ease: SLOW }, 45.0);
+  tl.fromTo("#c9-ttl", { y: 50, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, 45.8);
+  tl.to("#c9-wall span", { autoAlpha: 1, duration: 0.3, stagger: 0.06, immediateRender: false }, 46.5);
+  tl.to("#c9-gl", { scaleX: 1, duration: 0.5, ease: "power3.inOut", immediateRender: false }, 48.2);
+  tl.to("#c9-end", { autoAlpha: 1, duration: 0.3, immediateRender: false }, 48.6);
+
+  /* ========== 公共:count-up ========== */
+  function countUp(sel, to, startAt, dur) {
+    var el = $(sel), proxy = { v: 0 };
+    tl.to(el, { autoAlpha: 1, duration: 0.12, immediateRender: false }, startAt);
+    tl.to(proxy, { v: to, duration: dur, ease: "power1.inOut",
+      onUpdate: function () { el.firstChild.textContent = Math.round(proxy.v); } }, startAt);
+    tl.fromTo(el, { scale: 1.05 }, { scale: 1, duration: 0.22, ease: "power2.out", immediateRender: false }, startAt + dur - 0.06);
+  }
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+
+<div id="pv-wrap"><div id="pv-stage"></div></div>
+<div id="pv-bar">
+  <button class="pv-btn primary" id="pv-play">▶ 播放 (Space)</button>
+  <span id="pv-time">00:00.0 / 00:50.0</span>
+  <input id="pv-slider" type="range" min="0" max="50" step="0.05" value="0">
+  <button class="pv-btn" id="pv-prev" title="上一帧 (←)">◂帧</button>
+  <button class="pv-btn" id="pv-next" title="下一帧 (→)">帧▸</button>
+  <button class="pv-btn" id="pv-rate">1.0×</button>
+  <button class="pv-chip" data-t="0">c0·0s</button><button class="pv-chip" data-t="4.2">c1·4.2s</button><button class="pv-chip" data-t="11.2">c2·11.2s</button><button class="pv-chip" data-t="16.4">c3·16.4s</button><button class="pv-chip" data-t="21.2">c4·21.2s</button><button class="pv-chip" data-t="25.8">c5·25.8s</button><button class="pv-chip" data-t="31">c6·31s</button><button class="pv-chip" data-t="36">c7·36s</button><button class="pv-chip" data-t="40.4">c8·40.4s</button><button class="pv-chip" data-t="45">c9·45s</button>
+  <span id="pv-hint" title="Space 播放/暂停 · ←/→ 逐帧 · Shift+←/→ 跳1s · URL 加 ?t=秒 直达">Space·←/→·Shift=1s</span>
+</div>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("root");
+  if (!root) { document.body.insertAdjacentHTML("afterbegin", "<p style='color:#f66;padding:20px'>[preview] 未找到 #root</p>"); return; }
+  var stage = document.getElementById("pv-stage");
+  stage.appendChild(root);                       /* 画布挪入缩放舞台（transform 不影响内部布局） */
+  var FPS = Number(root.getAttribute("data-fps")) || 30;
+  var TOTAL = Number(root.getAttribute("data-duration")) || 50;
+  function fit() {
+    var s = Math.min((innerWidth - 48) / 1080, (innerHeight - 110) / 1920);
+    stage.style.width = 1080 * s + "px";
+    stage.style.height = 1920 * s + "px";
+    root.style.transform = "scale(" + s.toFixed(4) + ")";
+  }
+  addEventListener("resize", fit); fit();
+
+  var tl = (window.__timelines || {})["main"];
+  var hint = document.getElementById("pv-hint");
+  if (!tl) { hint.textContent = "❌ window.__timelines['main'] 未注册（composition 脚本未执行 / GSAP CDN 未加载）"; hint.style.color = "#f66"; return; }
+
+  var t = 0, playing = false, rate = 1.0, last = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var slider = $("pv-slider"), timeEl = $("pv-time"), playBtn = $("pv-play"), rateBtn = $("pv-rate");
+  function fmtT(s) { var m = Math.floor(s / 60), r = s - m * 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r.toFixed(1); }
+  function render() { tl.seek(t, false); slider.value = t; timeEl.textContent = fmtT(t) + " / " + fmtT(TOTAL); }
+  function pause() { playing = false; playBtn.textContent = "▶ 播放 (Space)"; playBtn.classList.add("primary"); }
+  function play() { if (t >= TOTAL - 0.01) t = 0; playing = true; playBtn.textContent = "⏸ 暂停 (Space)"; playBtn.classList.remove("primary"); }
+  function seek(v, keepPlay) { t = Math.max(0, Math.min(TOTAL, v)); if (!keepPlay) pause(); render(); }
+
+  playBtn.onclick = function () { playing ? pause() : play(); };
+  slider.oninput = function () { seek(Number(slider.value)); };
+  $("pv-prev").onclick = function () { seek(t - 1 / FPS); };
+  $("pv-next").onclick = function () { seek(t + 1 / FPS); };
+  rateBtn.onclick = function () { rate = rate === 1 ? 2 : rate === 2 ? 0.5 : 1; rateBtn.textContent = rate.toFixed(1) + "×"; };
+  Array.prototype.forEach.call(document.querySelectorAll(".pv-chip"), function (c) {
+    c.onclick = function () { seek(Number(c.getAttribute("data-t"))); };
+  });
+  addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); playing ? pause() : play(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); seek(t + (e.shiftKey ? 1 : 1 / FPS)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); seek(t - (e.shiftKey ? 1 : 1 / FPS)); }
+  });
+  function loop(now) {
+    if (playing) {
+      t += (last ? (now - last) / 1000 : 0) * rate;
+      if (t >= TOTAL) { t = TOTAL; pause(); }
+      render();
+    }
+    last = now;
+    requestAnimationFrame(loop);
+  }
+  var q = new URLSearchParams(location.search).get("t");   /* ?t=秒：加载即定位 */
+  seek(q ? Number(q) : 0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

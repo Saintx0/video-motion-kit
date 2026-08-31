@@ -1,0 +1,53 @@
+# PIPELINE — 视频生产 7-Gate 流水线(通用版)
+
+> 通用视频生产工作流。技能文件位于本包 `skills/motion-recipes/`。
+> 每道 gate 对应必须加载的技能文件;上一环产物未经用户确认,不得进入下一环。
+
+## Gate 总览
+
+| Gate | 做什么 | 必读(skills/motion-recipes/ 下) |
+|---|---|---|
+| G0 路由 | 确认 brief,选工作流(faceless-explainer / product-launch / motion-graphics / general-video 兜底) | hyperframes 入口技能(若你的环境有);否则与用户确认三要素:主题/时长/竖横屏 |
+| G1 素材与分镜 | 产出 `workflow/storyboard.md`:分场表(时间轴/文案/景别/表现形式/骨架/资产清单/动效拍点/接缝/停留自查) | references/storyboard-template.md + content-direction.md + variation.md(**Step 0 差异化:对照最近成片列 ≥3 处结构性不同**) |
+| G2a 美术指导 | moodboard 三方向样张供选定;「高级感」清单(光源方向/三层景深/非对称/单屏≤3组/照片层≥50%/无连续3场同构图) | design-language.md |
+| G2b 视觉规范 | `design.md`:OKLCH token、字体层级(@font-face local 铁律)、材质/版式 | design-language.md + aesthetic-research.md |
+| G3 运镜总纲 | 多场景像一台连续运镜的摄影机;静帧入场视同失败 | motion-patterns.md;滚动结构另读 scroll-camera.md |
+| G4 构建 | 从骨架复制起步(禁裸 div);每场过动效预算表(不达标不进 G5) | **scene-skeletons.md(先读坑表)** + motion-patterns.md;接缝按 transitions-taxonomy.md 选型 |
+| G4.5 试点 | 多场项目先精做 3 场出 preview 定调,再批量 | make-preview.mjs |
+| G5 校验 | 三道机器门禁错误清零:hyperframes check → design-lint →(滚动片)velocity-gate | scripts/ 三个 .mjs 的文件头用法注释 |
+| G6 出片验收 | 反呆板审计 + preview 交付 + 用户确认后才渲染;渲后 audit.mjs;ffprobe 验收双轨 | anti-flat-audit.md + scripts/audit.mjs |
+
+## 结构选择:逐 clip vs 滚动相机
+
+- **逐 clip**(标准):信息密度高、每场独立设计。⚠ 必须遵守「场景 DOM 契约三件套」
+  (id 在 class 前 + data-track-index + CSS 默认隐藏/时间轴 set 显隐)——详见 scene-skeletons.md,缺一预览全叠。
+- **滚动相机**:连续叙事/流程/一镜到底;整页一条相机 y tween,丝滑是结构性的。
+  ⚠ 速度必须过 C¹ 接缝公式(expo.out 进站),滚动片 G5 加跑 velocity-gate。
+
+## 输出目录约定
+
+```
+OUT/<YYYYMMDD>-<slug>/
+├── assets/      原始素材(照片下载后必须逐张目检主题)
+├── workflow/    storyboard.md 等审核文件
+├── design.md    G2 产物
+├── index.html   合成(渲染入口)
+├── preview.html 网页预览(make-preview.mjs 生成,预览专用)
+├── renders/     成片(review.mp4 → final-*.mp4)
+└── snapshots/   关键帧审核图(按版本分子目录)
+```
+
+禁止在 OUT/ 之外散落项目文件;禁止 `ls | head -1` 取渲染产物(用 `ls -t`)。
+
+## 反馈回流(硬规则)
+
+用户否掉任何效果(像 PPT/呆板/卡/回弹/不像)时,**当轮**完成三件事:
+1. 「症状 → 根因 → 修法」三列写进对应 reference 的坑表;
+2. 能脚本判定的,给 audit.mjs / velocity-gate.mjs 加检测(参照现有写法);
+3. 可复用的骨架/配方提升进 skill 资产,禁止只留在项目文件夹。
+
+## 渲染与验收
+
+- 日常迭代:`node skills/motion-recipes/scripts/make-preview.mjs index.html preview.html`,网页里看;
+- 最终交付:`npx hyperframes@<pin> render`,渲后跑 `audit.mjs`(静帧/黑场/显著性/节奏剖面),`ffprobe` 验 h264+aac 双轨与时长;
+- 改动触及场景首尾 ~1s 时重开接缝审计。

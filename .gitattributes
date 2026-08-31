@@ -1,0 +1,9 @@
+* text=auto
+*.md text
+*.js text
+*.mjs text
+*.html text
+*.css text
+*.jpg binary
+*.png binary
+*.mp4 binary

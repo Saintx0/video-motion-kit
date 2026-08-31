@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>地心 6371 · 滚动相机 · 1080×1920</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/EasePack.min.js"></script>
+<style>
+/* ==== token:design.md 熔炉 Ember(OKLCH 兜底 HEX) ==== */
+@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"); font-display:swap; }
+@font-face { font-family:"Source Han Serif SC"; src:local("Source Han Serif SC"), local("Noto Serif SC"); font-display:swap; }
+@font-face { font-family:"Bahnschrift"; src:local("Bahnschrift"); font-display:swap; }
+@font-face { font-family:"DengXian Light"; src:local("DengXian Light"); font-display:swap; }
+@font-face { font-family:"DengXian"; src:local("DengXian"); font-display:swap; }
+@font-face { font-family:"Microsoft YaHei"; src:local("Microsoft YaHei"); font-display:swap; }
+@font-face { font-family:"Segoe UI"; src:local("Segoe UI"); font-display:swap; }
+:root{
+  --bg:#14100C; --ink:#F3EEE4; --dim:#C4B49E;
+  --ember:#F08A3C; --hot:#FFC46B; --rust:#7E4426; --alert:#E24C3A; --whitehot:#FFF6E3;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:"Noto Serif SC","Source Han Serif SC","Microsoft YaHei",serif;color:var(--ink)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+.num{font-family:"Bahnschrift","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+
+/* ==== 固定层(不随相机) ==== */
+#stage-bg{position:absolute;inset:0;z-index:0;background:var(--bg)}
+#heat-glow{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;
+  background:radial-gradient(120% 52% at 50% 108%, rgba(240,138,60,.5) 0%, rgba(226,76,58,.18) 38%, transparent 68%)}
+#stage-vignette{position:absolute;inset:0;z-index:4;
+  background:radial-gradient(135% 112% at 50% 46%, transparent 64%, rgba(6,4,2,.55) 100%)}
+.dither{position:absolute;inset:0;z-index:5;opacity:.03;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23d)' opacity='.5'/%3E%3C/svg%3E")}
+.grain{position:absolute;inset:0;z-index:6;opacity:.07;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+
+/* ==== 共用组件①:地震波带(固定层,过界面时脉冲=「转场即内容」) ==== */
+#wave{position:absolute;left:0;right:0;top:104px;height:90px;z-index:2;opacity:.34;overflow:hidden;
+  transform-origin:center center;will-change:transform}
+#wave-svg{position:absolute;top:0;left:0;width:1800px;height:90px;will-change:transform}
+#wave-svg path{fill:none;stroke:var(--ember);stroke-width:2.5px}
+/* ==== 共用组件②:深度卷尺 + 骑乘 chip(替换原左下 HUD;chip=贯穿共享元素) ==== */
+#tape{position:absolute;left:8%;top:0;width:3px;height:1500px;z-index:20;
+  transform:scaleY(.1733);transform-origin:top center;will-change:transform;
+  background:linear-gradient(180deg,rgba(243,238,228,.06),rgba(243,238,228,.34) 30%,rgba(240,138,60,.6) 78%,var(--ember))}
+#tape-chip{position:absolute;left:calc(8% + 12px);top:0;z-index:21;display:flex;align-items:baseline;gap:12px;
+  padding:12px 16px;background:rgba(16,11,7,.74);border:1px solid rgba(126,68,38,.6);
+  transform:translateY(228px);will-change:transform;box-shadow:0 4px 24px rgba(8,5,2,.5)}
+#tape-chip .lab{font-family:"DengXian Light","DengXian",sans-serif;font-size:30px;letter-spacing:.18em;color:var(--dim)}
+#tape-chip .val{font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:40px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+#tape-chip .val i{font-style:normal;font-size:30px;color:var(--ember);margin-left:6px}
+#rail{position:absolute;right:44px;top:680px;height:560px;width:4px;z-index:20;
+  background:linear-gradient(180deg,rgba(243,238,228,.28),rgba(240,138,60,.4));border-radius:2px}
+#rail .st{position:absolute;left:50%;width:10px;height:10px;margin-left:-5px;margin-top:-5px;border-radius:50%;
+  background:rgba(243,238,228,.34)}
+#rail-marker{position:absolute;left:50%;top:0;width:18px;height:18px;margin-left:-9px;margin-top:-9px;border-radius:50%;
+  background:var(--ember);box-shadow:0 0 16px rgba(240,138,60,.85)}
+
+/* ==== 滚动长页 12000px ==== */
+#longpage{position:absolute;top:0;left:0;width:1080px;height:12000px;z-index:2;will-change:transform;
+  background:linear-gradient(180deg,#2A2015 0%,#241B12 8%,#20140F 20%,#221310 34%,#261409 48%,
+    #2C1409 62%,#341708 74%,#3E1B07 84%,#4A1E06 92%,#552205 100%)}
+.block{position:absolute;left:0;width:1080px;height:1550px}
+#b0{top:0}#b1{top:2030px}#b2{top:4060px}#b3{top:6090px}#b4{top:8120px}#b5{top:10150px}
+.block .ph{position:absolute;inset:0;overflow:hidden}
+.block .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.72) contrast(1.08) brightness(.8);will-change:transform}
+.block .fade-t{position:absolute;left:0;right:0;top:0;height:200px;
+  background:linear-gradient(180deg,rgba(20,14,10,.94),transparent)}
+.block .fade-b{position:absolute;left:0;right:0;bottom:0;height:240px;
+  background:linear-gradient(0deg,rgba(24,15,9,.95),transparent)}
+
+/* 间隔带:水印 + 地层分隔线(横向巨型数字,spacer 裁切出血) */
+.spacer{position:absolute;left:0;width:1080px;height:480px;overflow:hidden}
+#sp1{top:1550px}#sp2{top:3580px}#sp3{top:5610px}#sp4{top:7640px}#sp5{top:9670px}
+.wm{position:absolute;left:0;right:0;top:50%;height:340px;margin-top:-170px;
+  background-repeat:no-repeat;background-position:center;background-size:contain}
+.strata{position:absolute;left:0;right:0;top:50%;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(243,238,228,.2) 30%,rgba(240,138,60,.28) 50%,rgba(243,238,228,.2) 70%,transparent)}
+.strata-tick{position:absolute;top:calc(50% - 7px);width:16px;height:16px;border-radius:50%;
+  border:2px solid rgba(240,138,60,.5);background:rgba(20,14,10,.6)}
+
+/* 文字公共件 */
+.kicker{font-family:"DengXian Light","DengXian",sans-serif;font-size:34px;letter-spacing:.2em;color:var(--dim)}
+.kicker b{color:var(--ember);font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:700;letter-spacing:.08em}
+.headline{font-size:88px;line-height:1.22;font-weight:900;margin-top:20px}
+.hl{color:var(--hot)}
+.chip{display:inline-block;padding:16px 24px;border:1px solid rgba(126,68,38,.75);
+  background:linear-gradient(160deg,rgba(243,238,228,.07),rgba(243,238,228,.02));
+  font-family:"DengXian Light","DengXian",sans-serif;font-size:30px;letter-spacing:.1em;color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(243,238,228,.14)}
+.note{font-size:34px;line-height:1.6;color:var(--dim);letter-spacing:.06em}
+
+/* S0 地表钩子 */
+#b0 .ph img{filter:saturate(.7) contrast(1.08) brightness(.66)}
+#b0 .fade-b{height:1100px;
+  background:linear-gradient(0deg,rgba(16,11,7,.95) 0%,rgba(16,11,7,.82) 34%,rgba(16,11,7,.5) 58%,transparent 88%)}
+#b0 .kicker,#b0 .unit{color:rgba(230,218,198,.95);text-shadow:0 2px 20px rgba(10,6,3,.9)}
+#b0 .copy{position:absolute;left:8%;bottom:24%;max-width:78%}
+#b1-big,#b3-big,#b5-big{opacity:0}
+#b0 .bigrow{display:flex;align-items:baseline;gap:16px;margin:24px 0 0}
+#b0 .big{font-size:220px;font-weight:800;line-height:1;color:var(--ink);display:inline-block;transform-origin:left bottom}
+#b0 .big i{font-style:normal;font-size:96px;color:var(--ember)}
+#b0 .unit{font-size:34px;color:var(--dim);letter-spacing:.14em;margin-top:16px}
+#b0 .sub{font-size:40px;font-weight:900;letter-spacing:.16em;margin-top:48px}
+#b0 .sub em{font-style:normal;color:var(--hot)}
+
+/* S1 科拉记分牌(右置) */
+#b1 .copy{position:absolute;right:8%;bottom:22%;max-width:76%;text-align:right}
+#b1 .bigrow{display:flex;align-items:baseline;justify-content:flex-end;gap:16px;margin:24px 0 0}
+#b1 .big{font-size:170px;font-weight:800;line-height:1;display:inline-block;transform-origin:right bottom}
+#b1 .big i{font-style:normal;font-size:64px;color:var(--ember);margin-left:6px}
+#b1 .unit{font-size:34px;color:var(--dim);letter-spacing:.12em;margin-top:14px}
+#b1 .facts{display:flex;gap:16px;justify-content:flex-end;margin-top:52px}
+#b1 .note{margin-top:36px}
+#b1 .note b{color:var(--alert);font-weight:900}
+
+/* S2 莫霍条形对比(左置) */
+#b2 .copy{position:absolute;left:8%;bottom:20%;max-width:84%}
+.bars{margin-top:52px;display:flex;flex-direction:column;gap:36px}
+.bar-row{display:flex;align-items:center;gap:20px}
+.bar-row .blab{width:190px;font-size:34px;color:var(--dim);letter-spacing:.06em;flex:none}
+.bar-row .track{position:relative;height:52px;flex:1;background:rgba(243,238,228,.08)}
+.bar-row .fill{position:absolute;left:0;top:0;bottom:0;transform-origin:left center;will-change:transform}
+#b2 .fillA{width:35%;background:linear-gradient(90deg,var(--rust),var(--ember))}
+#b2 .fillB{width:100%;background:linear-gradient(90deg,#5A2E14,var(--ember) 70%,var(--hot))}
+.bar-row .bval{width:170px;font-size:34px;color:var(--ink);flex:none}
+#b2 .note{margin-top:44px}
+
+/* S3 大字报(居中) */
+#b3 .copy{position:absolute;left:0;right:0;top:16%;text-align:center}
+#b3 .bigrow{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-top:60px}
+#b3 .big{font-size:330px;font-weight:800;line-height:1;color:var(--whitehot);display:inline-block;
+  transform-origin:center bottom;text-shadow:0 0 60px rgba(240,138,60,.55)}
+#b3 .big i{font-style:normal;font-size:120px;color:var(--ember)}
+#b3 .chip{margin-top:64px}
+
+/* S4 圈层图(文字左置+环右侧) */
+#b4 .copy{position:absolute;left:8%;top:13%;max-width:80%}
+#b4-rings{position:absolute;left:50%;top:460px;width:560px;height:560px;margin-left:-160px}
+#b4-rings circle{fill:none;stroke-linecap:round}
+#b4-rings .rc{stroke:rgba(243,238,228,.3);stroke-width:3}
+#b4-rings .rm{stroke:rgba(240,138,60,.5);stroke-width:5}
+#b4-rings .ro{stroke:var(--ember);stroke-width:7;filter:drop-shadow(0 0 14px rgba(240,138,60,.6))}
+#b4-rings .ri{stroke:var(--whitehot);stroke-width:7;filter:drop-shadow(0 0 16px rgba(255,246,227,.7))}
+#b4 .rlab{position:absolute;font-family:"DengXian Light","DengXian",sans-serif;font-size:30px;letter-spacing:.1em;
+  color:var(--ink);background:rgba(20,14,10,.8);padding:10px 16px;box-shadow:inset 0 1px 0 rgba(243,238,228,.12)}
+#b4-rl1{left:calc(50% + 140px);top:712px}
+#b4-rl2{left:calc(50% + 250px);top:648px;color:var(--hot)}
+#b4 .chip{position:absolute;left:8%;bottom:19%}
+
+/* S5 收尾(居中海报) */
+#b5 .copy{position:absolute;left:0;right:0;top:12%;text-align:center}
+#b5 .bigrow{display:flex;align-items:baseline;justify-content:center;gap:14px;margin-top:52px}
+#b5 .big{font-size:300px;font-weight:800;line-height:1;color:var(--whitehot);display:inline-block;
+  transform-origin:center bottom;text-shadow:0 0 80px rgba(255,196,107,.6)}
+#b5 .big i{font-style:normal;font-size:110px;color:var(--ember)}
+#b5 .unit{font-size:38px;color:var(--hot);letter-spacing:.18em;margin-top:24px}
+#b5 .quote{position:absolute;left:0;right:0;top:56%;text-align:center}
+#b5 .quote .msk{overflow:hidden;display:block}
+#b5 .quote .msk span{display:block;font-size:44px;font-weight:900;letter-spacing:.1em;line-height:1.7}
+#b5 .gold-line{position:absolute;left:50%;top:74%;width:220px;height:3px;margin-left:-110px;
+  background:linear-gradient(90deg,transparent,var(--hot),transparent);transform:scaleX(0);transform-origin:center center}
+#b5 .title{position:absolute;left:0;right:0;top:78%;text-align:center}
+#b5 .title .t{font-size:96px;font-weight:900;letter-spacing:.12em}
+#b5 .title .t em{font-style:normal;color:var(--ember);font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:700}
+#b5 .title .s{display:block;margin-top:12px;font-family:"DengXian Light","DengXian",sans-serif;
+  font-size:30px;letter-spacing:.42em;color:var(--dim)}
+
+/* 尘埃/热渣粒 */
+.dot{position:absolute;width:8px;height:8px;border-radius:50%;opacity:0;will-change:transform,opacity}
+.dot.dust{background:rgba(243,238,228,.5);box-shadow:0 0 8px rgba(243,238,228,.4)}
+.dot.ember{background:var(--ember);box-shadow:0 0 14px rgba(240,138,60,.9)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="44" data-width="1080" data-height="1920">
+  <div id="stage-bg" data-stage-bg></div>
+
+  <div id="longpage">
+    <!-- S0 地表 · 0–1550 -->
+    <section class="block" id="b0">
+      <div class="ph"><img src="assets/p0-surface.jpg" alt="" data-layout-allow-overflow style="object-position:50% 42%"></div>
+      <div class="fade-b"></div>
+      <div class="dot dust" style="left:18%;top:64%"></div>
+      <div class="dot dust" style="left:70%;top:70%"></div>
+      <div class="dot dust" style="left:46%;top:56%"></div>
+      <div class="copy" id="b0-copy">
+        <p class="kicker" id="b0-k" style="opacity:0">你脚下 <b>6371</b> KM · 有一颗铁球</p>
+        <div class="bigrow"><span class="big num" id="b0-big">0.00<i>%</i></span></div>
+        <p class="unit" id="b0-unit" style="opacity:0">人类挖穿的地球进度</p>
+        <p class="sub" id="b0-sub" style="opacity:0">往下 · <em>去地心</em></p>
+      </div>
+    </section>
+
+    <div class="spacer" id="sp1"><i class="wm" data-layout-allow-overflow style="background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='340'%3E%3Ctext x='540' y='256' text-anchor='middle' font-family='Bahnschrift, Segoe UI, sans-serif' font-size='300' font-weight='800' fill='%23F3EEE4' fill-opacity='0.10' stroke='%23F3EEE4' stroke-opacity='0.14' stroke-width='2'%3E%E2%88%9212%3C/text%3E%3C/svg%3E")"></i><i class="strata"></i><i class="strata-tick" style="left:16%"></i><i class="strata-tick" style="left:82%"></i></div>
+
+    <!-- S1 科拉超深钻孔 · 2030–3580 -->
+    <section class="block" id="b1">
+      <div class="ph"><img src="assets/p1-shaft.jpg" alt="" data-layout-allow-overflow style="object-position:62% 30%"></div>
+      <div class="fade-t"></div><div class="fade-b"></div>
+      <div class="copy" id="b1-copy">
+        <p class="kicker" id="b1-k" style="opacity:0">12,262 M · 人类最深的一口井</p>
+        <div class="bigrow"><span class="big num" id="b1-big">0<i>m</i></span></div>
+        <p class="unit" id="b1-unit" style="opacity:0">科拉超深钻孔 · 1970–1992</p>
+        <div class="facts" id="b1-facts" style="opacity:0"><span class="chip">挖了 20 年</span><span class="chip">井底 <b style="color:var(--alert)">180℃</b> 停钻</span></div>
+        <p class="note" id="b1-note" style="opacity:0">这口井 · <b>还没钻出地壳</b></p>
+      </div>
+    </section>
+
+    <div class="spacer" id="sp2"><i class="wm" data-layout-allow-overflow style="background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='340'%3E%3Ctext x='540' y='256' text-anchor='middle' font-family='Bahnschrift, Segoe UI, sans-serif' font-size='300' font-weight='800' fill='%23F3EEE4' fill-opacity='0.10' stroke='%23F3EEE4' stroke-opacity='0.14' stroke-width='2'%3E%E2%88%9235%3C/text%3E%3C/svg%3E")"></i><i class="strata"></i><i class="strata-tick" style="left:24%"></i><i class="strata-tick" style="left:74%"></i></div>
+
+    <!-- S2 莫霍面 · 4060–5610 -->
+    <section class="block" id="b2">
+      <div class="ph"><img src="assets/p2-strata.jpg" alt="" data-layout-allow-overflow style="object-position:50% 38%"></div>
+      <div class="fade-t"></div><div class="fade-b"></div>
+      <div class="copy" id="b2-copy">
+        <p class="kicker" id="b2-k" style="opacity:0"><b>35 KM</b> · 莫霍面 MOHO</p>
+        <h2 class="headline" id="b2-h" style="opacity:0">地壳 · <span class="hl">到此为止</span></h2>
+        <div class="bars" id="b2-bars" style="opacity:0">
+          <div class="bar-row"><span class="blab">人类钻井</span><span class="track"><i class="fill fillA" id="b2-fa"></i></span><span class="bval num">12.3 km</span></div>
+          <div class="bar-row"><span class="blab">整个地壳</span><span class="track"><i class="fill fillB" id="b2-fb"></i></span><span class="bval num">35 km</span></div>
+        </div>
+        <p class="note" id="b2-note" style="opacity:0">1909 · 莫霍洛维奇发现地震波在此突然变速</p>
+      </div>
+    </section>
+
+    <div class="spacer" id="sp3"><i class="wm" data-layout-allow-overflow style="background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='340'%3E%3Ctext x='540' y='256' text-anchor='middle' font-family='Bahnschrift, Segoe UI, sans-serif' font-size='300' font-weight='800' fill='%23F3EEE4' fill-opacity='0.10' stroke='%23F3EEE4' stroke-opacity='0.14' stroke-width='2'%3E%E2%88%92660%3C/text%3E%3C/svg%3E")"></i><i class="strata"></i><i class="strata-tick" style="left:12%"></i><i class="strata-tick" style="left:86%"></i></div>
+
+    <!-- S3 上地幔底 · 6090–7640 -->
+    <section class="block" id="b3">
+      <div class="ph"><img src="assets/p3-veins.jpg" alt="" data-layout-allow-overflow style="object-position:50% 50%"></div>
+      <div class="fade-t"></div><div class="fade-b"></div>
+      <div class="dot ember" style="left:30%;top:78%"></div>
+      <div class="dot ember" style="left:64%;top:84%"></div>
+      <div class="dot ember" style="left:48%;top:88%"></div>
+      <div class="copy" id="b3-copy">
+        <p class="kicker" id="b3-k" style="opacity:0"><b>660 KM</b> · 上下地幔分界</p>
+        <div class="bigrow"><span class="big num" id="b3-big">0<i>℃</i></span></div>
+        <span class="chip" id="b3-chip" style="opacity:0">≈ 23 万个大气压 · 矿物被迫改组</span>
+      </div>
+    </section>
+
+    <div class="spacer" id="sp4"><i class="wm" data-layout-allow-overflow style="background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='340'%3E%3Ctext x='540' y='256' text-anchor='middle' font-family='Bahnschrift, Segoe UI, sans-serif' font-size='300' font-weight='800' fill='%23F3EEE4' fill-opacity='0.10' stroke='%23F3EEE4' stroke-opacity='0.14' stroke-width='2'%3E%E2%88%922890%3C/text%3E%3C/svg%3E")"></i><i class="strata"></i><i class="strata-tick" style="left:20%"></i><i class="strata-tick" style="left:78%"></i></div>
+
+    <!-- S4 古登堡面 · 8120–9670 -->
+    <section class="block" id="b4">
+      <div class="ph"><img src="assets/p4-flow.jpg" alt="" data-layout-allow-overflow style="object-position:50% 55%"></div>
+      <div class="fade-t"></div><div class="fade-b"></div>
+      <div class="dot ember" style="left:24%;top:70%"></div>
+      <div class="dot ember" style="left:76%;top:76%"></div>
+      <div class="copy" id="b4-copy">
+        <p class="kicker" id="b4-k" style="opacity:0"><b>2890 KM</b> · 古登堡面</p>
+        <h2 class="headline" id="b4-h" style="opacity:0">岩石尽头 · <span class="hl">铁水开始</span></h2>
+      </div>
+      <svg id="b4-rings" viewBox="0 0 560 560">
+        <circle class="rc" id="rg-c" cx="280" cy="280" r="264" stroke-dasharray="1659" stroke-dashoffset="1659"/>
+        <circle class="rm" id="rg-m" cx="280" cy="280" r="216" stroke-dasharray="1357" stroke-dashoffset="1357"/>
+        <circle class="ro" id="rg-o" cx="280" cy="280" r="152" stroke-dasharray="955"  stroke-dashoffset="955"/>
+        <circle class="ri" id="rg-i" cx="280" cy="280" r="54"  stroke-dasharray="339"  stroke-dashoffset="339"/>
+      </svg>
+      <span class="rlab" id="b4-rl1" style="opacity:0">固态内核</span>
+      <span class="rlab" id="b4-rl2" style="opacity:0">液态外核</span>
+      <span class="chip" id="b4-chip" style="opacity:0">外核铁流 · 地磁发动机</span>
+    </section>
+
+    <div class="spacer" id="sp5"><i class="wm" data-layout-allow-overflow style="background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='340'%3E%3Ctext x='540' y='256' text-anchor='middle' font-family='Bahnschrift, Segoe UI, sans-serif' font-size='300' font-weight='800' fill='%23F3EEE4' fill-opacity='0.10' stroke='%23F3EEE4' stroke-opacity='0.14' stroke-width='2'%3E%E2%88%926371%3C/text%3E%3C/svg%3E")"></i><i class="strata"></i><i class="strata-tick" style="left:30%"></i><i class="strata-tick" style="left:70%"></i></div>
+
+    <!-- S5 地心收尾 · 10150–11700 -->
+    <section class="block" id="b5">
+      <div class="ph"><img src="assets/p5-core.jpg" alt="" data-layout-allow-overflow style="object-position:50% 46%"></div>
+      <div class="fade-t"></div>
+      <div class="dot ember" style="left:22%;top:60%"></div>
+      <div class="dot ember" style="left:78%;top:66%"></div>
+      <div class="dot ember" style="left:52%;top:56%"></div>
+      <div class="copy" id="b5-copy">
+        <p class="kicker" id="b5-k" style="opacity:0"><b>6371 KM</b> · 抵达地心</p>
+        <div class="bigrow"><span class="big num" id="b5-big">0<i>℃</i></span></div>
+        <p class="unit" id="b5-unit" style="opacity:0">≈ 太阳表面温度 · 固态铁镍</p>
+      </div>
+      <div class="quote" id="b5-quote">
+        <span class="msk"><span id="b5-q1" style="opacity:0">指南针的每一丝颤动</span></span>
+        <span class="msk"><span id="b5-q2" style="opacity:0">都来自这锅<em class="hl" style="font-style:normal">铁水</em></span></span>
+      </div>
+      <i class="gold-line" id="b5-line"></i>
+      <div class="title" id="b5-title">
+        <span class="t" style="opacity:0">地心 <em>6371</em></span>
+        <span class="s" style="opacity:0">JOURNEY TO THE CENTER OF THE EARTH</span>
+      </div>
+    </section>
+  </div>
+
+  <div id="heat-glow"></div>
+  <div id="stage-vignette"></div>
+  <div class="dither"></div>
+  <div class="grain"></div>
+
+  <div id="wave"><svg id="wave-svg" viewBox="0 0 1800 90" preserveAspectRatio="none"><path id="wave-path" d=""></path></svg></div>
+  <div id="tape"></div>
+  <div id="tape-chip"><span class="lab">DEPTH</span><span class="val num" id="tape-val">-0.00<i>KM</i></span></div>
+  <div id="rail">
+    <i class="st" style="top:0"></i><i class="st" style="top:112px"></i><i class="st" style="top:224px"></i>
+    <i class="st" style="top:336px"></i><i class="st" style="top:448px"></i><i class="st" style="top:560px"></i>
+    <i id="rail-marker"></i>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var tl = gsap.timeline({ paused: true });
+  var SLOW = "slow(0.75, 0.5, false)";
+  var $ = function (s) { return document.querySelector(s); };
+  var cam = $("#longpage"), depthEl = $("#tape-val"), marker = $("#rail-marker"),
+      tape = $("#tape"), chip = $("#tape-chip"), waveWrap = $("#wave");
+  var depth = { v: 0 };
+  function fmtDepth(v) { return v < 100 ? "-" + v.toFixed(2) : "-" + Math.round(v); }
+  /* 地震波 path(周期 450px×4,采样 12px,确定性生成) */
+  (function () {
+    var d = "M0,45";
+    for (var x = 12; x <= 1800; x += 12) {
+      var y = 45 + 16 * Math.sin(2 * Math.PI * x / 450) + 7 * Math.sin(2 * Math.PI * x / 150 + 1.3) + 4 * Math.sin(10 * Math.PI * x / 450 + 0.6);
+      d += "L" + x + "," + y.toFixed(1);
+    }
+    document.getElementById("wave-path").setAttribute("d", d);
+  })();
+
+  /* ========== 初始态 ========== */
+  tl.set(cam, { y: 0 }, 0);
+  tl.set("#rail-marker", { y: 0 }, 0);
+
+  /* ========== 滚动分段 v4:速度连续双段(power1.in 冲刺 80% + expo.out 精准进站 20%) ==========
+     C1 接缝:power1.in 末端斜率 2*d1/T1 = expo.out 起始斜率 6.93*d2/T2 → T2 = 6.93(1-f)/(2f)*T1 = 0.866*T1
+     (ScrollTrigger scrub 平滑源码即 ease:"expo" 追赶;旧配方接缝实测掉速 30%,见 workflow/velocity-before.txt) */
+  function sc(t0, yFrom, yTo, dFrom, dTo, mFrom, mTo, kFrom, kTo, cFrom, cTo) {
+    var f = 0.8, T1 = 0.55, T2 = 0.48;
+    tl.to(cam, { y: yFrom + (yTo - yFrom) * f, duration: T1, ease: "power1.in" }, t0);
+    tl.to(cam, { y: yTo, duration: T2, ease: "expo.out" }, t0 + T1);
+    tl.to(depth, { v: dFrom + (dTo - dFrom) * f, duration: T1, ease: "power1.in",
+      onUpdate: function () { depthEl.firstChild.textContent = fmtDepth(depth.v); } }, t0);
+    tl.to(depth, { v: dTo, duration: T2, ease: "expo.out",
+      onUpdate: function () { depthEl.firstChild.textContent = fmtDepth(depth.v); } }, t0 + T1);
+    tl.to(marker, { y: mFrom + (mTo - mFrom) * f, duration: T1, ease: "power1.in" }, t0);
+    tl.to(marker, { y: mTo, duration: T2, ease: "expo.out" }, t0 + T1);
+    tl.to(tape, { scaleY: kFrom + (kTo - kFrom) * f, duration: T1, ease: "power1.in" }, t0);
+    tl.to(tape, { scaleY: kTo, duration: T2, ease: "expo.out" }, t0 + T1);
+    tl.to(chip, { y: cFrom + (cTo - cFrom) * f, duration: T1, ease: "power1.in" }, t0);
+    tl.to(chip, { y: cTo, duration: T2, ease: "expo.out" }, t0 + T1);
+  }
+  /* 五体同步:相机 y / 深度 km / 标尺 marker / 卷尺 scaleY / 骑乘 chip y */
+  sc(6.12,      0, -1845,      0, 12.262,   0, 112, 0.1733, 0.3387,  228,  476);
+  sc(13.02, -1845, -3875, 12.262, 35,      112, 224, 0.3387, 0.504,   476,  724);
+  sc(19.52, -3875, -5905,     35, 660,     224, 336, 0.504,  0.6693,  724,  972);
+  sc(25.52, -5905, -7935,    660, 2890,    336, 448, 0.6693, 0.8347, 972, 1220);
+  /* 滚动⑤ 节拍滚(软化:三段 power2.inOut 软跳,每段零起零停,无爆刹) */
+  function hop(t, yFrom, yTo, dur, dFrom, dTo, mFrom, mTo, kFrom, kTo, cFrom, cTo) {
+    tl.to(cam, { y: yTo, duration: dur, ease: "power2.inOut" }, t);
+    tl.to(depth, { v: dTo, duration: dur, ease: "power2.inOut", onUpdate: function () { depthEl.firstChild.textContent = fmtDepth(depth.v); } }, t);
+    tl.to(marker, { y: mTo, duration: dur, ease: "power2.inOut" }, t);
+    tl.to(tape, { scaleY: kTo, duration: dur, ease: "power2.inOut" }, t);
+    tl.to(chip, { y: cTo, duration: dur, ease: "power2.inOut" }, t);
+  }
+  hop(31.20, -7935, -8560, 0.55, 2890, 3962, 448, 482, 0.8347, 0.8856, 1220, 1296);
+  hop(31.75, -8560, -9420, 0.55, 3962, 5436, 482, 530, 0.8856, 0.9556, 1296, 1401);
+  hop(32.30, -9420, -9965, 0.60, 5436, 6371, 530, 560, 0.9556, 1.0,   1401, 1468);
+  /* 收尾缓镜 41.4-42.8(power1.inOut 双端零速,替代 SlowMo 非零直起) */
+  tl.to(cam, { y: -10050, duration: 1.4, ease: "power1.inOut" }, 41.4);
+  /* 地震波:匀速漂移(漂移步长=波形周期 450px,无缝循环)+ 到站脉冲(转场即内容) */
+  tl.fromTo("#wave-svg", { x: 0 }, { x: -450, duration: 11, ease: "none", repeat: 3 }, 0);
+  [7.03, 13.93, 20.83, 26.83].forEach(function (t) {
+    tl.to(waveWrap, { scaleY: 1.65, opacity: 0.6, duration: 0.26, ease: "power2.out" }, t);
+    tl.to(waveWrap, { scaleY: 1, opacity: 0.34, duration: 0.55, ease: "power2.inOut" }, t + 0.26);
+  });
+  tl.to(waveWrap, { scaleY: 1.95, opacity: 0.78, duration: 0.3, ease: "power2.out" }, 32.9);
+  tl.to(waveWrap, { scaleY: 1, opacity: 0.34, duration: 0.8, ease: "power2.inOut" }, 33.2);
+  /* 深度抵达 6371 → 测量仪器完成任务退场,落版回归干净海报 */
+  tl.to(chip, { x: -460, autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 33.15);
+  tl.to(tape, { opacity: 0.18, duration: 0.8, ease: "power1.inOut" }, 33.15);
+
+  /* ========== 热光层随深度增强(光的来源:天外来光→地心自光) ========== */
+  tl.to("#heat-glow", { opacity: 0.10, duration: 1.03, ease: "power1.inOut" }, 6.12);
+  tl.to("#heat-glow", { opacity: 0.18, duration: 1.03, ease: "power1.inOut" }, 13.02);
+  tl.to("#heat-glow", { opacity: 0.27, duration: 1.03, ease: "power1.inOut" }, 19.52);
+  tl.to("#heat-glow", { opacity: 0.36, duration: 1.03, ease: "power1.inOut" }, 25.52);
+  tl.to("#heat-glow", { opacity: 0.48, duration: 1.70, ease: "power1.inOut" }, 31.20);
+
+  /* ========== camera-with-intent:各停点照片可见期 SlowMo 缓推 ========== */
+  tl.fromTo("#b0 .ph img", { scale: 1.06 }, { scale: 1.14, duration: 6.0,  ease: SLOW }, 0);
+  tl.fromTo("#b1 .ph img", { scale: 1.08 }, { scale: 1.15, duration: 5.75, ease: SLOW }, 7.15);
+  tl.fromTo("#b2 .ph img", { scale: 1.08 }, { scale: 1.15, duration: 5.35, ease: SLOW }, 14.05);
+  tl.fromTo("#b3 .ph img", { scale: 1.08 }, { scale: 1.16, duration: 4.85, ease: SLOW }, 20.55);
+  tl.fromTo("#b4 .ph img", { scale: 1.08 }, { scale: 1.16, duration: 4.65, ease: SLOW }, 26.55);
+  tl.fromTo("#b5 .ph img", { scale: 1.08 }, { scale: 1.2,  duration: 11.45, ease: SLOW }, 32.55);
+
+  /* ========== count-up + 落定微缩 ========== */
+  function countUp(sel, to, startAt, dur, fmt, reveal) {
+    var el = $(sel), proxy = { v: 0 };
+    if (reveal !== false) tl.to(el, { autoAlpha: 1, duration: 0.12, immediateRender: false }, startAt);
+    tl.to(proxy, { v: to, duration: dur, ease: "power1.inOut",
+      onUpdate: function () { el.firstChild.textContent = fmt ? fmt(proxy.v) : Math.round(proxy.v).toLocaleString("en-US"); }
+    }, startAt);
+    tl.fromTo(el, { scale: 1.05 }, { scale: 1, duration: 0.22, ease: "power2.out", immediateRender: false }, startAt + dur - 0.06);
+  }
+
+  /* ========== S0(0–6.0)钩子:数据冲击 ========== */
+  tl.fromTo("#b0-k",    { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2,  ease: "expo.out", immediateRender: false }, 0.35);
+  countUp("#b0-big", 0.19, 0.55, 1.2, function (v) { return v.toFixed(2); });
+  tl.fromTo("#b0-unit", { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2,  ease: "expo.out", immediateRender: false }, 2.0);
+  tl.fromTo("#b0-sub",  { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.24, ease: "expo.out", immediateRender: false }, 2.7);
+
+  /* ========== S1(7.15–12.9)记分牌 ========== */
+  tl.fromTo("#b1-k",    { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2,  ease: "expo.out", immediateRender: false }, 7.55);
+  countUp("#b1-big", 12262, 7.8, 1.4);
+  tl.fromTo("#b1-unit", { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2,  ease: "expo.out", immediateRender: false }, 9.4);
+  tl.fromTo("#b1-facts",{ y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.26, ease: "power3.out", immediateRender: false }, 9.9);
+  tl.fromTo("#b1-note", { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2,  ease: "expo.out", immediateRender: false }, 11.2);
+
+  /* ========== S2(14.05–19.4)条形对比:人类 vs 地壳 ========== */
+  tl.set("#b2-fa", { scaleX: 0 }, 0);
+  tl.set("#b2-fb", { scaleX: 0 }, 0);
+  tl.fromTo("#b2-k", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2, ease: "expo.out", immediateRender: false }, 14.45);
+  tl.fromTo("#b2-h", { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.26, ease: "expo.out", immediateRender: false }, 14.7);
+  tl.fromTo("#b2-bars", { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2, ease: "power2.out", immediateRender: false }, 15.0);
+  tl.to("#b2-fa", { scaleX: 1, duration: 0.7, ease: "power3.out", immediateRender: false }, 15.3);
+  tl.to("#b2-fb", { scaleX: 1, duration: 0.9, ease: "power3.out", immediateRender: false }, 15.9);
+  tl.fromTo("#b2-note", { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2, ease: "expo.out", immediateRender: false }, 17.2);
+
+  /* ========== S3(20.55–25.4)大字报 + 热渣粒 ========== */
+  tl.fromTo("#b3-k", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2, ease: "expo.out", immediateRender: false }, 21.0);
+  countUp("#b3-big", 1600, 21.3, 1.4);
+  tl.fromTo("#b3-chip", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.26, ease: "power3.out", immediateRender: false }, 23.3);
+  emberRise("#b3", 21.6);
+
+  /* ========== S4(26.55–31.2)圈层图 draw-on(外→内,向下钻) ========== */
+  tl.fromTo("#b4-k", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2, ease: "expo.out", immediateRender: false }, 27.0);
+  tl.fromTo("#b4-h", { y: 44, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.26, ease: "expo.out", immediateRender: false }, 27.3);
+  tl.to("#rg-c", { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 28.0);
+  tl.to("#rg-m", { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 28.3);
+  tl.to("#rg-o", { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut", immediateRender: false }, 28.6);
+  tl.to("#rg-i", { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 28.9);
+  tl.fromTo("#b4-rl1", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.24, immediateRender: false }, 29.3);
+  tl.fromTo("#b4-rl2", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.24, immediateRender: false }, 29.6);
+  tl.fromTo("#b4-chip", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.26, ease: "power3.out", immediateRender: false }, 30.2);
+  emberRise("#b4", 27.4);
+
+  /* ========== S5(32.55–44)地心收尾 ========== */
+  tl.fromTo("#b5-k", { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2, ease: "expo.out", immediateRender: false }, 33.35);
+  countUp("#b5-big", 5200, 33.55, 1.5);
+  tl.fromTo("#b5-unit", { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.2, ease: "expo.out", immediateRender: false }, 35.15);
+  tl.fromTo("#b5-q1", { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, 37.5);
+  tl.fromTo("#b5-q2", { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, 37.15);
+  tl.to("#b5-line", { scaleX: 1, duration: 0.6, ease: "power3.inOut", immediateRender: false }, 38.95);
+  tl.fromTo("#b5-title .t", { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "expo.out", immediateRender: false }, 39.95);
+  tl.fromTo("#b5-title .s", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, immediateRender: false }, 40.65);
+  emberRise("#b5", 33.75);
+
+  /* 热渣粒升浮(热量来自画面下方——方向即内容;按块作用域,防跨块重复注册) */
+  function emberRise(scope, startAt) {
+    var dots = document.querySelectorAll(scope + " .dot.ember");
+    dots.forEach(function (d, i) {
+      var s = startAt + i * 1.05;
+      tl.fromTo(d, { y: 36, autoAlpha: 0 }, { autoAlpha: 0.85, duration: 0.5, ease: "power1.out", immediateRender: false }, s);
+      tl.to(d, { y: -300, duration: 3.6, ease: "power1.inOut" }, s);
+      tl.to(d, { autoAlpha: 0, duration: 0.5 }, s + 3.2);
+    });
+  }
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body>
+</html>

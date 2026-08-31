@@ -1,0 +1,84 @@
+# Video Motion Kit
+
+**给任何 AI Agent 的视频动效生产工具包** —— 把「HTML + GSAP → MP4」视频生产中沉淀的配方、规范、检测工具与示范成片,装进一个可直接克隆的仓库。经过 7 部成片验证,专治视频「像 PPT」。
+
+- 技术栈:HyperFrames,声明式时间轴的 HTML 合成,确定性逐帧渲染
+- 版本:v1.0 · 2026-08-30 · 变更清单见 [CHANGELOG.md](CHANGELOG.md)
+- 许可:MIT,示例照片来自 Unsplash License
+
+```bash
+git clone https://github.com/Saintx0/video-motion-kit.git
+```
+
+---
+
+## 快速开始
+
+按你的 Agent 能力三选一:
+
+**A. 支持 SKILL.md 技能发现** —— 把 `skills/motion-recipes/` 整个目录拷进技能目录。之后凡遇「做视频」,按技能内的文件路由表加载对应 reference。
+
+**B. 无技能机制** —— 把本 README 与 `skills/motion-recipes/SKILL.md` 附给 Agent 作为工作指令。SKILL.md 内含完整文件路由表,做哪一步读哪一篇,按需加载。
+
+**C. 只查答案** —— 按主题翻 `skills/motion-recipes/references/`,或直接读 `examples/` 里能跑的成片源码。
+
+## 目录结构
+
+```
+video-motion-kit/
+├── README.md            入口与接入指引
+├── PIPELINE.md          7-Gate 生产流水线
+├── PLAYBOOK.md          经验手册:流程教训与环境坑速查
+├── CHANGELOG.md         版本与收录清单
+├── skills/
+│   └── motion-recipes/  可直接安装的技能
+│       ├── references/  13 篇:场景骨架与坑表、动效配方、转场六大族、
+│       │                滚动相机、变化系统、内容导演、设计语言、
+│       │                美学研究依据、反呆板审计、音频节拍…
+│       ├── scripts/     audit 渲染审计 / design-lint 设计规范检查 /
+│       │                velocity-gate 运动连续性门禁 / make-preview 网页预览
+│       └── assets/      morph-kit.js 共享元素飞行库
+└── examples/            五部能跑的成片,索引见 examples/INDEX.md
+    ├── skeletons-pilot/           逐 clip 入门:四类骨架最小实现
+    ├── variants-tea-leaf/         变化系统:OKLCH、bento、环形谱系
+    ├── transitions-lab/           转场词汇演示
+    ├── scroll-camera-earth-core/  ★ 滚动相机正式作品,含成片与门禁报告
+    └── per-clip-recipes-reel/     ★ 逐 clip 展示片:十项手艺各一段
+```
+
+## 五条铁律
+
+全部来自真实返工,违反即返工:
+
+1. **先 moodboard 后代码** —— 三个方向的样张选定基准,再动手写第一行;
+2. **照片层过半** —— 一半以上场景要有真实照片层,照片是主角,不是压暗的纹理;
+3. **三场试点再批量** —— 先精做代表场景出预览定调,禁止一次写完所有场景;
+4. **三道机器门禁全绿** —— 结构检查、设计规范检查、运动连续性检查,错误清零才渲染;
+5. **预览优先** —— 日常迭代走零渲染网页预览,成片渲染只留给最终交付。
+
+## 工具依赖
+
+Node.js 跑全部检测脚本,无额外 npm 依赖;GSAP 走 CDN;ffmpeg 用于审计抽帧;无头 Edge 或 Chrome 用于截图与预览。各脚本用法见文件头注释,环境坑见 [PLAYBOOK.md](PLAYBOOK.md)。
+
+## 三条工作习惯
+
+同样是血泪换来的:
+
+- 改 `index.html` 前必须重读文件,凭记忆改必翻车;
+- 抽帧验证的 URL 必须加时间戳参数,headless 对相同地址走磁盘缓存;
+- 用户否掉任何效果,当轮完成「症状 → 根因 → 修法」回流进 reference——这套配方库就是这样长出来的。
+
+## 文档地图
+
+| 想了解 | 去看 |
+|--------|------|
+| 生产流程与每步必读文件 | [PIPELINE.md](PIPELINE.md) |
+| 场景骨架、落地坑表、平滑转场配方 | skills/motion-recipes/references/scene-skeletons.md |
+| 转场怎么选、怎么做得丝滑 | references/transitions-taxonomy.md + transitions-lab.md |
+| 滚动相机结构与速度连续性 | references/scroll-camera.md |
+| 配色字体版式的设计决策 | references/design-language.md |
+| 每条规范的美学研究依据 | references/aesthetic-research.md |
+
+## License
+
+[MIT](LICENSE)。

@@ -1,0 +1,209 @@
+# 高频动效配方（GSAP，即抄即用）
+
+> 对应 SKILL.md 动效预算表 #2~#5。全部 transform/opacity-only（seek-safe、确定性）：
+> 禁 Date.now / Math.random、禁改 layout 属性（left/top/width）做动画、禁 filter 与 opacity
+> 同 tween 同元素（headless 合成 bug）。
+
+## §count-up（预算 #4：数字一律 count-up）
+
+```js
+function countText(sel, from, to, startAt, dur, fmt) {
+  var el = document.querySelector(sel), proxy = { v: from };
+  tl.set(el, { autoAlpha: 1 }, 0);
+  tl.to(proxy, {
+    v: to, duration: dur, ease: "power1.inOut",
+    onUpdate: function () { el.textContent = fmt ? fmt(proxy.v) : Math.round(proxy.v).toLocaleString(); }
+  }, startAt);
+}
+/* 用法：与容器 reveal 同拍——容器进场的同时数字开始跳 */
+countText("#s2-num", 0, 23771, 7.2, 1.3);                       // 整数千分位
+countText("#s4-num", 0, 6.5, 13.2, 1.1, function (n) { return n.toFixed(1); });  // 一位小数
+```
+
+规则：`tabular-nums` 必挂（否则跳动时宽度抖）；时长 1~1.5s；ease 用 `power1.inOut`
+（快起缓收），别用弹跳；数字落定帧正好是强调动作（.hl 变色/金线）的触发帧——**落定即强调**。
+落定 tick（v2 实测）：末拍加微缩回弹，数字有"砸定"手感（数字元素须 inline-block + origin left bottom）：
+
+```js
+tl.fromTo(el, { scale: 1.05 }, { scale: 1, duration: 0.22, ease: "power2.out", immediateRender: false }, startAt + dur - 0.06);
+```
+
+## §waterfall entry（预算 #2：错峰进场）
+
+按 weight 分档（参数出自 cut-the-curve §6），下一元素在上一元素落定前 1~2 帧起跑，
+**是一个波，不是排队**：
+
+```js
+function waterfall(sel, startAt, dir) {
+  dir = dir || 60;                                    // Y 轴来自下方
+  document.querySelectorAll(sel).forEach(function (el, i) {
+    var heavy = el.dataset.w === "heavy", light = el.dataset.w === "light";
+    var dy  = heavy ? 72 : light ? 40 : 50;
+    var dur = heavy ? .19 : light ? .12 : .15;
+    tl.fromTo(el, { y: dy, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, duration: dur, ease: "power4.out", immediateRender: false },
+      startAt + i * 0.055);                           // 重叠前进：gap < 单项时长
+  });
+}
+/* 用法：<h2 data-w="heavy">、<p>、<div data-w="light"> 依次标注 */
+waterfall("#s1 .copy > *", 0.3);
+```
+
+规则：一组 cascade 总时长 ≤0.5s（8+ 元素收紧 gap）；入场方向全片统一（默认从下）；
+opacity 必须 binary 0→1（用 fromTo 的 autoAlpha 0→1 即可，**不要**长淡入）。
+
+**标题级升级入场**（v2 实测，用于 headline）：纯位移太朴素，用"从虚到实 + 微缩收紧"——
+blur 从 10px 归零 + scale 1.05→1（origin left bottom），**禁用 letterSpacing tween**（layout 属性，
+逐帧捕获取整抖动，check error）：
+
+```js
+tl.set("#head", { scale: 1.05, transformOrigin: "left bottom" }, 0);
+tl.to("#head", { autoAlpha: 1, duration: 0.12, ease: "none", immediateRender: false }, t);
+tl.to("#head", { y: 0, filter: "blur(0px)", scale: 1, duration: 0.34, ease: "power3.out", immediateRender: false }, t);
+tl.set("#head", { clearProps: "filter" }, t + 0.7);   /* 用完即清，防 filter 残留影响后续合成 */
+```
+
+## §camera-with-intent 变体（预算 #1）
+
+**运镜缓动（20260829 深化，替代 ease:none）**：`web.dev`：「linear motion feels robotic and unnatural」——
+6 秒匀速滑动=数控机床感。真实推轨有**起手加速、收手减速**（Disney 十二原则 Slow In/Out 同源）。
+用 GSAP 内置 SlowMo（需加载 EasePack）：`ease: "slow(0.75, 0.5, false)"` = 75% 线性主段 +
+前后各 12.5% 平滑加减速——「起手-匀速-收手」的推轨速度曲线，单 tween 无重叠坑。
+
+与「禁变速呼吸」的区分：motion-doctrine 禁的是**往复循环**（idle 呼吸）；SlowMo 是**单方向**的
+起手/收手（推轨操作员的物理惯性），不往复、不循环——合法且必要。
+
+接入三步：①页面加载 EasePack：`<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/EasePack.min.js"></script>`
+（gsap 之后）；②KB tween 的 ease 改 `slow(0.75, 0.5, false)`；③进度线/数据条等信息性运动**保持 none**
+（信息读数匀速是对的，只有摄影机运动要惯性）。
+
+```js
+/* 基础缓推：照片主角场默认 */
+tl.fromTo("#ph img", { scale: 1.06 }, { scale: 1.13, duration: D, ease: "none", immediateRender: false }, T0);
+/* 焦点行进：wide → 推向主体（transformOrigin 从画面中央移向主体位置） */
+tl.fromTo("#ph img", { scale: 1.04, transformOrigin: "50% 50%" },
+                      { scale: 1.22, transformOrigin: "62% 38%", duration: D, ease: "none", immediateRender: false }, T0);
+/* 横移版：微 zoom + x 平移，用于宽幅照片/横屏 */
+tl.fromTo("#ph img", { scale: 1.10, x: 0 }, { scale: 1.16, x: -60, duration: D, ease: "none", immediateRender: false }, T0);
+```
+
+规则：ease 一律 `none`（匀速 = 摄影机，不做变速呼吸）；幅度 6%~13%，超出变"推猛了"；
+一行只挂一个——照片层是唯一的持续运动载体，别再给文字加漂移。
+
+## §金句强调（预算 #5）
+
+```js
+/* 关键词变色 + 金线 draw，落定帧触发 */
+tl.to("#s1-head .hl", { color: "#D8B45A", duration: .25, ease: "power2.out" }, landT);
+tl.fromTo("#s11-line", { scaleX: 0 }, { scaleX: 1, duration: .5, ease: "power3.inOut",
+          transformOrigin: "left center", immediateRender: false }, landT + .1);
+/* 圆点钉：在数据/关键词旁钉一个金色点，scale 弹入 */
+tl.fromTo("#s2-pin", { scale: 0 }, { scale: 1, duration: .3, ease: "back.out(1.6)", immediateRender: false }, landT);
+```
+
+规则：一部片强调动作 ≤2 种并重复；`back.out` 只许 1.4~1.7（entry overshoot），
+禁 `bounce/elastic`。
+
+## §staged reveal 节拍（预算 #3：场内持续运动的主力）
+
+一场 ≥5s 时，把信息拆成 2~3 拍放出，**每 1.5~2.5s 画面获得一份新信息**：
+
+```
+t=0.3   第一拍：kicker + headline 进场（waterfall）
+t=2.2   第二拍：数字容器进场 + count-up（或 facts chip 组错峰）
+t=4.4   第三拍：结论行/强调（.hl 变色 + 金线）
+```
+
+节拍表写进分镜（G1 的动效标注列），写码时照表执行。两拍之间的空档由照片 KB 填——
+这就是"任意 0.5s 窗口画面必有变化"的实现方式。
+
+## §v3 补充配方（web 前端玩法转译，20260829 pilot v3 全部渲染验证）
+
+**词块遮罩升起**（headline 的 SplitText 玩法，替代整块淡入）：HTML 手写词块
+`<span class="msk"><span class="ch">美网</span></span>`（.msk=inline-block overflow:hidden，.ch=inline-block），
+初始 `tl.set(".ch",{y:"112%"},0)`，入场 `tl.to(".ch",{y:"0%",duration:.42,ease:"power3.out",stagger:.08},t)`。
+注意：容器 text-shadow 会被 mask 裁掉——标题可读性交给 scrim+grade，不用 shadow。
+**clip-path 揭示**（标签/卡片）：`tl.set(el,{y:30,clipPath:"inset(-8% 100% -8% 0)"},0)` →
+`tl.to(el,{y:0,clipPath:"inset(-8% 0% -8% 0)",duration:.42,ease:"power3.out"},t)`（上下 -8% 防裁 text-shadow 边）。
+**3D 翻转入场**（卡片）：父容器 `perspective:1200px`，`tl.set(card,{y:64,rotationY:-12},0)` →
+`tl.to(card,{y:0,rotationY:0,duration:.46,ease:"power3.out"},t)`。
+**数字同步进度条**：count-up 同拍同长画一条 4px 金色渐变条（scaleX 0→1, power1.inOut）——数据可视化感。
+**贯穿进度线**（全片链接感载体）：#root 直下一条底部 2px 金线（z-index 60），
+`tl.to("#pline-fill",{scaleX:1,duration:总长,ease:"none"},0)` + 每条接缝一个节点 `back.out(1.7)` 亮起
+（left = cut/总长×100%）。一条线把所有场串成"同一部片"。
+
+**视差 cut-the-curve（接缝链接感升级）**：world 层不再原地淡出硬切——照片（慢层）与文字（快层）
+同向流动、速度分层：
+
+```js
+tl.to(oldWorld, { opacity:0, x:-70, duration:.33, ease:"power2.in" }, CUT-0.33);  /* 慢层：±70px */
+tl.to(oldHero,  { x:-130, filter:"blur(8px)", duration:.33, ease:"power4.in" }, CUT-0.33); /* 快层：±130px */
+tl.set(newClip,{autoAlpha:1},CUT);
+tl.to(newWorld, { x:0, opacity:1, duration:.34, ease:"power2.out" }, CUT);        /* 新世界从反侧跟进 */
+tl.set(newHero,{x:130,filter:"blur(8px)"},CUT);
+tl.to(newHero,  { x:0, filter:"blur(0px)", duration:.36, ease:"power4.out" }, CUT);
+```
+
+前提：world 容器必须 `position:absolute; inset:0`（见坑表 static 盒条目）。
+垂直版：world y ∓160、hero y ∓400（0.21×1920）。
+
+**停留保底规则**（文献升级版，依据 aesthetic-research.md §4 屏读速率眼动研究）：
+显示时长 ≥ **max(字数 ÷ 5 字每秒, 1.3s)**——12 字文案需 2.4s，只给 1.3s 就是「看懂了但没记住」
+（快屏显文本损害回忆与记忆编码，已有眼动实证）。数字组以 **count-up 落定**起算。
+分镜拍点表排完逐组按公式自查，排不下就加场长——加时间永远好过删停留。
+
+**最短动效时长 120ms**（人因研究：<100ms 视觉读作闪跳 glitch，NN/g）——轻元素 0.13s 是下限，不再缩短。
+**入场 ≤500ms**（NN/g：400~500ms 仅限大位移）；同帧只启动一个显著动效，错峰 ≥0.3s（显著性竞争）。
+
+## §缓动性格分配（20260829 coffee-ritual 实测——"僵硬"的解药）
+
+入场不再千篇一律 power4.out——按元素"重量"分配缓动性格，全片 4 档统一（分镜表标注）：
+
+| 性格 | 适用 | ease / 时长 |
+|------|------|-------------|
+| 重（沉稳） | 卡片、board、大数字容器、row 组 | power3.out · 0.42~0.46s |
+| 中（标准） | kicker、headline 词块、tag 揭示 | power3.out · 0.34~0.42s |
+| 轻（轻快） | chip、facts、eyebrow、收尾 kicker | expo.out · 0.13~0.18s |
+| 强调（弹性） | 进度线节点、数字 tick | back.out(1.7) · 0.3s / power2.out · 0.22s |
+
+入场次序 = 阅读次序（kicker→主体→辅助），间隔按阅读时间排，不是均匀 stagger。
+
+## §接缝节奏（缝也是节奏）
+
+接缝时长全片等长 = 节拍器感。按叙事意图变化（coffee-ritual 实测）：**快缝 0.26/0.28s**（信息密集段之间，
+提速感）、**标准缝 0.36s**（章节过渡，喘一口）、**慢缝 0.56s+**（收尾抵达，长呼吸）。一部片 ≤3 档，接缝表写进分镜。
+
+## §eyebrow HUD（链接感第二载体）
+
+顶部常驻栏目条（top:12~14%, left:8%），每场一段文字，换场时 clip 横扫换字：
+
+```js
+/* .h 必须带深色底衬（照片亮部上金色小字对比不足 3:1，check 会抓） */
+tl.set("#hud-1",{clipPath:"inset(-10% -8% -10% 0)"},0);           /* 全开 */
+tl.set("#hud-2",{clipPath:"inset(-10% 0% -10% 100%)"},0);         /* 右全裁 */
+function hudSwap(oldSel,newSel,t){
+  tl.to(oldSel,{clipPath:"inset(-10% 0% -10% 100%)",duration:.24,ease:"power3.in"},t);
+  tl.to(newSel,{clipPath:"inset(-10% 0% -10% 0)",duration:.26,ease:"power3.out",immediateRender:false},t+0.26);
+}
+```
+
+坑：容器若为 absolute 无宽父级，**不能加 overflow:hidden**（absolute 子不参与 shrink-to-fit，
+父宽=0，子元素全被裁——探针实测 width:0）。揭示靠子级 clipPath 即可。
+
+## §动效配合原则（20260829 tea-leaf 实测——「时间差/配合不好」的解药）
+
+动效不是各自排队的独立事件，元素之间要有**呼应**：
+
+| 原则 | 规则 | 例 |
+|------|------|----|
+| 因果紧随 | 结果动作在原因动作**落定后 ≤0.3s** 内启动 | 印章（落款）跟主体文字落定 +0.2s，不许独自中登场 |
+| 同组同拍 | 附属于某容器的元素**与容器同拍**或紧随 +0.4s | 色片从属「六大茶类」格 → 格子升起后 0.9s 内从格位方向滑入位 |
+| 中段揭示 | 长过程动画（环扫/进度）的**标注词在中段淡入**，不等结束 | 环扫到 50% 时中央词出现 |
+| 聚拢-长出 | 平滑变体 C：旧内容向屏心收缩沉没（transformOrigin 指向中心），新内容自中心长出 | bento 四格聚拢 → 环长出（tea S2→S3） |
+
+排拍点时的自查：每个动效问「它在回应谁？」——答不出呼应关系的独立动效，要么并入同拍，要么删。
+
+## §禁用清单（AI 味动效，design-motion-principles audit 会抓）
+
+idle 呼吸/漂浮/发光脉冲、无因处的方向翻转、每个元素各配一套 ease、
+排队式入场（上一项落定下一项才起）、bounce/elastic、连续 3 场同构图同入场编排。

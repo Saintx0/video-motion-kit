@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>茶 · 一片叶子的旅行 · 1080×1920</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/EasePack.min.js"></script>  <!-- SlowMo 运镜缓动 -->
+<style>
+/* OKLCH 派生 token（seed L0.72 C0.11 H160，青瓷绿系——生成规则见 design-language.md §1） */
+@font-face { font-family:"Microsoft YaHei"; src:local("Microsoft YaHei"); font-display:swap; }
+@font-face { font-family:"Microsoft YaHei Light"; src:local("Microsoft YaHei Light"); font-display:swap; }
+@font-face { font-family:"Segoe UI"; src:local("Segoe UI"); font-display:swap; }
+@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"); font-display:swap; }
+@font-face { font-family:"Source Han Serif SC"; src:local("Source Han Serif SC"), local("Noto Serif SC"); font-display:swap; }
+@font-face { font-family:"DengXian"; src:local("DengXian"); font-display:swap; }
+@font-face { font-family:"DengXian Light"; src:local("DengXian Light"); font-display:swap; }
+:root{
+  --ivory:#F1F4EC;    /* oklch(0.96 0.02 150) */
+  --sage:#CBD4C2;     /* oklch(0.86 0.04 150) */
+  --celadon:#8FAF9A;  /* oklch(0.72 0.07 155) */
+  --moss:#5F7D62;     /* oklch(0.52 0.07 155) */
+  --pine:#3A5244;     /* oklch(0.32 0.06 155) */
+  --bg:#14201A;       /* oklch(0.14 0.03 155) */
+  --seal:#B5442D;     /* 朱砂印：唯一暖色，仅印章 */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ivory)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#stage-bg{position:absolute;inset:0;z-index:0;background:var(--bg)}
+#stage-vignette{position:absolute;inset:0;z-index:1;background:radial-gradient(135% 115% at 50% 46%, transparent 68%, rgba(6,12,9,.5) 100%)}
+.clip{position:absolute;inset:0;will-change:transform}
+.scene{position:absolute;inset:0;overflow:hidden}
+.hero{position:absolute;inset:0}
+.world{position:absolute;inset:0}
+
+.ph{position:absolute;inset:0;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+        filter:saturate(.78) contrast(1.04) brightness(.82);will-change:transform}
+.grade{position:absolute;inset:0;pointer-events:none;
+       background:linear-gradient(180deg,rgba(20,32,26,.14) 0%,rgba(20,32,26,.04) 44%,rgba(11,18,14,.42) 100%),
+                  linear-gradient(90deg,rgba(143,175,154,.05),transparent 42%)}
+.scrim-left{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,26,20,.9) 0%,rgba(16,26,20,.38) 46%,transparent 74%)}
+.scrim-up{position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,22,17,.9) 10%,rgba(14,22,17,.26) 46%,transparent 74%)}
+.grain{position:absolute;inset:0;opacity:.105;pointer-events:none;
+       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+
+.kicker{font-family:"DengXian Light","DengXian","Microsoft YaHei Light","Microsoft YaHei";
+        font-weight:400;font-size:36px;color:rgba(241,244,236,.9);letter-spacing:.22em}
+.headline{font-family:"Noto Serif SC","Source Han Serif SC","DengXian",serif;font-weight:900;color:var(--ivory)}
+.hl{color:var(--celadon)}
+.msk{display:inline-block;overflow:hidden;vertical-align:bottom}
+.msk .ch{display:inline-block;will-change:transform}
+
+/* 材质：朱砂印（点睛，唯一暖色；盖落=强调拍） */
+.seal{position:absolute;width:96px;height:96px;background:var(--seal);color:var(--ivory);
+      font-family:"Noto Serif SC","Source Han Serif SC",serif;font-weight:900;font-size:52px;
+      display:flex;align-items:center;justify-content:center;border-radius:10px;
+      box-shadow:0 10px 30px rgba(90,28,14,.5), inset 0 2px 0 rgba(255,230,210,.25);
+      opacity:0;will-change:transform}
+.seal::after{content:"";position:absolute;inset:6px;border:2px solid rgba(241,244,236,.5);border-radius:6px}
+
+/* —— S1 错位大字 + 竖窗 —— */
+#s1-win{position:absolute;right:0;top:0;bottom:0;width:40%;overflow:hidden}
+#s1-win .ph img{object-position:50% 50%}
+#s1-copy{position:absolute;left:7%;bottom:26%;max-width:56%}
+#s1-big{font-size:190px;line-height:1.3}
+#s1-copy .kicker{margin-bottom:26px}
+#s1-seal{left:0;top:0}  /* 位置由 GSAP x/y 绝对坐标给定（多规则 left/top 打架的终结方案） */
+#s1-vert{position:absolute;right:42%;bottom:30%;writing-mode:vertical-rl;
+         font-family:"DengXian Light","DengXian",serif;font-size:34px;letter-spacing:.5em;
+         color:var(--sage);border-right:1px solid rgba(143,175,154,.5);padding-right:18px;height:420px}
+
+/* —— S2 bento（12 列网格 / 8 倍数间距）—— */
+#s2-bento{position:absolute;left:6%;right:6%;top:14%;bottom:18%;display:grid;
+          grid-template-columns:repeat(12,1fr);grid-template-rows:38% 1fr 1fr;gap:32px}
+.bx{position:relative;overflow:hidden;background:linear-gradient(165deg,rgba(40,58,46,.9),rgba(18,28,22,.88));
+    border:1px solid rgba(143,175,154,.38);border-top-color:rgba(224,244,214,.4);
+    padding:40px 44px;will-change:transform,opacity;
+    box-shadow:0 18px 50px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.1)}
+.bx .wm{position:absolute;right:6px;bottom:-44px;font-family:"Noto Serif SC","Source Han Serif SC",serif;
+        font-weight:900;font-size:190px;line-height:1;color:rgba(143,175,154,.09);pointer-events:none}
+.bx .bt{font-family:"Noto Serif SC","Source Han Serif SC",serif;font-weight:900;font-size:56px;line-height:1.25}
+.bx .bk{font-family:"DengXian Light","DengXian";font-size:30px;letter-spacing:.16em;color:var(--celadon);margin-bottom:20px}
+#bxA{grid-column:1/13}
+#bxB{grid-column:1/6}
+#bxC{grid-column:6/10}
+#bxD{grid-column:10/13}
+#bxA .bt{font-size:64px}
+/* 六茶类色片（色彩叙事微缩） */
+#s2-swatches{position:absolute;left:6%;right:6%;bottom:9%;display:flex;gap:16px;justify-content:center}
+.sw{display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;will-change:transform,opacity}
+.sw i{display:block;width:76px;height:44px;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.sw span{font-size:34px;color:var(--sage);letter-spacing:.1em}
+
+/* —— S3 发酵环 —— */
+#s3-world .ph img{opacity:.28;filter:saturate(.5) brightness(.6)}
+#s3-wrap{position:absolute;left:50%;top:44%;width:620px;height:620px;margin:-310px 0 0 -310px}
+#s3-wrap svg{width:100%;height:100%}
+#s3-word{position:absolute;left:0;right:0;top:calc(44% + 380px);text-align:center;
+         font-family:"Noto Serif SC","Source Han Serif SC",serif;font-weight:900;font-size:96px;
+         opacity:0;will-change:transform,opacity}
+#s3-teas{position:absolute;left:8%;right:8%;bottom:12%;display:flex;gap:12px;justify-content:center}
+.tp{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;will-change:transform,opacity}
+.tp i{display:block;width:64px;height:40px;border-radius:6px}
+.tp span{font-size:34px;color:var(--sage)}
+
+/* —— S4 错位压角收尾 —— */
+#s4-copy{position:absolute;left:7%;bottom:26%}
+#s4-big{font-size:150px;line-height:1.2}
+#s4-kicker{margin-top:34px}
+#s4-seal{right:10%;top:12%}
+#s1-chip{display:none}
+
+.rv{opacity:0}
+#el-s2,#el-s3,#el-s4{opacity:0;visibility:hidden}
+</style>
+
+<style id="pv-style">
+  html, body { width: 100% !important; height: 100% !important; overflow: hidden !important; }
+  body { background: #05070D; display: flex; flex-direction: column; }
+  #pv-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #pv-stage { flex: none; overflow: hidden; border-radius: 28px;
+              box-shadow: 0 0 0 10px #1B2333, 0 30px 80px rgba(0,0,0,.6); }
+  #pv-stage > #root { transform-origin: top left; }
+  #pv-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+            background: #0B1220; border-top: 1px solid #1E2A44; color: #E2E8F0;
+            font: 13px/1 Consolas, "Microsoft YaHei", monospace; }
+  .pv-btn { padding: 7px 14px; border: 1px solid #2A3A5C; border-radius: 8px; background: #101A30;
+            color: #E2E8F0; cursor: pointer; font: inherit; white-space: nowrap; }
+  .pv-btn:hover { background: #1A2A4A; }
+  .pv-btn.primary { background: #D8B45A; border-color: #D8B45A; color: #0A0E1A; font-weight: 700; }
+  #pv-slider { flex: 1; accent-color: #D8B45A; }
+  .pv-chip { padding: 5px 9px; border: 1px solid #2A3A5C; border-radius: 999px; background: transparent;
+             color: #9FB0D0; cursor: pointer; font: inherit; font-size: 12px; }
+  .pv-chip:hover { color: #F5F2E9; border-color: #D8B45A; }
+  #pv-time { min-width: 110px; text-align: center; color: #D8B45A; }
+  #pv-hint { color: #6C7A96; font: 12px/1 Consolas, monospace; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-preview-id="main" data-start="0" data-duration="26" data-width="1080" data-height="1920">
+  <div id="stage-bg" data-stage-bg></div>
+  <div id="stage-vignette"></div>
+
+  <!-- S1 错位大字 + 竖窗 0–5.5 | @5.5 iris(75%,30%) -->
+  <div id="el-s1" class="clip" data-start="0" data-duration="5.5" data-track-index="0">
+    <div class="scene">
+      <div id="s1-win"><div class="ph"><img src="assets/t-cup.jpg" alt="" data-layout-allow-overflow></div>
+        <div class="scrim-left"></div><div class="grade"></div><div class="grain"></div></div>
+      <div class="hero" id="s1-hero">
+        <div id="s1-copy">
+          <p class="kicker rv" id="s1-kicker">茶 · 一片叶子的旅行</p>
+          <h2 class="headline" id="s1-big"><span class="msk"><span class="ch">一片</span></span><br><span class="msk"><span class="ch hl">叶子</span></span></h2>
+        </div>
+        <p id="s1-vert" class="rv">东方的答案</p>
+        <div class="seal" id="s1-seal">茶</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S2 bento 6.1–13 | @13 颜色场 -->
+  <div id="el-s2" class="clip" data-start="6.1" data-duration="6.9" data-track-index="0">
+    <div class="scene">
+      <div class="world" id="s2-world">
+        <div class="ph"><img src="assets/t-duo.jpg" alt="" data-layout-allow-overflow style="opacity:.34;filter:saturate(.45) brightness(.6)"></div>
+        <div class="grade"></div><div class="grain"></div>
+      </div>
+      <div class="hero" id="s2-hero">
+        <div id="s2-bento">
+          <div class="bx" id="bxA">
+            <p class="bk">一片叶子的地位</p>
+            <p class="bt">世界上除水之外<br><span class="hl">消费最广的饮品</span></p>
+            <i class="wm">茶</i>
+          </div>
+          <div class="bx" id="bxB">
+            <p class="bk">起源</p>
+            <p class="bt">中国西南</p>
+            <i class="wm">源</i>
+          </div>
+          <div class="bx" id="bxC">
+            <p class="bk">六大茶类</p>
+            <p class="bt" style="font-size:44px">按发酵程度分</p>
+            <i class="wm">类</i>
+          </div>
+          <div class="bx" id="bxD">
+            <p class="bk">分岔</p>
+            <p class="bt" style="font-size:44px">发酵与否</p>
+            <i class="wm">岔</i>
+          </div>
+        </div>
+        <div id="s2-swatches">
+          <span class="sw" id="sw1"><i style="background:#6B8F5E"></i><span>绿</span></span>
+          <span class="sw" id="sw2"><i style="background:#D9DCC8"></i><span>白</span></span>
+          <span class="sw" id="sw3"><i style="background:#D9B96A"></i><span>黄</span></span>
+          <span class="sw" id="sw4"><i style="background:#8FAF9A"></i><span>青</span></span>
+          <span class="sw" id="sw5"><i style="background:#8A4B32"></i><span>红</span></span>
+          <span class="sw" id="sw6"><i style="background:#33261E"></i><span>黑</span></span>
+        </div>
+        <div class="seal" id="s2-seal" style="right:9%;top:10%">类</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3 发酵环 13–18.5 | @18.5 iris(20%,80%) -->
+  <div id="el-s3" class="clip" data-start="13" data-duration="5.5" data-track-index="0">
+    <div class="scene">
+      <div class="world" id="s3-world">
+        <div class="ph"><img src="assets/t-duo.jpg" alt="" data-layout-allow-overflow style="object-position:50% 70%"></div>
+        <div class="scrim-up"></div><div class="grade"></div><div class="grain"></div>
+      </div>
+      <div class="hero" id="s3-hero">
+        <div id="s3-wrap">
+          <svg viewBox="0 0 620 620">
+            <circle cx="310" cy="310" r="262" fill="none" stroke="rgba(143,175,154,.18)" stroke-width="14"/>
+            <circle id="ring" cx="310" cy="310" r="262" fill="none" stroke="#9FBCA8" stroke-width="14"
+                    style="filter:drop-shadow(0 0 16px rgba(143,175,154,.4))"
+                    stroke-linecap="round" stroke-dasharray="1646" stroke-dashoffset="1646"
+                    transform="rotate(-90 310 310)"/>
+          </svg>
+        </div>
+        <div id="s3-word">一叶六变</div>
+        <div id="s3-teas">
+          <span class="tp" id="tp1"><i style="background:#6B8F5E"></i><span>绿</span></span>
+          <span class="tp" id="tp2"><i style="background:#D9DCC8"></i><span>白</span></span>
+          <span class="tp" id="tp3"><i style="background:#D9B96A"></i><span>黄</span></span>
+          <span class="tp" id="tp4"><i style="background:#8FAF9A"></i><span>青</span></span>
+          <span class="tp" id="tp5"><i style="background:#8A4B32"></i><span>红</span></span>
+          <span class="tp" id="tp6"><i style="background:#33261E;border:1px solid rgba(241,244,236,.3)"></i><span>黑</span></span>
+        </div>
+        <div class="seal" id="s3-seal" style="right:8%;top:9%">酵</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 错位压角收尾 18.5–26 | 末帧海报化（不淡黑） -->
+  <div id="el-s4" class="clip" data-start="18.5" data-duration="7.5" data-track-index="0">
+    <div class="scene">
+      <div class="world" id="s4-world">
+        <div class="ph"><img src="assets/t-pot.jpg" alt="" data-layout-allow-overflow style="object-position:50% 55%"></div>
+        <div class="scrim-up"></div><div class="grade"></div><div class="grain"></div>
+      </div>
+      <div class="hero" id="s4-hero">
+        <div id="s4-copy">
+          <h2 class="headline" id="s4-big"><span class="msk"><span class="ch">喝懂</span></span><br><span class="msk"><span class="ch hl">一杯茶</span></span></h2>
+          <p class="kicker rv" id="s4-kicker">从一片叶子开始</p>
+        </div>
+        <div class="seal" id="s4-seal" style="opacity:0">喝</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var tl = gsap.timeline({ paused: true });
+  var SLOW = "slow(0.75, 0.5, false)";
+
+  /* ========== 初始态（隐藏走 CSS；transform/clip 初值在 timeline） ========== */
+  tl.set(["#s1-kicker", "#s1-vert"], { autoAlpha: 0, y: 24 }, 0);
+  tl.set("#s1-big .ch", { y: "112%" }, 0);
+  tl.set("#s1-seal", { x: 552, y: 810, scale: 1.8, autoAlpha: 0, rotation: -10 }, 0);  /* 竖排顶上方：避 kicker 行与大字 */
+  tl.set(["#bxA", "#bxB", "#bxC", "#bxD"], { y: 64, autoAlpha: 0 }, 0);
+  tl.set(["#sw1", "#sw2", "#sw3", "#sw4", "#sw5", "#sw6"], { y: 60, autoAlpha: 0 }, 0);
+  tl.set("#s2-seal", { scale: 1.8, autoAlpha: 0, rotation: 8 }, 0);
+  tl.set("#s3-world", { opacity: 0 }, 0);
+  tl.set("#s3-word", { autoAlpha: 0, y: 30 }, 0);
+  tl.set(["#tp1", "#tp2", "#tp3", "#tp4", "#tp5", "#tp6"], { y: 30, autoAlpha: 0 }, 0);
+  tl.set("#s3-seal", { scale: 1.8, autoAlpha: 0, rotation: -8 }, 0);
+  tl.set("#s4-big .ch", { y: "112%" }, 0);
+  tl.set("#s4-kicker", { autoAlpha: 0, y: 30 }, 0);
+  tl.set("#s4-seal", { scale: 1.7, autoAlpha: 0, rotation: 6 }, 0);
+
+  /* ========== 色彩叙事：底色逐场微移（苔→茶褐绿→暖米） ========== */
+  tl.to("#stage-bg", { backgroundColor: "#16231C", duration: 1, ease: "power2.inOut" }, 6.1);
+  tl.to("#stage-bg", { backgroundColor: "#15241E", duration: 1, ease: "power2.inOut" }, 13);
+  tl.to("#stage-bg", { backgroundColor: "#231F14", duration: 1, ease: "power2.inOut" }, 18.5);
+
+  /* ========== camera-with-intent（SlowMo 推轨） ========== */
+  tl.fromTo("#s1-win img", { scale: 1.08 }, { scale: 1.15, duration: 5.5, ease: SLOW, immediateRender: false }, 0);
+  tl.fromTo("#s4-world img", { scale: 1.10 }, { scale: 1.16, duration: 7.5, ease: SLOW, immediateRender: false }, 18.5);
+
+  /* ========== S1（0–5.5）错位钩子：轻-中-中-强调 ========== */
+  tl.to("#s1-kicker", { autoAlpha: 1, y: 0, duration: 0.16, ease: "expo.out", immediateRender: false }, 0.5);
+  tl.to("#s1-big .ch", { y: "0%", duration: 0.44, ease: "power3.out", stagger: 0.1, immediateRender: false }, 0.65);
+  tl.to("#s1-vert", { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, 1.5);
+  /* 印"茶"骑缝盖落（强调拍：back 过冲 + 微旋，合法失流畅换记忆） */
+  tl.to("#s1-seal", { scale: 1, autoAlpha: 1, rotation: -4, duration: 0.38, ease: "back.out(1.2)", immediateRender: false }, 1.55);
+
+  /* ========== @5.5 iris 圆形扩散（转场①，圆心=茶窗中心） ========== */
+  tl.set("#el-s2", { autoAlpha: 1, clipPath: "circle(0% at 78% 28%)" }, 5.5);
+  tl.to("#el-s2", { clipPath: "circle(125% at 78% 28%)", duration: 0.65, ease: "power3.inOut" }, 5.5);
+  tl.set("#el-s1", { autoAlpha: 0 }, 6.2);  /* 覆盖型转场：被覆盖方必须显式隐藏（否则透过半透明层残影） */
+  tl.to("#s2-world", { opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, 5.9);
+
+  /* ========== S2（6.1–13）bento 展开（峰值场） ========== */
+  tl.fromTo("#s2-bento", { y: 0 }, { y: -14, duration: 6.9, ease: SLOW, immediateRender: false }, 6.1);  /* 前景缓升（持续运动） */
+  tl.to(["#bxA", "#bxB", "#bxC", "#bxD"], { y: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out", stagger: 0.2, immediateRender: false }, 6.3);
+  /* 六色片依次点亮（色彩叙事微缩：绿白黄青红黑） */
+  ["#sw1", "#sw2", "#sw3", "#sw4", "#sw5", "#sw6"].forEach(function (s, i) {
+    tl.to(s, { autoAlpha: 1, y: 0, duration: 0.2, ease: "expo.out", immediateRender: false }, 8.2 + i * 0.24);
+  });
+  tl.to("#s2-seal", { scale: 1, autoAlpha: 1, rotation: 4, duration: 0.38, ease: "back.out(1.2)", immediateRender: false }, 10.2);
+
+  /* ========== @13 颜色场（转场②）：同世界交叉淡 ========== */
+  /* 平滑（默认转场）：同世界重排——四格向屏心聚拢沉没，环自中心长出 */
+  tl.set("#el-s3", { autoAlpha: 1 }, 13);
+  tl.to("#s3-world", { opacity: 1, duration: 0.5, ease: "power1.inOut", immediateRender: false }, 13);
+  tl.set("#bxA", { transformOrigin: "50% 100%" }, 0);
+  tl.set("#bxB", { transformOrigin: "100% 50%" }, 0);
+  tl.set("#bxC", { transformOrigin: "15% 15%" }, 0);
+  tl.set("#bxD", { transformOrigin: "0% 0%" }, 0);
+  ["#bxA", "#bxB", "#bxC", "#bxD"].forEach(function (g, i) {
+    tl.to(g, { scale: 0.5, autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 13.0 + i * 0.08);
+  });
+  tl.set("#el-s2", { autoAlpha: 0 }, 13.7);
+  tl.fromTo("#s3-wrap", { scale: 0.72, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.7, ease: "power3.out", immediateRender: false }, 13.3);
+
+  /* ========== S3（13–18.5）发酵环扫 + 六茶类点亮 ========== */
+  tl.to("#ring", { strokeDashoffset: 0, duration: 2.0, ease: "power1.inOut", immediateRender: false }, 13.8);
+  ["#tp1", "#tp2", "#tp3", "#tp4", "#tp5", "#tp6"].forEach(function (s, i) {
+    tl.to(s, { autoAlpha: 1, y: 0, duration: 0.16, ease: "expo.out", immediateRender: false }, 14.0 + i * 0.32);
+  });
+  tl.to("#s3-word", { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", immediateRender: false }, 14.9);
+  tl.to("#s3-seal", { scale: 1, autoAlpha: 1, rotation: -4, duration: 0.38, ease: "back.out(1.2)", immediateRender: false }, 15.3);
+
+  /* ========== @18.5 iris（圆心左下，同型不相邻） ========== */
+  tl.set("#el-s4", { autoAlpha: 1, clipPath: "circle(0% at 20% 80%)" }, 18.5);
+  tl.to("#el-s4", { clipPath: "circle(125% at 20% 80%)", duration: 0.65, ease: "power3.inOut" }, 18.5);
+
+  /* ========== S4（18.5–26）错位收尾 + 静收定格（末帧海报化） ========== */
+  tl.to("#s4-big .ch", { y: "0%", duration: 0.44, ease: "power3.out", stagger: 0.1, immediateRender: false }, 19.3);
+  tl.to("#s4-seal", { scale: 1, autoAlpha: 1, rotation: 3, duration: 0.38, ease: "back.out(1.2)", immediateRender: false }, 20.1);
+  tl.to("#s4-kicker", { autoAlpha: 1, y: 0, duration: 0.18, ease: "expo.out", immediateRender: false }, 20.4);
+  /* 21s 后全片静收定格——末帧 = 海报（峰终定律，无淡黑） */
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+
+<div id="pv-wrap"><div id="pv-stage"></div></div>
+<div id="pv-bar">
+  <button class="pv-btn primary" id="pv-play">▶ 播放 (Space)</button>
+  <span id="pv-time">00:00.0 / 00:26.0</span>
+  <input id="pv-slider" type="range" min="0" max="26" step="0.05" value="0">
+  <button class="pv-btn" id="pv-prev" title="上一帧 (←)">◂帧</button>
+  <button class="pv-btn" id="pv-next" title="下一帧 (→)">帧▸</button>
+  <button class="pv-btn" id="pv-rate">1.0×</button>
+  <button class="pv-chip" data-t="0">s1·0s</button><button class="pv-chip" data-t="6.1">s2·6.1s</button><button class="pv-chip" data-t="13">s3·13s</button><button class="pv-chip" data-t="18.5">s4·18.5s</button>
+  <span id="pv-hint" title="Space 播放/暂停 · ←/→ 逐帧 · Shift+←/→ 跳1s · URL 加 ?t=秒 直达">Space·←/→·Shift=1s</span>
+</div>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("root");
+  if (!root) { document.body.insertAdjacentHTML("afterbegin", "<p style='color:#f66;padding:20px'>[preview] 未找到 #root</p>"); return; }
+  var stage = document.getElementById("pv-stage");
+  stage.appendChild(root);                       /* 画布挪入缩放舞台（transform 不影响内部布局） */
+  var FPS = Number(root.getAttribute("data-fps")) || 30;
+  var TOTAL = Number(root.getAttribute("data-duration")) || 26;
+  function fit() {
+    var s = Math.min((innerWidth - 48) / 1080, (innerHeight - 110) / 1920);
+    stage.style.width = 1080 * s + "px";
+    stage.style.height = 1920 * s + "px";
+    root.style.transform = "scale(" + s.toFixed(4) + ")";
+  }
+  addEventListener("resize", fit); fit();
+
+  var tl = (window.__timelines || {})["main"];
+  var hint = document.getElementById("pv-hint");
+  if (!tl) { hint.textContent = "❌ window.__timelines['main'] 未注册（composition 脚本未执行 / GSAP CDN 未加载）"; hint.style.color = "#f66"; return; }
+
+  var t = 0, playing = false, rate = 1.0, last = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var slider = $("pv-slider"), timeEl = $("pv-time"), playBtn = $("pv-play"), rateBtn = $("pv-rate");
+  function fmtT(s) { var m = Math.floor(s / 60), r = s - m * 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r.toFixed(1); }
+  function render() { tl.seek(t, false); slider.value = t; timeEl.textContent = fmtT(t) + " / " + fmtT(TOTAL); }
+  function pause() { playing = false; playBtn.textContent = "▶ 播放 (Space)"; playBtn.classList.add("primary"); }
+  function play() { if (t >= TOTAL - 0.01) t = 0; playing = true; playBtn.textContent = "⏸ 暂停 (Space)"; playBtn.classList.remove("primary"); }
+  function seek(v, keepPlay) { t = Math.max(0, Math.min(TOTAL, v)); if (!keepPlay) pause(); render(); }
+
+  playBtn.onclick = function () { playing ? pause() : play(); };
+  slider.oninput = function () { seek(Number(slider.value)); };
+  $("pv-prev").onclick = function () { seek(t - 1 / FPS); };
+  $("pv-next").onclick = function () { seek(t + 1 / FPS); };
+  rateBtn.onclick = function () { rate = rate === 1 ? 2 : rate === 2 ? 0.5 : 1; rateBtn.textContent = rate.toFixed(1) + "×"; };
+  Array.prototype.forEach.call(document.querySelectorAll(".pv-chip"), function (c) {
+    c.onclick = function () { seek(Number(c.getAttribute("data-t"))); };
+  });
+  addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); playing ? pause() : play(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); seek(t + (e.shiftKey ? 1 : 1 / FPS)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); seek(t - (e.shiftKey ? 1 : 1 / FPS)); }
+  });
+  function loop(now) {
+    if (playing) {
+      t += (last ? (now - last) / 1000 : 0) * rate;
+      if (t >= TOTAL) { t = TOTAL; pause(); }
+      render();
+    }
+    last = now;
+    requestAnimationFrame(loop);
+  }
+  var q = new URLSearchParams(location.search).get("t");   /* ?t=秒：加载即定位 */
+  seek(q ? Number(q) : 0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

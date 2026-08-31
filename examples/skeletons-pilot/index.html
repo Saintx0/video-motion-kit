@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>recipes pilot · 5 scenes · 1080×1920</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/EasePack.min.js"></script>  <!-- SlowMo 运镜缓动 -->
+<style>
+@font-face { font-family:"Microsoft YaHei"; src:local("Microsoft YaHei"); font-display:swap; }
+@font-face { font-family:"Segoe UI"; src:local("Segoe UI"); font-display:swap; }
+/* 质感 v2 字体：渲染器要求 @font-face local() 声明才会解析（否则 fallback 通用字体） */
+@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"); font-display:swap; }
+@font-face { font-family:"Source Han Serif SC"; src:local("Source Han Serif SC"), local("Noto Serif SC"); font-display:swap; }
+@font-face { font-family:"Bahnschrift"; src:local("Bahnschrift"); font-display:swap; }
+@font-face { font-family:"DengXian"; src:local("DengXian"); font-display:swap; }
+@font-face { font-family:"DengXian Light"; src:local("DengXian Light"); font-display:swap; }
+@font-face { font-family:"Microsoft YaHei Light"; src:local("Microsoft YaHei Light"); font-display:swap; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0A0E1A}
+body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#F5F2E9}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0A0E1A}
+#stage-bg{position:absolute;inset:0;z-index:0;background:radial-gradient(120% 90% at 50% 38%, #14213F 0%, #0C1226 55%, #070A16 100%)}
+#stage-vignette{position:absolute;inset:0;z-index:1;background:radial-gradient(130% 110% at 50% 46%, transparent 60%, rgba(2,4,10,.55) 100%)}
+.clip{position:absolute;inset:0;will-change:transform}
+.scene{position:absolute;inset:0;overflow:hidden}
+
+/* —— 三层景深公共件（scene-skeletons.md）—— */
+/* 质感 v2 字体分级（本机已装）：思源宋=标题 / Bahnschrift(DIN)=数字 / 等线Light=标签 */
+.ph{position:absolute;inset:0;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+        filter:saturate(.66) contrast(1.07) brightness(.78);will-change:transform}
+.grade{position:absolute;inset:0;pointer-events:none;
+       background:linear-gradient(180deg,rgba(20,33,63,.16) 0%,rgba(10,14,26,.06) 42%,rgba(7,10,20,.38) 100%),
+                  linear-gradient(90deg,rgba(216,180,90,.05),transparent 42%)}
+.scrim-left{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,26,.88) 0%,rgba(10,14,26,.35) 46%,transparent 74%)}
+.scrim-up{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,14,26,.9) 8%,rgba(10,14,26,.28) 44%,transparent 72%)}
+.grain{position:absolute;inset:0;opacity:.07;pointer-events:none;
+       background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
+.corner{position:absolute;width:34px;height:34px;border:2px solid rgba(216,180,90,.6)}
+.corner.tl{top:36px;left:36px;border-right:0;border-bottom:0}
+.corner.br{bottom:36px;right:36px;border-left:0;border-top:0}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-family:"DengXian","Microsoft YaHei";
+         font-weight:400;font-size:30px;letter-spacing:.24em;color:#D8B45A}
+.eyebrow::before{content:"";width:40px;height:2px;background:linear-gradient(90deg,#D8B45A,rgba(216,180,90,.2))}
+.chip{display:inline-block;padding:12px 22px;border:1px solid rgba(216,180,90,.38);border-top-color:rgba(255,235,190,.28);
+      background:linear-gradient(135deg,rgba(20,30,55,.72),rgba(10,14,26,.62));backdrop-filter:blur(10px);
+      color:#F5F2E9;font-size:30px;font-weight:500;letter-spacing:.08em;
+      box-shadow:0 10px 30px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.06)}
+.kicker{font-family:"DengXian Light","DengXian","Microsoft YaHei Light","Microsoft YaHei";
+        font-weight:400;font-size:36px;color:rgba(245,242,233,.92);letter-spacing:.2em}
+.headline{font-family:"Noto Serif SC","Source Han Serif SC","DengXian",serif;font-weight:900;
+          font-size:104px;line-height:1.26;color:#F5F2E9;text-shadow:0 12px 44px rgba(0,0,0,.6)}
+.hl{color:#D8B45A}
+.num,.s3-tag b{font-family:"Bahnschrift","Segoe UI","Microsoft YaHei",sans-serif;
+               font-variant-numeric:tabular-nums;letter-spacing:.01em}
+/* 大数字 inline-block：落定 tick（scale 回弹）需要；origin 左下=基线感 */
+#s2-num,#s2-numB-v,#s4-num{display:inline-block;transform-origin:left bottom}
+.gold-line{height:3px;background:linear-gradient(90deg,#D8B45A,rgba(216,180,90,.15))}
+.willt{will-change:transform,opacity}
+/* hero 分组容器：必须全幅定位——加 transform 后它成为 absolute 后代的包含块，
+   0×0 盒会让子元素百分比定位全部爆炸 */
+.hero{position:absolute;inset:0}
+/* world 同理（v3 视差接缝给 world 写 x 位移后暴露）：static 分组盒 + transform = 照片层塌缩消失 */
+.world{position:absolute;inset:0}
+
+/* —— S1 hero-photo —— */
+#s1-copy{position:absolute;left:8%;right:8%;bottom:26%}
+#s1-kicker{margin-bottom:18px}
+#s1-chip{margin-top:30px}
+#s1-eyebrow{position:absolute;left:8%;top:13%}  /* 顶部栏目条：贴 top:0 会被裁 */
+
+/* —— S2 data-hero —— */
+#s2-board{position:absolute;left:8%;right:8%;bottom:31%}
+#s2-k{margin-bottom:26px}
+#s2-bigrow{display:flex;align-items:baseline;gap:16px;margin:22px 0 44px}
+#s2-num{font-size:200px;font-weight:800;line-height:1;text-shadow:0 10px 44px rgba(0,0,0,.65)}
+#s2-unit{font-size:44px;font-weight:600;color:#D8B45A}
+#s2-rowA .u{font-size:34px;font-weight:500;letter-spacing:.14em;color:#D8B45A}
+#s2-rowB{position:absolute;left:0;right:0;bottom:0;visibility:hidden}
+#s2-rowB .kicker{margin-bottom:26px}
+#s2-numB{font-size:150px;font-weight:800;line-height:1}
+#s2-numB small{font-size:52px;color:#D8B45A;font-weight:600}
+#s2-facts{position:absolute;left:8%;bottom:24%;display:flex;gap:14px}
+#s2-rowA,#s2-rowB{will-change:transform,opacity}
+
+/* —— S3 split-compare —— */
+#s3-halfA{position:absolute;left:0;right:0;top:0;height:50%;overflow:hidden}
+#s3-halfB{position:absolute;left:0;right:0;bottom:0;height:50%;overflow:hidden}
+#s3-line{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;
+         background:linear-gradient(90deg,transparent,#D8B45A 18%,#D8B45A 82%,transparent);
+         transform-origin:left center} /* scaleX 初始态由 timeline @0 set，CSS 不写 transform（防 GSAP 冲突） */
+.s3-tag{position:absolute;left:8%}
+#s3-tagA{top:calc(25% - 92px)}   /* 各居自己半屏的中心——两个 tag 不许共用 top */
+#s3-tagB{top:calc(75% - 92px)}
+.s3-tag b{display:block;font-size:96px;font-weight:800;line-height:1.1;margin-bottom:14px;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+.s3-tag span{font-size:34px;font-weight:500;letter-spacing:.14em;color:#D8B45A}
+#s3-chip{position:absolute;right:8%;top:calc(50% - 30px);max-width:30%}
+
+/* —— S4 挪位重排 —— */
+#s4-card{position:absolute;left:12%;right:12%;top:34%;padding:44px 48px;
+         border:1px solid rgba(216,180,90,.4);border-top-color:rgba(255,235,190,.3);
+         background:linear-gradient(150deg,rgba(22,32,58,.78),rgba(10,14,26,.72));backdrop-filter:blur(12px);
+         box-shadow:0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);will-change:transform}
+#s4-card .kicker{margin-bottom:26px}
+#s4-bigrow{display:flex;align-items:baseline;gap:16px}
+#s4-num{font-size:170px;font-weight:800;line-height:1}
+#s4-unit{font-size:40px;font-weight:600;color:#D8B45A}
+#s4-detail{position:absolute;left:12%;right:12%;bottom:24%}
+#s4-detail .kicker{margin-bottom:14px}
+
+/* —— S5 closer —— */
+#s5-copy{position:absolute;inset:0;display:flex;flex-direction:column;
+         justify-content:center;align-items:center;text-align:center;gap:26px;padding:0 8%}
+#s5-head{font-size:118px}
+#s5-line{width:220px}
+
+.rv{opacity:0}
+/* clip 初始隐藏（CSS 承担，防 frame0 闪现；场开始由 timeline autoAlpha:1 接管） */
+#el-s2,#el-s3,#el-s4,#el-s5{opacity:0;visibility:hidden}
+
+/* —— v3：贯穿进度线（链接感载体）—— */
+#pline{position:absolute;left:8%;right:8%;bottom:6.5%;height:2px;background:rgba(216,180,90,.16);z-index:60}
+#pline-fill{position:absolute;inset:0;background:linear-gradient(90deg,#D8B45A,rgba(216,180,90,.35));
+            transform-origin:left center}  /* scaleX 初始态归 timeline（CSS 不写 transform） */
+.pn{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+    background:#D8B45A;box-shadow:0 0 12px rgba(216,180,90,.8)}
+
+/* —— v3：词块遮罩升起（SplitText 玩法）—— */
+.msk{display:inline-block;overflow:hidden;vertical-align:bottom}
+.msk .ch{display:inline-block;will-change:transform}
+.msk.gap{margin:0 24px}
+#s1-head,#s5-head{text-shadow:none}  /* 遮罩会裁掉 text-shadow，可读性交给 scrim+grade */
+
+/* —— v3：数字同步进度条 —— */
+#s2-numbar,#s2-numbar2{height:4px;width:56%;max-width:460px;margin:20px 0 16px;
+    background:linear-gradient(90deg,#D8B45A,rgba(216,180,90,.22));transform-origin:left center}
+#s4-hero{perspective:1200px}  /* 卡片 3D 翻转入场 */
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="31" data-width="1080" data-height="1920">
+  <div id="stage-bg" data-stage-bg></div>
+  <div id="stage-vignette"></div>
+  <!-- 全片贯穿载体：进度线（web 进度条美学；接缝节点亮起 = 链接感） -->
+  <div id="pline"><i id="pline-fill" class="rv"></i><i class="pn rv" id="pn-1" style="left:19.4%"></i><i class="pn rv" id="pn-2" style="left:41.9%"></i><i class="pn rv" id="pn-3" style="left:61.3%"></i><i class="pn rv" id="pn-4" style="left:80.6%"></i></div>
+
+  <!-- S1 hero-photo 0–6 | 接缝1@6.0 cut-the-curve LEFT -->
+  <div id="el-s1" class="clip" data-start="0" data-duration="6" data-track-index="0">
+    <div class="scene">
+      <div class="world" id="s1-world">
+        <div class="ph"><img src="assets/hero.jpg" alt="" data-layout-allow-overflow style="object-position:50% 40%"></div>
+        <div class="scrim-left"></div><div class="grade"></div><div class="grain"></div>
+      </div>
+      <i class="corner tl"></i><i class="corner br"></i>
+      <div class="hero" id="s1-hero">
+        <div class="eyebrow rv" id="s1-eyebrow">四大满贯 · 收官之战</div>
+        <div id="s1-copy">
+          <p class="kicker rv" id="s1-kicker">每到夏末秋初</p>
+          <h2 class="headline" id="s1-head"><span class="msk"><span class="ch">美网</span></span><span class="msk gap"><span class="ch">·</span></span><span class="msk"><span class="ch hl">纽约开打</span></span></h2>
+          <span class="chip rv" id="s1-chip">FLUSHING MEADOWS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S2 data-hero 6–13 | 场内 re-layout 变体A@9.8 | 接缝2@13.0 cut-the-curve UP -->
+  <div id="el-s2" class="clip" data-start="6" data-duration="7" data-track-index="0">
+    <div class="scene">
+      <div class="world" id="s2-world">
+        <div class="ph"><img src="assets/hero-b.jpg" alt="" data-layout-allow-overflow style="object-position:50% 55%"></div>
+        <div class="scrim-up"></div><div class="grade"></div><div class="grain"></div>
+      </div>
+      <i class="corner tl"></i><i class="corner br"></i>
+      <div class="hero" id="s2-hero">
+        <div id="s2-board">
+          <div id="s2-rowA" class="rv">
+            <p class="kicker" id="s2-k">全世界最大的专业网球场</p>
+            <div id="s2-bigrow"><span class="num" id="s2-num">0</span><span id="s2-unit">座</span></div>
+            <div id="s2-numbar"></div>
+            <p class="u">坐席 · <span class="hl">SEATS</span></p>
+          </div>
+          <div id="s2-rowB">
+            <p class="kicker">屋顶开合 · 全程</p>
+            <div id="s2-numB"><span class="num" id="s2-numB-v">0</span><small> 分钟</small></div>
+            <div id="s2-numbar2"></div>
+            <p class="u" style="font-size:32px;letter-spacing:.14em;color:#D8B45A">闭场 <span class="hl">6:30</span> 前完成</p>
+          </div>
+        </div>
+        <div id="s2-facts">
+          <span class="chip rv" id="s2-f1">蓝绿硬地</span>
+          <span class="chip rv" id="s2-f2">纽约 · 法拉盛</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3 split-compare 13–19 | 接缝3@19.0 cut-the-curve LEFT -->
+  <div id="el-s3" class="clip" data-start="13" data-duration="6" data-track-index="0">
+    <div class="scene">
+      <div class="world" id="s3-world">
+        <div id="s3-halfA"><div class="ph"><img src="assets/court-a.jpg" alt="" data-layout-allow-overflow style="object-position:50% 20%"></div><div class="scrim-left"></div><div class="grade"></div></div>
+        <div id="s3-halfB"><div class="ph"><img src="assets/court-b.jpg" alt="" data-layout-allow-overflow style="object-position:50% 80%"></div><div class="scrim-left"></div><div class="grade"></div></div>
+      </div>
+      <div class="grain"></div>
+      <div class="hero" id="s3-hero">
+        <div class="s3-tag" id="s3-tagA"><b class="num">1973</b><span>男女同酬元年</span></div>
+        <div class="s3-tag" id="s3-tagB"><b class="num">2007</b><span>决胜盘抢十</span></div>
+        <div id="s3-line"></div>
+        <span class="chip rv" id="s3-chip">规则一直在演进</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 挪位重排（re-layout 变体B@21.2）19–25 | 接缝4@25.0 inverse zoom -->
+  <div id="el-s4" class="clip" data-start="19" data-duration="6" data-track-index="0">
+    <div class="scene">
+      <div class="world" id="s4-world">
+        <div class="ph"><img src="assets/backdrop.jpg" alt="" data-layout-allow-overflow style="object-position:50% 45%"></div>
+        <div class="scrim-up"></div><div class="grade"></div><div class="grain"></div>
+      </div>
+      <i class="corner tl"></i><i class="corner br"></i>
+      <div class="hero" id="s4-hero">
+        <div id="s4-card" class="rv">
+          <p class="kicker">正赛签位 · 单败淘汰</p>
+          <div id="s4-bigrow"><span class="num" id="s4-num">0</span><span id="s4-unit">连赢 7 场</span></div>
+        </div>
+        <div id="s4-detail" class="rv">
+          <p class="kicker">从首轮到决赛 · 一场不能输</p>
+          <h2 class="headline" style="font-size:84px" id="s4-head">卫冕 · <span class="hl">最难一战</span></h2>
+        </div>
+        <!-- s4-head 入场：同 S1 的 blur+字距收缩（timeline @18.65） -->
+      </div>
+    </div>
+  </div>
+
+  <!-- S5 closer 25–31 | inverse zoom 抵达落场 -->
+  <div id="el-s5" class="clip" data-start="25" data-duration="6" data-track-index="0">
+    <div class="scene">
+      <div class="world" id="s5-world">
+        <div class="ph"><img src="assets/hero-c.jpg" alt="" data-layout-allow-overflow style="object-position:50% 60%"></div>
+        <div class="scrim-up"></div><div class="grade"></div><div class="grain"></div>
+      </div>
+      <div class="hero" id="s5-hero">
+        <div id="s5-copy">
+          <h2 class="headline" id="s5-head"><span class="msk"><span class="ch">速度</span></span><span class="msk gap"><span class="ch">·</span></span><span class="msk"><span class="ch">悬念</span></span><br><span class="msk"><span class="ch hl">开放包容</span></span></h2>
+          <div class="gold-line rv" id="s5-line"></div>
+          <p class="kicker rv" id="s5-kicker">这就是属于美网独有的网球魅力</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var tl = gsap.timeline({ paused: true });
+
+  /* ========== 初始态 ==========
+     隐藏统一走 CSS（.rv / clip 的 opacity:0）——tl.set@0 在第 0 帧不渲染，会闪现未隐藏态（check 抓的坑）。
+     这里只预设位移/缩放/裁切初值；clip 级显隐由 CSS 承担。 */
+  tl.set(["#s1-kicker", "#s1-chip"], { y: 50 }, 0);
+  tl.set("#s1-eyebrow", { x: -28 }, 0);
+  tl.set("#s1-head .ch", { y: "112%" }, 0);
+  tl.set(["#s2-f1", "#s2-f2"], { y: 40 }, 0);
+  tl.set("#s2-rowA", { y: 46 }, 0);
+  tl.set(["#s3-tagA", "#s3-tagB"], { y: 30, clipPath: "inset(-8% 100% -8% 0)" }, 0);
+  tl.set("#s3-chip", { x: 40 }, 0);
+  tl.set("#s3-line", { scaleX: 0, transformOrigin: "left center" }, 0);
+  tl.set("#s4-card", { y: 64, rotationY: -12 }, 0);
+  tl.set("#s4-detail", { y: 60 }, 0);
+  tl.set("#s4-head", { filter: "blur(10px)", scale: 1.05, transformOrigin: "left bottom" }, 0);
+  tl.set("#s5-head .ch", { y: "112%" }, 0);
+  tl.set("#s5-line", { scaleX: 0, transformOrigin: "left center" }, 0);
+  tl.set("#s5-kicker", { y: 36 }, 0);
+  /* 进度线（全片贯穿载体） */
+  tl.set("#pline-fill", { scaleX: 0 }, 0);
+  tl.set(".pn", { scale: 0 }, 0);
+  /* 接缝入场 world 的预备位（视差流动，见 ctc 函数） */
+  tl.set(["#s2-world", "#s3-world", "#s4-world"], { x: 70, opacity: 0 }, 0);
+
+  /* ========== camera-with-intent：每场照片 KB（ease:none 全场线性） ========== */
+  tl.fromTo("#el-s1 .ph img", { scale: 1.06 }, { scale: 1.13, duration: 6, ease: "slow(0.75, 0.5, false)", immediateRender: false }, 0);
+  tl.fromTo("#el-s2 .ph img", { scale: 1.08 }, { scale: 1.14, duration: 7, ease: "slow(0.75, 0.5, false)", immediateRender: false }, 6);
+  tl.fromTo("#s3-halfA img", { scale: 1.10 }, { scale: 1.16, duration: 6, ease: "slow(0.75, 0.5, false)", immediateRender: false }, 13);
+  tl.fromTo("#s3-halfB img", { scale: 1.16 }, { scale: 1.10, duration: 6, ease: "slow(0.75, 0.5, false)", immediateRender: false }, 13);
+  tl.fromTo("#el-s4 .ph img", { scale: 1.07 }, { scale: 1.13, duration: 6, ease: "slow(0.75, 0.5, false)", immediateRender: false }, 19);
+  tl.fromTo("#el-s5 .ph img", { scale: 1.10 }, { scale: 1.16, duration: 6, ease: "slow(0.75, 0.5, false)", immediateRender: false }, 25);
+
+  /* ========== 进度线：31s 线性推进，接缝节点亮起 ========== */
+  tl.to("#pline-fill", { autoAlpha: 1, scaleX: 1, duration: 31, ease: "none" }, 0);
+  [["#pn-1", 6], ["#pn-2", 13], ["#pn-3", 19], ["#pn-4", 25]].forEach(function (p) {
+    tl.fromTo(p[0], { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.3, ease: "back.out(1.7)", immediateRender: false }, p[1] - 0.15);
+  });
+
+  /* ========== S1（0–6）词块遮罩升起 + waterfall ========== */
+  tl.to("#s1-eyebrow", { autoAlpha: 1, x: 0, duration: 0.18, ease: "power3.out", immediateRender: false }, 0.25);
+  tl.to("#s1-kicker", { autoAlpha: 1, y: 0, duration: 0.15, ease: "power4.out", immediateRender: false }, 0.45);
+  tl.to("#s1-head .ch", { y: "0%", duration: 0.42, ease: "power3.out", stagger: 0.08, immediateRender: false }, 0.55);
+  tl.to("#s1-chip", { autoAlpha: 1, y: 0, duration: 0.13, ease: "power4.out", immediateRender: false }, 2.5); /* 第二拍 */
+
+  /* ========== S2（6–13）数据两拍 + re-layout 变体A ========== */
+  tl.set("#el-s2", { autoAlpha: 1 }, 6);
+  tl.to("#s2-world", { x: 0, opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, 6);
+  tl.to("#s2-rowA", { y: 0, autoAlpha: 1, duration: 0.19, ease: "power4.out", immediateRender: false }, 6.55);
+  /* count-up 与进度条同拍同长 */
+  countUp("#s2-num", 0, 23771, 6.55, 1.3);
+  tl.fromTo("#s2-numbar", { scaleX: 0 }, { scaleX: 1, duration: 1.3, ease: "power1.inOut", immediateRender: false }, 6.55);
+  tl.to("#s2-f1", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power4.out", immediateRender: false }, 8.7);
+  tl.to("#s2-f2", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power4.out", immediateRender: false }, 8.85);
+  /* re-layout 变体A：容器不动，rowA 沿 current 滑出，rowB 同侧接续进场（落定后保底停留 ~1.6s） */
+  var reA = 9.8;
+  tl.to("#s2-rowA", { x: -230, autoAlpha: 0, duration: 0.30, ease: "power4.in" }, reA);
+  tl.set("#s2-rowA", { visibility: "hidden" }, reA + 0.30);
+  tl.set("#s2-rowB", { visibility: "visible", x: 230, autoAlpha: 0.35 }, reA + 0.28);
+  tl.to("#s2-rowB", { x: 0, autoAlpha: 1, duration: 0.40, ease: "power4.out" }, reA + 0.30);
+  countUp("#s2-numB-v", 0, 6.5, reA + 0.45, 1.1, function (n) { return n.toFixed(1); });
+  tl.fromTo("#s2-numbar2", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power1.inOut", immediateRender: false }, reA + 0.45);
+
+  /* ========== S3（13–19）分屏 + clip-path 揭示 + 三拍 ========== */
+  tl.set("#el-s3", { autoAlpha: 1 }, 13);
+  tl.to("#s3-world", { x: 0, opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, 13);
+  tl.to("#s3-line", { scaleX: 1, duration: 0.5, ease: "power3.inOut", immediateRender: false }, 13.55);
+  tl.to("#s3-tagA", { y: 0, clipPath: "inset(-8% 0% -8% 0)", duration: 0.42, ease: "power3.out", immediateRender: false }, 13.9);
+  tl.to("#s3-tagB", { y: 0, clipPath: "inset(-8% 0% -8% 0)", duration: 0.42, ease: "power3.out", immediateRender: false }, 14.25);
+  tl.to("#s3-chip", { autoAlpha: 1, x: 0, duration: 0.16, ease: "power3.out", immediateRender: false }, 16.5); /* 第三拍 */
+
+  /* ========== S4（19–25）3D 翻转 + count-up + re-layout 变体B 挪位 ========== */
+  tl.set("#el-s4", { autoAlpha: 1 }, 19);
+  tl.to("#s4-world", { x: 0, opacity: 1, duration: 0.3, ease: "power2.out", immediateRender: false }, 19);
+  tl.to("#s4-card", { y: 0, autoAlpha: 1, rotationY: 0, duration: 0.46, ease: "power3.out", immediateRender: false }, 19.6);
+  countUp("#s4-num", 0, 128, 19.7, 1.0);
+  /* 变体B：同一 DOM 节点挪位重排（transform-only，文字真渲染） */
+  var reB = 21.2;
+  tl.to("#s4-card", { x: -300, y: -560, scale: 0.56, duration: 0.7, ease: "power2.inOut" }, reB);
+  tl.to("#s4-detail", { autoAlpha: 1, y: 0, duration: 0.40, ease: "power4.out", immediateRender: false }, reB + 0.35);
+  /* s4-head blur+scale 收紧（detail 落定后接管；退场前停留 ~2.7s） */
+  tl.to("#s4-head", { filter: "blur(0px)", scale: 1, duration: 0.36, ease: "power3.out", immediateRender: false }, reB + 0.5);
+  tl.set("#s4-head", { clearProps: "filter" }, reB + 1.2);
+
+  /* ========== S5（25–31）inverse zoom 抵达 + 词块升起 + 收尾 ========== */
+  tl.to("#el-s4", { scale: 0.8, filter: "blur(10px)", duration: 0.26, ease: "power3.in" }, 24.74);
+  tl.to("#el-s4", { opacity: 0.15, duration: 0.26, ease: "none" }, 24.74);
+  tl.set("#el-s4", { autoAlpha: 0 }, 25);
+  tl.set("#el-s5", { autoAlpha: 1, scale: 1.25, filter: "blur(10px)" }, 25);
+  tl.to("#el-s5", { scale: 1, filter: "blur(0px)", duration: 0.42, ease: "expo.out" }, 25);
+  tl.to("#s5-head .ch", { y: "0%", duration: 0.46, ease: "power3.out", stagger: 0.09, immediateRender: false }, 25.35);
+  tl.to("#s5-line", { scaleX: 1, duration: 0.5, ease: "power3.inOut", immediateRender: false }, 25.9);
+  tl.to("#s5-kicker", { autoAlpha: 1, y: 0, duration: 0.16, ease: "power4.out", immediateRender: false }, 26.2);
+
+  /* ========== 接缝1/2/3：cut-the-curve 视差版（world 不再硬切——
+     照片慢速层与文字快层同向流动，速度分层 = 视差链接感） ========== */
+  ctcLeft("#el-s1", "#s1-world", "#s1-hero", "#el-s2", "#s2-world", "#s2-hero", 6.0);
+  ctcUp("#el-s2", "#s2-world", "#s2-hero", "#el-s3", "#s3-world", "#s3-hero", 13.0);
+  ctcLeft("#el-s3", "#s3-world", "#s3-hero", "#el-s4", "#s4-world", "#s4-hero", 19.0);
+
+  function ctcLeft(oldClip, oldWorld, oldHero, newClip, newWorld, newHero, CUT) {
+    tl.to(oldWorld, { opacity: 0, x: -70, duration: 0.33, ease: "power2.in" }, CUT - 0.33);
+    tl.to(oldHero, { x: -130, filter: "blur(8px)", duration: 0.33, ease: "power4.in" }, CUT - 0.33);
+    tl.set(oldClip, { autoAlpha: 0 }, CUT);
+    tl.set(newClip, { autoAlpha: 1 }, CUT);
+    tl.to(newWorld, { x: 0, opacity: 1, duration: 0.34, ease: "power2.out" }, CUT);
+    tl.set(newHero, { x: 130, filter: "blur(8px)" }, CUT);
+    tl.to(newHero, { x: 0, filter: "blur(0px)", duration: 0.36, ease: "power4.out" }, CUT);
+  }
+  function ctcUp(oldClip, oldWorld, oldHero, newClip, newWorld, newHero, CUT) {
+    tl.to(oldWorld, { opacity: 0, y: -160, duration: 0.33, ease: "power2.in" }, CUT - 0.33);
+    tl.to(oldHero, { y: -400, filter: "blur(8px)", duration: 0.33, ease: "power4.in" }, CUT - 0.33);
+    tl.set(oldClip, { autoAlpha: 0 }, CUT);
+    tl.set(newClip, { autoAlpha: 1 }, CUT);
+    tl.to(newWorld, { x: 0, opacity: 1, duration: 0.34, ease: "power2.out" }, CUT);
+    tl.set(newHero, { y: 400, filter: "blur(8px)" }, CUT);
+    tl.to(newHero, { y: 0, filter: "blur(0px)", duration: 0.36, ease: "power4.out" }, CUT);
+  }
+
+  /* ========== count-up（motion-patterns.md 配方）+ 落定 tick ========== */
+  function countUp(sel, from, to, startAt, dur, fmt) {
+    var el = document.querySelector(sel), proxy = { v: from };
+    tl.to(proxy, {
+      v: to, duration: dur, ease: "power1.inOut",
+      onUpdate: function () {
+        el.textContent = fmt ? fmt(proxy.v) : Math.round(proxy.v).toLocaleString("en-US");
+      }
+    }, startAt);
+    /* 落定 tick：末拍微缩回弹（1.05→1），数字"砸定"手感 */
+    tl.fromTo(el, { scale: 1.05 }, { scale: 1, duration: 0.22, ease: "power2.out", immediateRender: false }, startAt + dur - 0.06);
+  }
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body>
+</html>

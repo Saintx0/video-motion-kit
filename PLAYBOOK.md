@@ -1,0 +1,109 @@
+# 视频生产经验手册（PLAYBOOK）
+
+> 来源：20260820-comment-reply / 20260821-yundong / 20260825-usopen-trivia 三个项目实战复盘。
+> 工作区 AGENTS.md 的 7-Gate 流水线是强制框架，本手册是 gate 之间的血泪细节。**做视频前必读。**
+
+## 一、流程层（最重要）
+
+1. **禁止跳过美术指导直接写代码**。v1 美网项目教训：check 全绿但"像PPT"，整片重做。
+   铁序：moodboard 三方向样张（用户选）→ design.md → 资产清单 → 才许写一行代码。
+2. **真实像素素材是反 PPT 第一杠杆**。纯 CSS 图形+文字必然平。每片 ≥50% 场景带照片层
+   （全出血压暗底 or 侧边出血），图形场（记分牌/时间轴/图示）不超过一半。
+3. **风格试点协议**：先精做 3 场（钩子/数据场/收尾）给用户定调 ✓，再批量铺开。
+   避免 11 场做完才发现方向错的整片返工。
+4. **Skill 加载 ≠ 会用**：SKILL.md 正文只是索引，`references/` 里才是干货。
+   必读：premium-motion.md / media-treatments.md / chart-storytelling.md / gsap-implementation.md。
+5. **事实纪律**：屏显数据只能来自用户文案或可查证事实，禁止编造填充
+   （"夜场 23:00 灯光"是编的，被用户抓包）。
+6. **审美自检独立于技术校验**：npm run check 全绿 ≠ 好看。渲染前关键帧 vs moodboard 逐场比，
+   自己先以"用户会骂什么"的视角过一遍（网球像不像、歪不歪、简不简陋）。
+7. **反呆板配方库 `motion-recipes`**（20260828 新增，G4/G6 强制）：写场景从骨架抄起（禁裸 div）、
+   每场过动效预算 7 项；"平滑"转场优先同世界 re-layout——morph-kit 有"清场飞行"前科
+   （20260826 demo 实测效果差），三前提缺一不可；渲染前跑反呆板十条审计。
+
+## 二、视觉层（"方向 A 转播包装"已验证，体育/知识类可复用）
+
+- 三层景深每场强制：**L0** 照片（saturate .5-.75 / brightness .6-.9 + 方向性 scrim + grain 6-9%）
+  → **L1** 金色图形层（角框 ticks / 斜切条 / 记分牌芯片 / 金线）→ **L2** 象牙白大字+金强调
+- 照片上压文字必须加 scrim（scrim-left 左暗或 scrim-up 下暗），否则对比度必挂
+- 版式**左对齐为主**，禁连续 3 场居中构图；单屏元素组 ≤3
+- 低角度仰拍照片会"显歪"：`object-position` 裁下部 + 把 zoom 烘进 GSAP（scale 1.18→1.24）压平透视
+  （注意：CSS transform 与 GSAP tween 同属性冲突，zoom 一律走 GSAP）
+- 数字一律 count-up（tabular-nums）；关键词金色强调；**禁 idle 呼吸/漂浮**
+- 实物道具（网球等）：分层 SVG（径向受光渐变+白缝线+AO 椭圆+drop-shadow）能过眯眼测试；
+  AI 实拍抠图更佳（需 OPENAI_API_KEY）
+- 图标级简陋元素（线稿奖杯类）→ 升级为渐变填充+描边+高光的"伪 3D"SVG
+
+## 三、运镜层
+
+- **ledger.json（vector ledger）先于时间轴**；用 motion-doctrine 的 seam-stamp 盖章，
+  盖章接缝天然过 gate；手写接缝用 seam-gate verify 数值验证
+- 每场 **camera-with-intent**：照片层 `scale 1.06→1.13` 推轨缓推——**缓动用 SlowMo（`slow(0.75,0.5,false)`，需 EasePack）：
+  起手加速→匀速→收手减速；6s 匀速=数控感（web.dev：linear motion feels robotic）**。文字入场后静止；
+  信息性运动（进度线/计数条）保持匀速——静帧入场视同失败
+- 转场词汇全片 ≤3 种并重复使用：cut-the-curve LEFT（默认 current）/ zoom-through（深入）
+  / inverse zoom-through（收尾抵达）；相邻接缝不同型
+- 改动触及任何场景首尾 ~1s → 必须重跑 seam-gate verify（改图片 src/纯文案除外）
+
+## 四、技术坑速查（本机 Windows）
+
+| 坑 | 解法 |
+|---|---|
+| WDAC 拦截未签名 chrome-headless-shell（spawn UNKNOWN / 错误 4551） | `HYPERFRAMES_BROWSER_PATH`=Edge（已设用户级永久变量） |
+| seam-gate 脚本报 spawn sh ENOENT | 先 `preview --background`，再 `seam-gate --url http://localhost:3002` 复用 |
+| seam-gate 用 Edge 报 "chrome exited:" | 脚本用旧 `--headless` 标志，Edge 已移除；CHROME_PATH 指回 chrome-headless-shell 跑这一次性验证 |
+| JS 空参数解析：`"".split(",")` 得 `[""]` 且 `Number("")===0` | audit 的 seams/scenes 解析把空参数当 [0]，节奏剖面静默失效 | split 后先 `filter(Boolean)` 再 Number（audit.mjs 已修，新脚本照抄该模式） |
+| renders/ 多版本并存 | `ls renders/2*.mp4 | head -1` 取字典序**最旧**——audit/交付用带 bug 的旧版（两部片中招） | 一律 `ls -t | head -1`（mtime 最新）；渲染后先 cp review 再清理旧版 |
+| headless Edge 截图对相同 file:// URL 走磁盘缓存 | 改了 index/preview 但截图"纹丝不动"，以为修复无效（tea 印章三连坑） | URL 加时间戳参数：`preview.html?ts=<毫秒>&t=3` 或 `--disable-application-cache` |
+| Edge headless `--screenshot` 写相对路径 | 报 0x5 拒绝访问——headless 进程 CWD 不是 shell CWD | `--screenshot` 一律给绝对 Windows 路径（`D:\...\k3.png`） |
+| preview / check 会向 index.html 注入 `data-hf-id` | **每次编辑前重读文件**，oldString 必须含注入后的属性 |
+| preview 服务与编辑并发改 index.html | 编辑前 `preview --stop` |
+| 终端窗口/进程关不掉 | `preview --stop` + 杀 chrome-headless-shell 与 hyperframes 的 node（别杀用户自己的 msedge） |
+| Wikimedia/Commons 国内超时；Unsplash napi 401 | Unsplash/Pexels **CDN 直链**可用（需已知图片 ID，下载小图拼 contact sheet 一次审）；用户供图最稳 |
+| OPENAI_API_KEY 未配置 | super-video-maker 的 AI 生图/Seedance 不可用；先图库+用户供图，key 到位后升级 |
+| check 的对比度警告 | 照片场景加 scrim / 压 brightness，别调文字颜色迁就 |
+
+## 五、可复用资产（在 20260825-usopen-trivia 项目内）
+
+- `design.md`：转播包装全套 token（夜蓝黑 #0A0E1A + 香槟金 #D8B45A + 象牙白 #F5F2E9 +
+  信号红 #FF5470 仅警示）——体育/知识类新项目直接抄
+- `index.html` 头部广播组件库：`.bpanel` `.ticks` `.eyebrow2` `.scrim-left/up` `.grain`
+  `.hl-gold` + 斜切字幕条
+- moodboard 方法：3 个方向各一块 1620×1080 HTML 样张（真实照片占位+该方向版式语法），
+  chrome-headless-shell `--screenshot` 出图，1 小时内让用户定调
+- 配方参考实现 `OUT/20260829-recipes-pilot/`：五场竖屏微缩片，四骨架 + re-layout 两变体 +
+  三种接缝全部渲染验证（check 清零 + 接缝逐帧 + audit 脚本双向校准）——新项目写场景先抄它
+- 暖色主题参考实现 `OUT/20260829-coffee-ritual/`：咖啡暖调 token（深咖黑 #120C08 + 焦糖金 #E0A866）、
+  双贯穿载体（进度线 + eyebrow HUD 横扫换字）、缓动性格 4 档、接缝节奏 3 档、Unsplash ID 直取素材法
+  （候选小图 contact sheet 审图）——"细方向"迭代的最新参考
+- 反模板参考实现 `OUT/20260829-city-night/`：夜色氛围片——满屏字钩/三联竖排词组/浮窗移动换血/
+  满屏出血背景字，色彩叙事 + 圆点复现载体，对角擦除 + 元素接力 + 颜色场转场，砸场开场快切收尾——
+  **变化系统（variation.md）首个实战**，与前两部零结构重合
+- 设计语言研究 `.agents/skills/motion-recipes/references/design-language.md`：OKLCH 色板派生
+  （强调色组/层次阶梯/底色降彩）、电影调色四杠杆与色彩叙事、材质层级表（玻璃/实心/胶片层/specular 高光边）、
+  瑞士网格与排版层级（12 列、8 倍数间距、字号比 ≥2.8×、中文行长 ≤10 字、竖排每片 ≤1 处）——
+  视觉设计决策的依据文件
+- 滚动相机结构 `.agents/skills/motion-recipes/references/scroll-camera.md`：整片=超长页+相机 y tween
+  （转场=相机运动，结构性最丝滑；连续叙事/一镜到底首选）——scrollcam 验证片实测：长页须连续铺满、
+  停点=内容块中心、layout checker 不适配（人工截图替代）
+- 转场分类学 `.agents/skills/motion-recipes/references/transitions-taxonomy.md`：六大族（硬切/溶解/
+  擦除/运镜/世界连续/音频桥）20+ 转场总索引、三种隐藏切换点机制、叙事匹配矩阵、接缝选型算法 v2——
+  长程转场研究的体系化成果（whip pan/clock wipe/match cut/speed ramp 为待实装候选）
+- 内容导演 `.agents/skills/motion-recipes/references/content-direction.md`：文案三刀（切口语/量化转译/一行一事）、
+  信息→形式决策树（数字/排名/趋势/整体/并列/对比/过程/关系/引述→具体形态）、景别五型（定场/主体/特写/插入/动势）
+  与景别节奏（连续 2 场同景别=预警；逆向叙事钩子）——「每场都是标题+一句话」的内容层 PPT 感根治
+- 音频与节奏 `.agents/skills/motion-recipes/references/audio-pacing.md`：BPM 网格（接缝对齐拍线）、
+  音乐结构↔情绪弧映射、ffmpeg 混音/ducking 命令、无声片附 BPM 标注——声音章节的空白已补
+- 深色渐变抗 banding：stage 渐变叠 `.dither` 层（1~2% 细噪声打断 8-bit 压缩色带；grain 是质感层、dither 是技术层，两者并存）
+- 美学研究依据 `.agents/skills/motion-recipes/references/aesthetic-research.md`：加工流畅性（Reber 2004）、
+  Mayer 多媒体 12 原则、动效时长人因（NN/g 100-400ms）、屏读速率（≤5 字/秒→停留公式）、峰终定律、
+  显著性竞争（同帧单一动效）、竖屏安全区（底部 25%/顶 12%/右 8%）——规范背后的文献与转译
+
+## 六、渲染与交付
+
+- **预览优先（2026-08-29）**：日常看片/定调/验收用 preview.html（make-preview.mjs 生成，
+  零渲染）；成片渲染只留给最终交付。无渲染抽帧：Edge headless `--screenshot` + `preview.html?t=秒`
+- 渲染前停 preview（防并发改文件 + 让出 CPU）
+- ffprobe 验收：无声片=单 h264 轨即正确；有声片必须 h264+aac 双轨、时长匹配
+- 交付命名 `renders/review.mp4`；平台高清版用 `--resolution portrait-4k`（2× 超采样）
+- 交付后小改：snapshot compare 局部验证，不整片重渲
