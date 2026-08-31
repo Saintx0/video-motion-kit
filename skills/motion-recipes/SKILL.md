@@ -136,7 +136,7 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 | 视觉设计决策（配色/材质/版式） | `references/design-language.md`（OKLCH 派生表/材质层级表/12 列网格/行长与竖排） |
 | 想知道规范为什么是这样 / 校准参数 | `references/aesthetic-research.md`（美学研究依据：流畅性/Mayer/时长人因/阅读速率/峰终/显著性/安全区） |
 
-参考实现：`OUT/20260829-recipes-pilot/`（五场微缩片，骨架/配方/接缝验证）、
+参考实现:`OUT/20260830-pilot-v2/`(《一双跑鞋的 42 公里》,四类骨架的**当前工艺标准**示范——OKLCH/SlowMo 运镜/词块遮罩/count-up reveal/显隐契约/re-layout B/inverse zoom,入门首选)、`OUT/20260829-recipes-pilot/`(历史版本,仅作新旧对照)、
 `OUT/20260829-coffee-ritual/`（暖调实战：双载体/缓动性格/接缝节奏）与
 `OUT/20260829-city-night/`（**反模板实战**：变体库全部换新，零结构重合）、
 `OUT/20260830-earth-core/`（**滚动相机正式作品**：双段到达+节拍滚、深度 HUD 三体同步、间隔带 SVG 水印——滚动相机结构以它为参考实现）——
