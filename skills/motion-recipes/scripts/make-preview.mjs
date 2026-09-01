@@ -108,17 +108,63 @@ const bodyBlock = `
   var t = 0, playing = false, rate = 1.0, last = 0;
   var $ = function (id) { return document.getElementById(id); };
   var slider = $("pv-slider"), timeEl = $("pv-time"), playBtn = $("pv-play"), rateBtn = $("pv-rate");
+  var videos = Array.prototype.slice.call(document.querySelectorAll("video"));
+
+  function syncVideos(forceSeek) {
+    for (var i = 0; i < videos.length; i++) {
+      var v = videos[i];
+      var start = parseFloat(v.getAttribute("data-start") || 0);
+      var dur = parseFloat(v.getAttribute("data-duration") || TOTAL);
+      var mediaStart = parseFloat(v.getAttribute("data-media-start") || 0);
+      var isActive = (t >= start - 0.05 && t < start + dur);
+      if (isActive) {
+        var expected = mediaStart + Math.max(0, t - start);
+        if (playing) {
+          v.playbackRate = rate;
+          if (v.paused) {
+            v.currentTime = expected;
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          } else if (Math.abs(v.currentTime - expected) > 0.25) {
+            v.currentTime = expected;
+          }
+        } else {
+          if (!v.paused) v.pause();
+          if (forceSeek || Math.abs(v.currentTime - expected) > 0.04) {
+            v.currentTime = expected;
+          }
+        }
+      } else {
+        if (!v.paused) v.pause();
+      }
+    }
+  }
+
   function fmtT(s) { var m = Math.floor(s / 60), r = s - m * 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r.toFixed(1); }
-  function render() { tl.seek(t, false); slider.value = t; timeEl.textContent = fmtT(t) + " / " + fmtT(TOTAL); }
-  function pause() { playing = false; playBtn.textContent = "▶ 播放 (Space)"; playBtn.classList.add("primary"); }
+  function render(forceSeek) {
+    tl.seek(t, false);
+    slider.value = t;
+    timeEl.textContent = fmtT(t) + " / " + fmtT(TOTAL);
+    syncVideos(forceSeek);
+  }
+  function pause() {
+    playing = false;
+    playBtn.textContent = "▶ 播放 (Space)";
+    playBtn.classList.add("primary");
+    videos.forEach(function (v) { if (!v.paused) v.pause(); });
+  }
   function play() { if (t >= TOTAL - 0.01) t = 0; playing = true; playBtn.textContent = "⏸ 暂停 (Space)"; playBtn.classList.remove("primary"); }
-  function seek(v, keepPlay) { t = Math.max(0, Math.min(TOTAL, v)); if (!keepPlay) pause(); render(); }
+  function seek(v, keepPlay) { t = Math.max(0, Math.min(TOTAL, v)); if (!keepPlay) pause(); render(true); }
 
   playBtn.onclick = function () { playing ? pause() : play(); };
   slider.oninput = function () { seek(Number(slider.value)); };
   $("pv-prev").onclick = function () { seek(t - 1 / FPS); };
   $("pv-next").onclick = function () { seek(t + 1 / FPS); };
-  rateBtn.onclick = function () { rate = rate === 1 ? 2 : rate === 2 ? 0.5 : 1; rateBtn.textContent = rate.toFixed(1) + "×"; };
+  rateBtn.onclick = function () {
+    rate = rate === 1 ? 2 : rate === 2 ? 0.5 : 1;
+    rateBtn.textContent = rate.toFixed(1) + "×";
+    videos.forEach(function (v) { v.playbackRate = rate; });
+  };
   Array.prototype.forEach.call(document.querySelectorAll(".pv-chip"), function (c) {
     c.onclick = function () { seek(Number(c.getAttribute("data-t"))); };
   });
@@ -131,7 +177,7 @@ const bodyBlock = `
     if (playing) {
       t += (last ? (now - last) / 1000 : 0) * rate;
       if (t >= TOTAL) { t = TOTAL; pause(); }
-      render();
+      render(false);
     }
     last = now;
     requestAnimationFrame(loop);

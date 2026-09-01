@@ -203,6 +203,69 @@ function hudSwap(oldSel,newSel,t){
 
 排拍点时的自查：每个动效问「它在回应谁？」——答不出呼应关系的独立动效，要么并入同拍，要么删。
 
+## §glyph-morph（字符级物理重组蜕变 / 数据平滑蜕变）
+
+> 解决场景：总价（如 `¥ 9,980`）到折合单价（如 `¥ 99.8 / 月`）或大数字到小数字换算时的生硬切场/暴力倒数。
+> 核心法则：**同世界原位字符重组**——容器与货币符号空间绝对锁定，逗号向内折叠消失，数字平滑左移，小数点破土生长，末尾0缩回，单位顺滑展开。
+
+```html
+<div class="price-display">
+  <span class="currency">¥</span>
+  <div class="price-digits">
+    <span class="digit d-num" id="d-1">9</span>
+    <span class="digit d-comma" id="d-comma">,</span>
+    <span class="digit d-num" id="d-2">9</span>
+    <span class="digit d-dot" id="d-dot">.</span>
+    <span class="digit d-num" id="d-3">8</span>
+    <span class="digit d-zero" id="d-0">0</span>
+  </div>
+  <span class="price-unit" id="d-unit">/ 月</span>
+</div>
+```
+
+```css
+.price-display { display:flex; align-items:baseline; }
+.currency { font-size:56px; font-weight:700; color:var(--gold); opacity:.9; margin-right:8px; }
+.price-digits {
+  display:inline-flex; align-items:baseline;
+  font-family:"Bahnschrift","Segoe UI",sans-serif;
+  font-size:164px; font-weight:800; line-height:.95; letter-spacing:-.02em;
+  color:#F5F9FC; font-variant-numeric:tabular-nums;
+  text-shadow:0 6px 28px rgba(0,0,0,0.7);
+}
+.digit { display:inline-block; overflow:hidden; text-align:center; will-change:transform, opacity, width; }
+.d-num { width:88px; }
+.d-comma { width:34px; transform-origin:center bottom; }
+.d-dot { width:0px; opacity:0; transform:scale(0); transform-origin:center bottom; color:var(--gold); }
+.d-zero { width:88px; transform-origin:center bottom; }
+.price-unit {
+  font-size:42px; color:#8BA6B8; font-weight:600; margin-left:12px;
+  opacity:0; transform:translateX(24px); display:inline-block;
+}
+```
+
+```js
+/* GSAP 字符级重组编排 */
+// 1. 逗号向内折叠消失
+tl.to("#d-comma", { width: 0, opacity: 0, scale: 0, duration: 0.45, ease: "power2.inOut" }, t);
+
+// 2. 小数点在字符之间破土生长出 (弹性微动)
+tl.to("#d-dot", { width: 34, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.2)" }, t + 0.2);
+
+// 3. 末尾 0 优雅缩回消散
+tl.to("#d-0", { width: 0, opacity: 0, scale: 0, duration: 0.45, ease: "power2.inOut" }, t + 0.15);
+
+// 4. 剩余数字（99.8）平滑渐变为强调金光
+tl.to([".price-digits", "#d-1", "#d-2", "#d-dot", "#d-3"], {
+  color: "#E2C775",
+  textShadow: "0 0 24px rgba(226, 199, 117, 0.65), 0 6px 28px rgba(0,0,0,0.7)",
+  duration: 0.6, ease: "power2.out"
+}, t + 0.2);
+
+// 5. 单位从右侧自然滑出展开
+tl.to("#d-unit", { opacity: 1, x: 0, duration: 0.5, ease: "back.out(1.5)" }, t + 0.5);
+```
+
 ## §禁用清单（AI 味动效，design-motion-principles audit 会抓）
 
 idle 呼吸/漂浮/发光脉冲、无因处的方向翻转、每个元素各配一套 ease、
