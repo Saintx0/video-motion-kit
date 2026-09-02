@@ -1,6 +1,6 @@
 ---
 name: motion-recipes
-description: "反呆板配方库——HyperFrames 场景的'菜谱层'，专治产出视频像 PPT：文字堆砌、动效贫乏、转场生硬。提供五步场景工序（骨架→照片层→运镜→动效预算→接缝选型）、四类可直接复制的场景骨架代码（照片场/数据场/对比场/收尾场）、'平滑'转场的正确做法（主力=同世界 re-layout；morph-kit 共享元素飞行仅限三前提全满足，20260826 demo 实测效果差、有清场飞行前科）、每场动效最低预算表、量化反呆板审计。凡用 HyperFrames 写任何场景/composition、或用户反馈'像PPT/呆板/平淡/不高级/转场生硬/想要平滑或Morph转场'时必须加载。与 motion-doctrine（法条：禁止什么）互补——本 skill 给'照抄就能对的起点'。法规条管不住呆板，配方才能。"
+description: "反呆板配方库——HyperFrames 场景的'菜谱层'，专治产出视频像 PPT：文字堆砌、动效贫乏、转场生硬。提供五步场景工序（骨架→照片层→运镜→动效预算→接缝选型）、六类可直接复制的场景骨架代码（照片场/数据场/对比场/收尾场/视频背景场/粗野主义大字报场）、'平滑'转场的正确做法（主力=同世界 re-layout；morph-kit 共享元素飞行仅限三前提全满足，20260826 demo 实测效果差、有清场飞行前科）、每场动效最低预算表、量化反呆板审计。凡用 HyperFrames 写任何场景/composition、或用户反馈'像PPT/呆板/平淡/不高级/转场生硬/想要平滑或Morph转场'时必须加载。与 motion-doctrine（法条：禁止什么）互补——本 skill 给'照抄就能对的起点'。法规条管不住呆板，配方才能。"
 ---
 
 # Motion Recipes — 反呆板配方库
@@ -31,7 +31,7 @@ description: "反呆板配方库——HyperFrames 场景的'菜谱层'，专治�
 ### Step 1 — 选骨架，禁止裸 div 起步
 
 先判断本场属于哪一类，打开 `references/scene-skeletons.md` **复制对应骨架的完整代码**，
-再替换内容。四类骨架覆盖 95% 的场景：
+再替换内容。六类骨架（基础四类 + 两个实战扩展）覆盖绝大多数场景：
 
 | 骨架 | 何时用 | 反 PPT 的关键 |
 | --- | --- | --- |
@@ -61,7 +61,8 @@ staged reveal 分拍进场（见 `references/motion-patterns.md` §节拍）。
 **静帧入场视同失败。** 每场照片层挂全场线性缓推（Ken Burns），一行都不能省：
 
 ```js
-tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, ease: "none", immediateRender: false }, <场start>);
+/* 缓动用 SlowMo(需 EasePack):起手加速→匀速→收手减速;ease:none 匀速=数控感(web.dev: linear feels robotic) */
+tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, ease: "slow(0.75, 0.5, false)", immediateRender: false }, <场start>);
 ```
 
 ⚠ 滚动相机模式：照片滑行途中即入画，缓推 fromTo **去掉 immediateRender:false**（from 态预应用，否则到站帧 scale 突跳 8%——「到站卡一下」，snap 检测必抓）；
@@ -83,7 +84,7 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 | 6 | 静帧 | 任意 0.5s 窗口内画面必须有变化；掐表自查入场结束→出场开始之间；**接缝落定→下一拍之间不留死区**（渲染后跑 `scripts/audit.mjs` 验证，ERROR=0 才算过） |
 | 7 | 链接感 | 全片 ≥1 个贯穿载体（进度线/常驻 HUD/延续 KB），接缝 world 流动（视差版 ctc）而非硬切——观众要感到"这是一部片，不是一堆片段" |
 | 8 | 停留保底 | 每个信息组"清晰完成 → 离场开始" ≥1.3s（数字按 count-up 落定算；长标题 ≥2s）。来不及看 = 排点失败，加场长，不许砍停留 |
-| 7 | 仍要防呆 | 静场内禁止 idle 呼吸/漂浮/发光脉冲——用预算 3 的"有意义的运动"填，不用抖动填 |
+| 9 | 仍要防呆 | 静场内禁止 idle 呼吸/漂浮/发光脉冲——用预算 3 的"有意义的运动"填，不用抖动填 |
 
 配方代码：`references/motion-patterns.md`（count-up / waterfall entry / 金句强调 / staged reveal 节拍，
 全部 transform+opacity-only，seek-safe）。
@@ -108,17 +109,11 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 
 ---
 
-## 反呆板审计（G6 渲染前必过，方法在 `references/anti-flat-audit.md`）
+## 反呆板审计（G6 渲染前必过）
 
-关键帧 contact sheet 拉出来逐场问：
-
-1. 这帧删掉照片层还成立吗？成立 = 照片是装饰，回 Step 2 重做。
-2. 这帧的信息组超过 3 个了吗？超了 = 拥挤，砍。
-3. 相邻两帧（同场间隔 ~2s）几乎一样吗？一样 = 该场没有 staged reveal，回 Step 4 预算 3。
-4. 连续 3 场同构图（全居中/全左对齐/全同底色）？= 单调即 PPT 感，重排版式。
-5. 捂住文字还剩什么？只剩纯色底 = 回 Step 1 重选骨架（图形层/照片层缺失）。
-
-再跑一遍"用户会骂什么"预演（网球像不像、歪不歪、简不简陋）。npm run check 全绿 ≠ 好看。
+关键帧 contact sheet 拉出来，按 `references/anti-flat-audit.md` 的 **20 条机器+人工清单**逐条过
+（含"删掉照片层还成立吗/信息组超 3 个/相邻帧雷同/连续 3 场同构图/捂住文字剩什么"五问的完整展开
+与 audit.mjs 自动化项）。**npm run check 全绿 ≠ 好看**——审计是最后一道人工门。
 
 ---
 
@@ -145,6 +140,9 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 `OUT/20260830-earth-core/`（**滚动相机正式作品**：双段到达+节拍滚、深度 HUD 三体同步、间隔带 SVG 水印——滚动相机结构以它为参考实现）——
 三片均为已验证渲染（含接缝逐帧与审计产物样例，preview.html 即预览播放器实例），配方代码以它们为准。
 **注意：参考实现是"配方代码"的出处，不是"结构编排"的出处——新片结构走 Step 0 差异化设计。**
+
+**OUT↔本包 examples 映射**：`OUT/20260830-pilot-v2` = `examples/skeletons-pilot`；`OUT/20260830-earth-core` = `examples/scroll-camera-earth-core`。
+`recipes-pilot / coffee-ritual / city-night` 为早期项目，仅作为结构对照，源码不在本包（需要时从源头工作区取）。
 
 资产：`assets/morph-kit.js` —— 已在 20260826-morph-kit-demo 渲染验证的成品库，
 复制到项目 `assets/` 即用，不要重写。

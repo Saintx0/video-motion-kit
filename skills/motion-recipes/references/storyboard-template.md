@@ -25,7 +25,7 @@
 1. **文案三刀**：屏显文案必须过「切口语→量化转译→一行一事」三刀（content-direction.md §1），形容词换不出数字就删；
 2. **景别**：五选一（定场/主体/特写/插入/动势），**连续 2 场同景别 = 预警**，每片至少各 1 场定场与特写（content-direction.md §3）；
 3. **表现形式**：按决策树 §2 命中（数字/排名/趋势/整体/并列/对比/过程/关系/引述），连续两场同形式 = 单调预警；
-4. **骨架类型**：四选一（hero-photo / data-hero / split-compare / closer）+ 场内若有重排写明
+4. **骨架类型**：基础四选一（hero-photo / data-hero / split-compare / closer；另有 bg-video 视频背景场与 brutalist-poster 大字报场，见 scene-skeletons.md）+ 场内若有重排写明
    `re-layout A 换血` / `re-layout B 挪位`。填不出骨架 = 场景本身没想清楚，回 G1。
 5. **照片资产**：必须写可核验来源；主题对不对（网球不是足球）以 contact sheet 审图为准。
    无照片方案的场要写"纯图形场"并给出 L1 图形层构成——全片纯图形场 ≤50%。
@@ -40,5 +40,5 @@
 
 ## 参考实现
 
-`OUT/20260829-recipes-pilot/`（已验证渲染）——index.html 即"本模板 → 成片"的完整对照物，
+`OUT/20260830-pilot-v2/`(包内 examples/skeletons-pilot,《一双跑鞋的 42 公里》,当前工艺标准)——index.html 即"本模板 → 成片"的完整对照物，
 5 场恰好演示全部骨架/配方/接缝；其 `snapshots/audit/` 是审计产物样例。

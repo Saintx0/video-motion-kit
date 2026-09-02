@@ -76,9 +76,9 @@ build 时模块会自动改写两场的 `data-start/data-duration`（各让出�
   切点的终值，否则飞行途中内容跳变：
 
 ```js
-/* S3 img 缓推 1.10→1.16 结束于切点 → S4 从 1.16 起推，飞行全程内容连续 */
-tl.fromTo("#s3-photo img", { scale: 1.10 }, { scale: 1.16, duration: X, ease: "none", immediateRender: false }, t0);
-tl.fromTo("#s4-photo img", { scale: 1.16 }, { scale: 1.24, duration: Y, ease: "none", immediateRender: false }, t1);
+/* S3 img 缓推 1.10→1.16 结束于切点 → S4 从 1.16 起推，飞行全程内容连续（缓动统一 SlowMo） */
+tl.fromTo("#s3-photo img", { scale: 1.10 }, { scale: 1.16, duration: X, ease: "slow(0.75, 0.5, false)", immediateRender: false }, t0);
+tl.fromTo("#s4-photo img", { scale: 1.16 }, { scale: 1.24, duration: Y, ease: "slow(0.75, 0.5, false)", immediateRender: false }, t1);
 ```
 
 - seam 声明后 build 会挪 data-start/data-duration——**之后不要再手工改这两场的时序**。

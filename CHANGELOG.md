@@ -47,6 +47,16 @@
 - **文案软化原则（Feature-to-Benefit Softening）**：
   - 确立高端生活健康类视觉文案规范：将生硬的工程技术参数转译为生活体感词汇。
 
+## v1.5 — 2026-09-02
+
+- **渲染授权门**:无 `preview.html` 人工确认(与 index 同版 + 用户本会话满意 + 三道门禁绿)禁止导出 MP4;
+  取代旧「两步交付/预览优先」软表述,全文统一(README/PIPELINE/PLAYBOOK/SKILL)。
+- **内容剪枝(全面体检后)**:PLAYBOOK 删除旧文件名死链与 .agents 前缀 references 索引(改指 SKILL 文件路由表)、
+  v1.4 四则长篇压缩为指针、参考实现段收敛到 SKILL 尾注并补 OUT↔examples 映射;SKILL 反呆板五问收敛为
+  anti-flat-audit 20 条指针、预算表编号修正、骨架口径统一为六类、KB 缓动残留 ease:none 全部改 SlowMo;
+  README 版本号/描述/路径同步;INDEX 不实文件声明修正;浏览器坑更新为「自缓存 chrome-headless-shell」。
+- 修复口径:反呆板审计 20 条(原误称"十条")。
+
 ## v1.1 — 2026-08-31
 
 - 重制示例 `skeletons-pilot`:《一双跑鞋的 42 公里》——四类骨架按当前工艺全部重做

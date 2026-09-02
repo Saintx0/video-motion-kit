@@ -79,15 +79,15 @@ tl.set("#head", { clearProps: "filter" }, t + 0.7);   /* 用完即清，防 filt
 
 ```js
 /* 基础缓推：照片主角场默认 */
-tl.fromTo("#ph img", { scale: 1.06 }, { scale: 1.13, duration: D, ease: "none", immediateRender: false }, T0);
+tl.fromTo("#ph img", { scale: 1.06 }, { scale: 1.13, duration: D, ease: "slow(0.75, 0.5, false)", immediateRender: false }, T0);
 /* 焦点行进：wide → 推向主体（transformOrigin 从画面中央移向主体位置） */
 tl.fromTo("#ph img", { scale: 1.04, transformOrigin: "50% 50%" },
-                      { scale: 1.22, transformOrigin: "62% 38%", duration: D, ease: "none", immediateRender: false }, T0);
+                      { scale: 1.22, transformOrigin: "62% 38%", duration: D, ease: "slow(0.75, 0.5, false)", immediateRender: false }, T0);
 /* 横移版：微 zoom + x 平移，用于宽幅照片/横屏 */
-tl.fromTo("#ph img", { scale: 1.10, x: 0 }, { scale: 1.16, x: -60, duration: D, ease: "none", immediateRender: false }, T0);
+tl.fromTo("#ph img", { scale: 1.10, x: 0 }, { scale: 1.16, x: -60, duration: D, ease: "slow(0.75, 0.5, false)", immediateRender: false }, T0);
 ```
 
-规则：ease 一律 `none`（匀速 = 摄影机，不做变速呼吸）；幅度 6%~13%，超出变"推猛了"；
+规则：缓动一律 SlowMo（`slow(0.75, 0.5, false)`，需 EasePack；起手加速→匀速→收手减速，ease:none 匀速=数控感）；幅度 6%~13%，超出变"推猛了"；
 一行只挂一个——照片层是唯一的持续运动载体，别再给文字加漂移。
 
 ## §金句强调（预算 #5）

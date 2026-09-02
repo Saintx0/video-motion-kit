@@ -10,7 +10,7 @@ morph-kit demo 的清场段 12.3–13.0s 与静止段 14.3–17.7s 被准确抓�
 
 ```bash
 node <SKILL_DIR>/scripts/audit.mjs renders/review.mp4 --seams 6,12,18,24 --out snapshots/audit
-# 输出 audit-report.md：MAD 分布 / 静帧段 / 黑场段 / 硬切点 / 十条人工审计清单
+# 输出 audit-report.md：MAD 分布 / 静帧段 / 黑场段 / 硬切点 / 20 条审计清单
 # 有 ERROR 退出码 1——渲染 gate 直接用它
 ```
 
@@ -22,7 +22,7 @@ npx hyperframes snapshot --at <t> --output snapshots/audit
 # contact sheet：缩略拼图看全片节奏
 ```
 
-## 十条审计（顺序执行）
+## 20 条审计（顺序执行）
 
 | # | 审计项 | 怎么查 | 不过的修法 |
 | --- | --- | --- | --- |

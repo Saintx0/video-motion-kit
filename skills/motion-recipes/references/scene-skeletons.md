@@ -247,7 +247,9 @@ tl.fromTo("#s1-eyebrow", { x: -28, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duratio
 
 刻意出血例外：满屏背景字等设计变体允许出画，元素加 `data-layout-allow-overflow` 标记，且必须对称居中。
 
-## 落地坑表（20260829-recipes-pilot 全部实测撞出，写码前过一遍）
+## 坑表 A — transform/布局/工具坑（20260829-0902 多项目实测：pilot/coffee/tea/earth-core/recipes-reel，写码前过一遍）
+
+> 视频背景/大字报/发布会排版类坑 → 文末「坑表 B」。
 
 | 坑 | 症状 | 规则 |
 | --- | --- | --- |
@@ -275,7 +277,7 @@ tl.fromTo("#s1-eyebrow", { x: -28, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duratio
 | 给入场元素补 CSS 隐藏时 fromTo 不同步补 autoAlpha | 元素永久隐身（v3 金句回归：CSS opacity:0 + fromTo 只有 yPercent → 永远 0） | 加 CSS 隐藏的同时，fromTo 的 from/to 都带上 autoAlpha 0→1 |
 | count-up 大数字的预设"0"态 | 滑行途中下一屏露出 "0m"/"0℃" 空数字态 | 预隐藏 + countUp 内置 reveal（startAt 处 autoAlpha 0→1 0.12s）；首屏钩子数字可豁免 |
 | 逐 clip 片忘写显隐契约 | 预览/裸文件里所有场景堆叠同屏（runtime 不做窗口裁切，显隐是 composition 自己的责任） | 见上方「场景 DOM 契约」三件套：id 在前 + data-track-index + CSS 默认隐藏+时间轴 set 显隐（20260830 recipes-reel 实测） |
-| | fromTo(immediateRender:false) 挂在**滑行途中已可见**的元素上（滚动相机 KB 照片） | 元素滑入时是原生态（scale 1.0），tween 起始帧瞬跳到 from 态（1.08）——「一划到那总卡一下」，6 站 6 跳 | 缓推/常驻元素的 fromTo **不写 immediateRender:false**（默认 true 即构建时预应用 from 态，到站从 from 连续起步）；该坑仅限"入场前可见"的元素——隐藏入场元素仍必须写。velocity-gate 的 snap 检测（默认 `.ph img`）抓一帧 |Δscale|>0.02 |
+| fromTo(immediateRender:false) 挂在**滑行途中已可见**的元素上（滚动相机 KB 照片） | 元素滑入时是原生态（scale 1.0），tween 起始帧瞬跳到 from 态（1.08）——「一划到那总卡一下」，6 站 6 跳 | 缓推/常驻元素的 fromTo **不写 immediateRender:false**（默认 true 即构建时预应用 from 态，到站从 from 连续起步）；该坑仅限"入场前可见"的元素——隐藏入场元素仍必须写。velocity-gate 的 snap 检测（默认 `.ph img`）抓一帧 |Δscale|>0.02 |
 | fromTo 入场元素无 CSS 初始隐藏（逐 clip 变体） | clip 窗口一开元素就裸现，之后 fromTo 把它藏掉再重播入场——「内容出现一次，又重新出现一次」（recipes-reel bento 格子/落版标题实测） | **凡有 fromTo/to-autoAlpha 入场的元素，CSS 一律先隐藏**——不管所在 clip 是否窗口隐藏；自查口令：每个入场 tween 对应一行 CSS opacity:0 |
 
 ## 同世界 re-layout —— "PPT 平滑"的主力配方
@@ -349,7 +351,7 @@ tl.fromTo("#s5-detail", { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration:
 
 ---
 
-## 五、真实动态视频背景场景骨架（Video Background Skeleton，2026-08-31 新增）
+## 骨架五 `bg-video` 真实动态视频背景场（2026-08-31 新增）
 
 适用场景：高端产品发布、空间展示、运镜大片、真实航拍/实拍视频作为背景的合成。
 
@@ -518,7 +520,7 @@ tl.fromTo("#s5-hud-grid > div", { y: 35, opacity: 0 }, { y: 0, opacity: 1, durat
 
 ---
 
-### 3. 落地坑速查（实战血泪）
+## 坑表 B — 视频背景/大字报/发布会排版坑（20260831-0901 实测）
 
 | 现象 / 坑 | 根因 | 修法 |
 | :--- | :--- | :--- |
@@ -532,7 +534,6 @@ tl.fromTo("#s5-hud-grid > div", { y: 35, opacity: 0 }, { y: 0, opacity: 1, durat
 | **画面被上下横线夹紧 / 装饰过多导致廉价杂乱** | 在顶部和底部添加生硬的横线（border-bottom/top），导致内容贴线拥挤；滥用星号★、圆点•、碎胶囊药丸等碎片装饰，导致画面像传单缺乏高级感；过度拉伸又导致元素过于松散 | (1) 彻底移除顶部与底部的死板横分割线，释放上下呼吸空间；(2) 坚决去除星号★、圆点•与多重嵌套微胶囊，改用瑞士国际主义/Apple Keynote 排版（大字阶梯、规整网格、字重与色彩对比）；(3) 继承 S2/S3 紧凑精炼的卡片体系，内容聚集在视线黄金区，保持紧致有力的结构感 |
 | **粗野主义压字过多导致字形被遮挡** | 3D 实体下移过多，遮挡了大字下半部 40%~50%，导致关键汉字笔画被腰斩，产生阅读障碍 | 严格控制压字重叠比例在 **15%~20%**：仅压住汉字最下端的底部笔锋（约 30px），大字 80%+ 完整露出，既有强烈 3D 穿插感，又确保 100% 清晰可辨；同时移除大字下方干扰性的小英文，突出纯粹大字报力量 |
 | **背景运镜缩放导致品牌角标位移/被裁切** | 背景图自带 LOGO 角标，当背景做 Ken Burns 缓慢推进（scale 1.02→1.10）时，角标随之放大甚至被画幅边缘裁切 | 架构解耦：背景层使用 `clean` 无角标纯背景底图做运镜；顶层通过独立 `<header id="top-brand">` 挂载官方纯白矢量 LOGO，常驻安全区左上角，彻底杜绝位移 |
-| **GSAP 补间 `letterSpacing` 报非 transform 错误** | 在 GSAP 时间轴中对 `letterSpacing` 做补间动画，触发布局重排并被 linter 拦截（`gsap_non_transform_motion`） | 严禁补间 `letterSpacing`；文字展开/冲击一律使用 GPU 加速属性 `x / y / scale / opacity` 补间 |
 | **多卡片贴底拉伸导致中间产生大面积空洞死区（Dead Void）** | 底部卡片群设置 `margin-top: auto` 或贴在 `y: 1450px` 底部，导致与主体之间产生 400px+ 的大面积纯色死区 | 紧凑咬合布局：将卡片上提至主体下方（`margin-top: 16~24px`），保持卡片群与主体的紧密视觉联结，将通透的呼吸空间留给画面的全幅天地 |
 | **口号副标堆叠导致视觉焦点涣散** | 在主标题下方堆砌“三大盛事·盛启在即”、“运动特权向”等空洞口号与冗余修饰词 | 标题与文案降噪：删除空洞口号，放大单行核心大标题至 88px~96px；标签直奔主题（如直接保留「A 礼包」）；统一规范商业用词（如服务行业用「礼品」而非「奖品」） |
 | **Headless Edge 截图对本地 `file:///` 走磁盘缓存** | 修改了 index/preview 后用 headless 截图，截图依然显示修改前的内容，误以为代码未生效 | 截图命令必须在 URL 后追加毫秒级时间戳参数（如 `preview.html?t=12.0&_ts=1725200000000`），强制浏览器读取最新 DOM |

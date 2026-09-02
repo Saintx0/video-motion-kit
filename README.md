@@ -3,7 +3,7 @@
 **给任何 AI Agent 的视频动效生产工具包** —— 把「HTML + GSAP → MP4」视频生产中沉淀的配方、规范、检测工具与示范成片,装进一个可直接克隆的仓库。经过 7 部成片验证,专治视频「像 PPT」。
 
 - 技术栈:HyperFrames,声明式时间轴的 HTML 合成,确定性逐帧渲染
-- 版本:v1.0 · 2026-08-30 · 变更清单见 [CHANGELOG.md](CHANGELOG.md)
+- 版本:v1.5 · 2026-09-02 · 变更清单见 [CHANGELOG.md](CHANGELOG.md)
 - 许可:MIT,示例照片来自 Unsplash License
 
 ```bash
@@ -39,7 +39,7 @@ video-motion-kit/
 │       │                velocity-gate 运动连续性门禁 / make-preview 网页预览
 │       └── assets/      morph-kit.js 共享元素飞行库
 └── examples/            五部能跑的成片,索引见 examples/INDEX.md
-    ├── skeletons-pilot/           逐 clip 入门:四类骨架最小实现
+    ├── skeletons-pilot/           ★ 骨架当前工艺示范:《一双跑鞋的 42 公里》
     ├── variants-tea-leaf/         变化系统:OKLCH、bento、环形谱系
     ├── transitions-lab/           转场词汇演示
     ├── scroll-camera-earth-core/  ★ 滚动相机正式作品,含成片与门禁报告
@@ -58,7 +58,7 @@ video-motion-kit/
 
 ## 工具依赖
 
-Node.js 跑全部检测脚本,无额外 npm 依赖;GSAP 走 CDN;ffmpeg 用于审计抽帧;无头 Edge 或 Chrome 用于截图与预览。各脚本用法见文件头注释,环境坑见 [PLAYBOOK.md](PLAYBOOK.md)。
+Node.js 跑全部检测脚本,无额外 npm 依赖;GSAP 走 CDN;ffmpeg 用于审计抽帧;截图/预览用 hyperframes 自缓存浏览器(`npx hyperframes browser ensure`)。各脚本用法见文件头注释,环境坑见 [PLAYBOOK.md](PLAYBOOK.md)。
 
 ## 三条工作习惯
 
@@ -74,10 +74,10 @@ Node.js 跑全部检测脚本,无额外 npm 依赖;GSAP 走 CDN;ffmpeg 用于审
 |--------|------|
 | 生产流程与每步必读文件 | [PIPELINE.md](PIPELINE.md) |
 | 场景骨架、落地坑表、平滑转场配方 | skills/motion-recipes/references/scene-skeletons.md |
-| 转场怎么选、怎么做得丝滑 | references/transitions-taxonomy.md + transitions-lab.md |
-| 滚动相机结构与速度连续性 | references/scroll-camera.md |
-| 配色字体版式的设计决策 | references/design-language.md |
-| 每条规范的美学研究依据 | references/aesthetic-research.md |
+| 转场怎么选、怎么做得丝滑 | skills/motion-recipes/references/transitions-taxonomy.md + transitions-lab.md |
+| 滚动相机结构与速度连续性 | skills/motion-recipes/references/scroll-camera.md |
+| 配色字体版式的设计决策 | skills/motion-recipes/references/design-language.md |
+| 每条规范的美学研究依据 | skills/motion-recipes/references/aesthetic-research.md |
 
 ## License
 

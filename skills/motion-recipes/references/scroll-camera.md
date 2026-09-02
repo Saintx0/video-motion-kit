@@ -62,7 +62,7 @@ tl.fromTo("#cam-fill", { scaleX: 0 }, { scaleX: 1, duration: 23, ease: "power1.i
 
 **为什么「power1.in 拼 power3.out」会卡/回弹（20260830 earth-core 实测复盘）**：
 位置连续 ≠ 速度连续。power1.in 末端斜率 2·d1/T1=4640px/s，power3.out 起始斜率 4·d2/T2=3609px/s，
-**每个接缝瞬间掉速 30%**（velocity-gate 实测 6 处；报告见 OUT/20260830-earth-core/workflow/velocity-before.txt）。
+**每个接缝瞬间掉速 30%**（velocity-gate 实测 6 处；报告见 OUT/20260830-earth-core/workflow/velocity-before.txt(包内 examples/scroll-camera-earth-core 的 storyboard.md 修订节含门禁数据)）。
 观众感知：接缝「卡」一下；掉速后长尾爬行 = 「刹车/回弹感」。
 
 **C¹ 接缝公式（速度匹配双段——「冲刺+进站」的正确做法）**：
