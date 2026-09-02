@@ -130,6 +130,7 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 | 开始写任何一个场景 | `references/scene-skeletons.md`（骨架代码 + **落地坑表**，先读坑表） |
 | 场里有数字/入场/强调/节拍需求 | `references/motion-patterns.md`（GSAP 配方） |
 | 日常看片 / 给用户定调 | `node <SKILL_DIR>/scripts/make-preview.mjs` → 打开 preview.html（零渲染网页预览：Space/←→/场景chips，`?t=秒` 直达；渲染仍用原 index.html）。逐 clip 片注意场景 DOM 契约三件套（见 scene-skeletons），否则预览全叠 |
+| **渲染前(强制 gate)** | **渲染授权门**:①`preview.html` 存在且与当前 index.html 同版(make-preview.mjs 重新生成过)②用户本会话明确满意③三道门禁绿——三项齐备才允许 `render`;缺 preview/缺用户确认 → 先出 preview 等确认,禁止直接开渲(2026-09-01 起) |
 | 结构选择：逐 clip vs 滚动相机 | `references/scroll-camera.md`（长页结构：相机 y 分段 tween、连续铺满三要求、工具边界——连续叙事/一镜到底首选）；滚动片 G5 加跑 `scripts/velocity-gate.mjs --seams ...`（接缝掉速/回滑/爆刹，exit 1 阻塞） |
 | 任何接缝（转场总纲） | `references/transitions-taxonomy.md`（**六大族分类学/20+ 总索引/选型算法 v2**）＋ `references/transitions-lab.md`（丝滑五原则）＋ `references/morph-kit.md`＋ `references/scene-skeletons.md` §同世界 re-layout |
 | G4 写完场景 / G5 校验 | `node scripts/design-lint.mjs index.html`（设计规范静态检查：字号/间距/安全区/层级/双规则冲突，E 阻塞） |

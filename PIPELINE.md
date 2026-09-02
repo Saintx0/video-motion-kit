@@ -48,6 +48,12 @@ OUT/<YYYYMMDD>-<slug>/
 
 ## 渲染与验收
 
-- 日常迭代:`node skills/motion-recipes/scripts/make-preview.mjs index.html preview.html`,网页里看;
-- 最终交付:`npx hyperframes@<pin> render`,渲后跑 `audit.mjs`(静帧/黑场/显著性/节奏剖面),`ffprobe` 验 h264+aac 双轨与时长;
+**渲染授权门(强制,禁止绕过)**:任何导出 MP4 的请求,执行前必须同时满足——
+① 项目 `preview.html` 存在且与当前 `index.html` 同版(make-preview.mjs 重新生成过);
+② 用户已在本会话明确满意;改视频同规则,改完先出新 preview 给人看;
+③ 三道门禁绿(check + design-lint + 滚动片 velocity-gate)。
+缺 preview 或缺用户确认 → 先出 preview 等确认,禁止直接开渲。渲染中断后重跑同样先核对授权。
+
+- 日常迭代:`node skills/motion-recipes/scripts/make-preview.mjs index.html preview.html`,网页里看,满意才谈渲染;
+- 最终交付(授权后):`npx hyperframes render <项目目录> <输出.mp4> --resolution portrait`,渲后跑 `audit.mjs`,`ffprobe` 验 h264+aac 双轨与时长;
 - 改动触及场景首尾 ~1s 时重开接缝审计。
