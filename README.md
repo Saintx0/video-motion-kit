@@ -3,7 +3,7 @@
 **给任何 AI Agent 的视频动效生产工具包** —— 把「HTML + GSAP → MP4」视频生产中沉淀的配方、规范、检测工具与示范成片,装进一个可直接克隆的仓库。经过 7 部成片验证,专治视频「像 PPT」。
 
 - 技术栈:HyperFrames,声明式时间轴的 HTML 合成,确定性逐帧渲染
-- 版本:v1.5 · 2026-09-02 · 变更清单见 [CHANGELOG.md](CHANGELOG.md)
+- 版本:v0.1.8 · 2026-09-02(0.x = 演进期,策略见 CHANGELOG) · 变更清单见 [CHANGELOG.md](CHANGELOG.md)
 - 许可:MIT,示例照片来自 Unsplash License
 
 ```bash
