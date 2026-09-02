@@ -266,7 +266,22 @@ tl.to([".price-digits", "#d-1", "#d-2", "#d-dot", "#d-3"], {
 tl.to("#d-unit", { opacity: 1, x: 0, duration: 0.5, ease: "back.out(1.5)" }, t + 0.5);
 ```
 
+## §六类差异化文字入场动效阵列（20260901 实测——杜绝部部同质 mask 遮罩）
+
+> 解决问题：多场景千篇一律使用 `.msk .ch` 从下往上推入导致的单调呆板与 PPT 感。
+> 每部片必须保证 6 场景使用 ≥4 种完全不同的文字入场动效语法：
+
+| 动效类型 | 语法与属性 | 适用场景 | 质感 |
+|---|---|---|---|
+| **1. 景深模糊凝聚 (Rack-Focus Bloom)** | `filter: blur(14px) -> blur(0px)`, `scale: 1.08 -> 1`, `letterSpacing: 0.18em -> 0.02em` | S1 序幕 / 诗性大景 | 电影大片片头感 |
+| **2. 双向对冲与发丝切开 (Dual-Axis Slide)** | Line 1 `x: -60 -> 0` + Line 2 `x: +60 -> 0` + 发丝线 `scaleX: 0 -> 1` | S2 自由 / 对比场 | 动感冲撞与现代张力 |
+| **3. 水平几何切片擦除 (Clip-path Wipe)** | `clipPath: inset(0 100% 0 0) -> inset(0 0% 0 0)` | S3 生态 / 数据场 | 科技精密与干净利落 |
+| **4. 3D 空间透视翻牌 (3D Perspective Flip)** | 父级 `perspective: 1200px`，标题 `rotateX: 70deg -> 0deg`, `transformOrigin: top center` | S4 新品 / 封套亮相 | 工业金属铭牌翻转 |
+| **5. 巨幕数字翻滚与槽位流体注入 (Glyph Metric Roll & Fill)** | 数字字符快速滚动 + 底部刻度槽 `scaleX: 0 -> 1` | S5 定价 / 价值解析 | 瑞士大字报转播感 |
+| **6. 光环膨胀与字符向心收敛 (Halo Inward Convergence)** | 光环 `scale: 0.3 -> 1.0` + 文字 `scale: 1.25 -> 1.0`, `letterSpacing: 0.25em -> 0.04em` | S6 终章 / 品牌收尾 | 仪式感与终章定格 |
+
 ## §禁用清单（AI 味动效，design-motion-principles audit 会抓）
 
 idle 呼吸/漂浮/发光脉冲、无因处的方向翻转、每个元素各配一套 ease、
-排队式入场（上一项落定下一项才起）、bounce/elastic、连续 3 场同构图同入场编排。
+排队式入场（上一项落定下一项才起）、bounce/elastic、连续 3 场同构图同入场编排、
+**全片所有场景使用同一种文字入场动效（如全部从下往上 mask 升起）**。

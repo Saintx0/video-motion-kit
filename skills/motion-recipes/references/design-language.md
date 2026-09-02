@@ -25,25 +25,31 @@ Evil Martians 的迁移宣言是权威参考；CSS 已原生支持 `oklch()`。
 ## 1.5 字体角色标准（font roles）——中英文标准栈
 
 **原则**：六种角色各司其职，一部片全用上即「字体丰富且统一」；字体文件下载到 `assets/fonts/` 统一管理。
+**特黑力量感铁律**：严禁裸用系统默认 `Microsoft YaHei`（大字号字形松散、900 特黑粗度缺失）。重磅标题与粗野大字报一律使用 `Noto Sans SC Variable`（思源黑体 900 特黑）或 `Noto Serif SC 900`（思源宋体 900 特黑）。
 
 | 角色 | 中 | 英/数字 | 气质 | 来源 |
 |------|----|---------|------|------|
-| display 衬线（标题） | Noto Serif SC 900（系统已装 VF） | Archivo Black（已下载 `assets/fonts/`） | 权威/杂志 | 本地+已下载 |
+| display 无衬线/大字报（标题） | **Noto Sans SC 900 (思源黑体)** | Archivo Black | 工业/先锋/重力量 | 本地+已装 |
+| display 衬线（典雅标题） | Noto Serif SC 900（系统已装 VF） | Archivo Black（已下载 `assets/fonts/`） | 权威/杂志 | 本地+已下载 |
 | 数字/代号 | — | Bahnschrift（DIN，Win10 自带） | 转播/精密 | 系统 |
 | 标签（kicker/眉标） | DengXian Light 疏排 | Segoe UI | 轻盈/精致 | 系统 |
-| 诗性/引述 | **KaiTi 楷体**（系统自带；可选升级霞鹜文楷 LXGW WenKai，OFL 开源可下载） | — | 手写/人文温度 | 系统/可选下载 |
-| 正文 | Microsoft YaHei | Segoe UI | 中性可读 | 系统 |
+| 诗性/引述 | **KaiTi 楷体**（系统自带；可选升级霞鹜文楷） | — | 手写/人文温度 | 系统/可选下载 |
+| 正文 | Noto Sans SC (500~700) / Microsoft YaHei | Segoe UI | 中性可读 | 系统 |
 | 强调 | —— 不新增字体，用 .hl 变色/字重 | —— | —— | —— |
 
 **fonts.css 模板**（@font-face local 声明必须逐个写——渲染器只解析声明过的族）：
 
 ```css
+@font-face { font-family:"Noto Sans SC"; src:local("Noto Sans SC"), local("Noto Sans SC Variable"); font-display:swap; }
+@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"); font-display:swap; }
 @font-face { font-family:"Archivo Black"; src:local("Archivo Black"), url("assets/fonts/ArchivoBlack-Regular.ttf"); }
+@font-face { font-family:"Bahnschrift"; src:local("Bahnschrift"); font-display:swap; }
 /* KaiTi 楷体：local("KaiTi") 即用（Win 系统自带），诗句/引述/印章的柔美气质 */
 ```
 
 **混排规则**：中文标题内嵌英文/数字时英文用 Bahnschrift（大小写+tabular）；引述/诗句整段用楷体；
 英文 display（Archivo Black）只用于大写短语（SPRING/SUMMER…），不排长句。
+**GSAP 补间铁律**：严禁在 GSAP 中对 `letterSpacing` 进行补间动画（会导致连续重排与 `gsap_non_transform_motion` 报错）；字距扩散与大字冲击一律使用 GPU `x / y / scale / opacity` 补间。
 
 ## 2. 材质语言（Materiality）——"premium 来自克制"
 
@@ -105,15 +111,55 @@ web 语境用 CSS Grid 落地（层级网格：内容块宽度按重要性分配
 **多规则打架的预防**：同一选择器只许一条 CSS 规则（design-lint E2 会抓）；定位优先用 GSAP x/y 绝对坐标
 （left/top 百分比跨规则覆盖是隐性地雷）。
 
+## 5. 粗野主义大字报排版（Brutalist Typography & Kinetic Overlay）
+
+**原理**：瑞士国际主义风格与粗野主义（Brutalism）排版以**极致对比的巨幅文字**作为视觉空间的主宰骨架；
+在视频场景中，单纯的小卡片列表显得单薄碎裂，通过引入 **220px~250px 纯白特黑大字**（Noto Sans SC 900），
+将文字直接升华为场景的建筑级背景（Architectural Backdrop）。
+
+**设计与动效法则**：
+- **微压字景深穿插（15%~20% Overlap Rule）**：
+  3D 实体/主体元素位于中景层，其顶部穹顶或外轮廓仅**轻微压住底层巨幅文字的底部 15%~20%**（约 20~35px 笔锋）。
+  - 严禁压过 30%（会腰斩汉字笔画，造成严重阅读障碍）；
+  - 严禁完全不压（文字与物体脱节，失去三维空间景深穿插感）；
+- **层级重叠标记**：粗野重叠元素在 DOM 上必须声明 `data-layout-allow-overlap="true"`，通过技术校验；
+- **大字报下方禁小英文**：大字报主打硬核视觉张力，巨字下方严禁放置细小密集的装饰性英文小字，防止视觉杂乱与重心分散。
+
+---
+
+## 6. 背景运镜解耦与顶层独立品牌标（Clean Dynamic Background + Decoupled Top-Brand Header）
+
+**原理**：全片连贯运镜要求背景具有长镜头呼吸感（Ken Burns 缓慢推进 `scale 1.02 -> 1.10`）。
+若背景图上直接印有品牌 LOGO 角标，运镜推进时角标会跟随位移、放大甚至被屏幕边缘裁切。
+
+**架构解耦规范**：
+- **Track 0 纯净底图**：底图使用 `clean` 无角标背景，独占 Track 0 进行全时长 60fps 平滑缩放；
+- **顶层独立 HUD 常驻**：在舞台顶层设立独立 `<header id="top-brand">`，挂载官方纯白矢量 LOGO（如 `height: 44~48px`），
+  固定在左上角安全区内（`top: 48px, left: 56px`），不受任何背景运镜或场景切场影响，常驻全局。
+
+---
+
+## 7. 文案去噪与反空洞虚空设计（Copy De-noising & Anti-Void Layout）
+
+**原则**：
+- **拒绝空洞口号堆砌**：删除如“三大盛事·盛启在即”、“运动特权向”等空泛次级副标，将单行核心主标题放大至 88px~96px，凝聚视线；
+- **反空洞虚空（Anti-Void Rule）**：底部卡片群禁止盲目使用 `margin-top: auto` 或贴在 `y: 1450px+` 底部，防止在主体与卡片间形成 400px+ 的巨大纯色死区；卡片必须向上提拉紧凑咬合在主体下方（`margin-top: 16~24px`），将通透的呼吸空间留给全屏上下天地；
+- **商业合规用词**：会员与服务消费场景一律使用“礼品”而非“奖品”，并在卡片右下方统一样式标星声明：`*礼品未全部标注，具体咨询客户经理`。
+
+---
+
 ## 接入点总表
 
 | 规范 | 接入 |
 |------|------|
 | OKLCH token 派生表 | design.md（G2b）生成规则；新项目配色必按此表 |
+| 粗野主义大字报 + 15%~20% 微压字 | scene-skeletons 骨架六 `brutalist-poster`；G6 审计 |
+| 独立品牌标顶层解耦架构 | HTML Track 0/HUD 顶层结构 |
+| Noto Sans SC 900 特黑力量感栈 | CSS `@font-face` 声明；严禁裸用微软雅黑 |
 | 色彩叙事 → 调色弧（grade 同步变） | 贯穿载体；grade 层配方 |
 | 材质层级表（≤2 种材质）+ specular 高光边 | scene-skeletons 公共件；G6 审计 |
 | grain = 电影质感层 | L0 照片层公共件（已有，定性升级） |
-| 12 列网格 + 8 倍数间距 + 字号比 ≥2.8× | scene-skeletons 骨架默认值；G6 审计 |
+| 12 列网格 + 8 倍数间距 + 反空洞紧凑咬合 | scene-skeletons 骨架默认值；G6 审计 |
 | 中文行长 ≤10 字、竖排 ≤1 处/片 | 骨架；variation 变体 |
 | 视觉重量/负空间/单一对齐 | audit 人工条目 |
 

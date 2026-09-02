@@ -107,6 +107,15 @@ while ((km = kmRe.exec(scriptJs)) !== null) {
     add("W", "linear-cam", "KB 匀速 tween（目标 " + km[1] + "，" + durM[1] + "s ease:none）——匀速=机械感，改 slow(0.75, 0.5, false)（进度线/计数条等信息运动豁免）");
 }
 
+/* ---------- E3 禁止 Emoji（发布会级质感硬禁社交表情） ---------- */
+const emojiRe = /\p{Extended_Pictographic}/u;
+const htmlLines = html.split("\n");
+for (let i = 0; i < htmlLines.length; i++) {
+  if (emojiRe.test(htmlLines[i])) {
+    add("E", "no-emoji", "第 " + (i + 1) + " 行发现 Emoji 字符「" + htmlLines[i].trim().slice(0, 40) + "」——发布会/高定视频严禁 Emoji，改用 SVG/矢量图标/排版标示");
+  }
+}
+
 /* ---------- W5 材质统计 ---------- */
 const glassCount = (html.match(/backdrop-filter/g) || []).length;
 if (glassCount > 0) add("W", "materials", "backdrop-filter 出现 " + glassCount + " 处——材质层级表：一部片 ≤2 种材质（玻璃+实心），确认没有第三种混入");

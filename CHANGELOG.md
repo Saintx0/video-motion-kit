@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## v1.4 — 2026-09-02
+
+- **粗野主义大字报与 15%~20% 景深微压字（Brutalist Kinetic Typography & Depth Layering）**：
+  - 新增骨架六 `brutalist-poster`：以 220px~250px 纯白特黑大字（Noto Sans SC 900）构筑建筑级背景骨架，彻底替代单薄碎裂的小卡片；
+  - 确立 **15%~20% 微压字穿插法则**：中景 3D 实体/主体元素仅轻微压住底层汉字最下端的底部笔锋（约 20~35px），严禁遮挡超过 30%（会腰斩汉字笔画导致阅读障碍），在保留 100% 汉字完整可读性的同时呈现顶级三维空间穿插感；
+  - 声明 `data-layout-allow-overlap="true"` 确保静态 linter 0 报错；移除大字下方细小英文副标，确保视觉重心纯粹聚焦。
+- **背景运镜与独立品牌角标解耦架构（Clean Dynamic Background & Decoupled Top-Brand Header）**：
+  - 彻底根除背景底图自带水印/LOGO 在做全片 Ken Burns 缓慢推进（`scale: 1.02 -> 1.10`）时导致的角标位移、放大或被画幅边缘裁切问题；
+  - 采用解耦双轨架构：Track 0 纯净底图专职平滑运镜，顶层独立 `<header id="top-brand">` 挂载官方纯白矢量 LOGO，左上角绝对定位常驻安全区。
+- **反空洞死区与紧凑咬合排版（Anti-Void Breathing Layout）**：
+  - 杜绝多卡片场景盲目贴底（`y: 1450px+`）产生的 400px+ 突兀大色块死区（Dead Void）；
+  - 卡片群向上提拉紧扣在主体下方（`margin-top: 16~24px` 紧凑咬合），将通透呼吸空间留给画面的全幅天地。
+- **思源黑体（Noto Sans SC Variable 100~900）力量感标准**：
+  - 确立大字号无衬线字体标准栈，彻底淘汰微软默认微软雅黑在大字号下的松散与粗度缺失；
+  - 严禁在 GSAP 中补间 `letterSpacing`（防止重排并被 linter 拦截），文字冲击与字距展开一律使用 GPU `x / y / scale / opacity`。
+- **文案去噪与商业合规规范**：
+  - 剔除“三大盛事·盛启在即”等空泛副标，放大单行核心大标题至 88px~96px，增强视线聚焦；
+  - 规范商业/会员消费用词（“礼品”而非“奖品”），标星微注统一样式；
+- **用户验收优先工作流（Approval-First Protocol）**：
+  - 日常与迭代必须优先通过 `make-preview.mjs` 零渲染预览 + 带时间戳 Edge headless 单帧抽检，用户完全过审后才执行耗时全片 MP4 渲染。
+
 ## v1.3 — 2026-08-31
 
 - **字符级物理重组蜕变（Kinetic Glyph Recombination Morphing）**：

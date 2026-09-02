@@ -418,6 +418,106 @@ tl.to("#el-s2 .hero", { x: -80, opacity: 0, duration: 0.35, ease: "power2.in" },
 tl.set("#el-s2", { autoAlpha: 0 }, 12.35);
 ```
 
+---
+
+## 骨架六 `brutalist-poster` 粗野主义大字报与景深穿插场
+
+适用：重磅空间发布、里程碑预告、先锋概念揭幕。  
+核心结构：L0 粗野巨幕纯白特黑大字（220px~250px，思源黑体 900）+ L1 3D实体/去底主体微压字景深穿插（压字比例 15%~20%）+ L2 紧凑科技参数卡片群（紧扣主体下方，释放上下天地呼吸感）。
+
+```html
+<div id="el-s5" class="clip" data-start="18.5" data-duration="5.0" data-track-index="1">
+  <div class="scene">
+    <!-- 顶部眉标与副标 -->
+    <div class="s5-header" id="s5-header">
+      <div class="eyebrow eyebrow-cyan">2026 空间预告 · COMING SOON</div>
+      <div class="s5-subhead">全新空间 · 万声浮空岛</div>
+    </div>
+
+    <!-- 粗野主义巨幕舞台 (巨字 + 3D模型穿插) -->
+    <div class="s5-brutalist-stage" data-layout-allow-overlap="true">
+      <!-- 底层巨字：236px Noto Sans SC 900 特黑纯白大字 -->
+      <div class="s5-giant-wrap" data-layout-allow-overlap="true">
+        <div class="s5-giant-text" id="s5-giant-txt" data-layout-allow-overlap="true">即 将 完 工</div>
+      </div>
+
+      <!-- 中景层 3D 模型：穹顶微压住大字底边 15%~20%，形成立体景深穿插 -->
+      <div class="s5-model-wrap" id="s5-model-wrap" data-layout-allow-overlap="true">
+        <div class="island-aura"></div>
+        <img class="island-img" src="assets/floating-island-concept.png" alt="3D模型">
+        <div class="hud-scanline" id="s5-scanline"></div>
+      </div>
+    </div>
+
+    <!-- 底部参数卡片群：紧凑上提咬合，禁止 space-between 贴底产生中间虚空 -->
+    <div class="island-hud-grid s5-grid-bottom" id="s5-hud-grid">
+      <div class="crystal-card-cyan">
+        <div class="island-hud-label">SPEC 01 · 恒温恒湿</div>
+        <div class="island-hud-val">智能全气候循环</div>
+      </div>
+      <div class="crystal-card-cyan">
+        <div class="island-hud-label">SPEC 02 · 矩阵空间</div>
+        <div class="island-hud-val">多功能运动聚合</div>
+      </div>
+      <div class="crystal-card-cyan">
+        <div class="island-hud-label">VENUE · 城市地标</div>
+        <div class="island-hud-val">潍坊新地标</div>
+      </div>
+      <div class="crystal-card-cyan">
+        <div class="island-hud-label">EXPERIENCE · 颠覆想象</div>
+        <div class="island-hud-val">全新运动体验</div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```css
+/* 粗野主义大字报舞台与景深层级 */
+.s5-brutalist-stage {
+  position: relative; width: 100%; height: 680px; margin: 4px 0 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.s5-giant-wrap {
+  position: absolute; top: 0; left: -20px; right: -20px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  z-index: 1; pointer-events: none;
+}
+.s5-giant-text {
+  font-family: "Noto Sans SC", sans-serif; font-size: 236px; font-weight: 900;
+  line-height: 0.9; letter-spacing: -0.03em; color: #FFFFFF;
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.85), 0 0 60px rgba(255, 255, 255, 0.35);
+  white-space: nowrap; will-change: transform, opacity;
+}
+.s5-model-wrap {
+  position: absolute; top: 145px; left: -20px; right: -20px; height: 540px;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 5; pointer-events: none;
+}
+.island-img {
+  width: 102%; max-height: 100%; object-fit: contain;
+  filter: drop-shadow(0 26px 52px rgba(0, 0, 0, 0.65));
+  will-change: transform; position: relative; z-index: 6;
+}
+.s5-grid-bottom { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+```
+
+```js
+/* GSAP 动效配方：大字报冲击入场 + 模型穿插浮升 + 科技扫描 + 卡片错峰瀑布流 */
+tl.fromTo("#s5-header", { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 18.5);
+// 巨字粗野有力冲击入场
+tl.fromTo("#s5-giant-txt", { scale: 1.25, y: -20, opacity: 0 }, { scale: 1.0, y: 0, opacity: 1, duration: 0.7, ease: "power4.out" }, 18.65);
+// 3D 模型自下方穿插升起并微压大字底边
+tl.fromTo("#s5-model-wrap", { scale: 0.88, y: 60, opacity: 0 }, { scale: 1.0, y: 0, opacity: 1, duration: 1.0, ease: "power3.out" }, 18.85);
+// 悬浮呼吸 + 扫描光束
+tl.to("#s5-model-wrap", { y: -10, duration: 2.2, repeat: 1, yoyo: true, ease: "sine.inOut" }, 20.0);
+tl.fromTo("#s5-scanline", { x: 40, opacity: 0 }, { x: 920, opacity: 1, duration: 1.3, ease: "power2.inOut" }, 19.3);
+// 底部卡片瀑布流弹入
+tl.fromTo("#s5-hud-grid > div", { y: 35, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.08, ease: "power3.out" }, 19.6);
+```
+
+---
+
 ### 3. 落地坑速查（实战血泪）
 
 | 现象 / 坑 | 根因 | 修法 |
@@ -426,4 +526,18 @@ tl.set("#el-s2", { autoAlpha: 0 }, 12.35);
 | **视频嵌套报错 `video_nested_in_timed_element`** | `<video data-start>` 放进了带有 `data-start` 的场景 wrapper div 内 | 采用双轨架构：`<video>` 直挂 `#root`（Track 0），UI 场景挂 Track 1，同级并列 |
 | **相邻场景视频画面倒带突变** | 两个场景引用同一视频素材，却用了两个独立 `<video>` 标签，切场时第二段从 0 重播 | 60fps 原片用 ffmpeg 0.8x 慢动作延伸时长（`setpts=1.22*PTS`），合并为一个单视频标签（如 `duration="11"`）贯穿两场，视频不切断 |
 | **视频背景文字辨识度不足** | 动态波光和高光干扰文字对比度 | 保留三层景深体系：视频上层必须覆盖电影级渐变遮罩（`.scrim-left` 或 `.scrim-up`）+ 统一调色滤镜 `.grade`，确保文字对比度通过 WCAG AA 36/36 全绿 |
+| **画面缺乏发布会高级感 / 像社交贴文** | 使用 Emoji 表情符号充当图标、背景过度饱和且平铺、卡片缺乏发布会聚光灯与引线呼应 | 严禁 Emoji（由 `design-lint` E3 静态拦截）；背景采用曜石暗场 + Top-down 椭圆聚光灯（Spotlight）+ 地面镜面力场反射；3D 产品/建筑采用引线 Callout 标注组件；文字采用金属流光渐变（`-webkit-background-clip:text`）与 Baton 悬浮微标 |
+| **9:16 竖屏文字偏小/留白失衡（上挤下空）** | 卡片全挤在上半部分（<900px），下半部分大面积空置，为了塞进小卡片把字号缩到 30px 边缘 | 重新做全画幅垂直平衡流（Vertical Breathing Flow）：将核心卡片纵向拉伸扩容（高 520~600px），内容分为上/中/下三段式分布，正文字号提升至 36px~44px，小标题 48px~54px，利用整张 1920 高度自然呼吸 |
+| **暖色背景上纯黑卡片突兀生硬** | 在亮色/暖橙底色上直接套用深黑 HUD 科技卡（rgba(6,16,32,0.85)），造成画面色调撕裂、像突兀贴片 | 亮暖背景下禁用重黑卡片：改用高透晶白/天蓝毛玻璃微发光卡片（rgba(255,255,255,0.92) + 白金/淡青描边 + 柔和彩色投影），3D 模型增加微光展台光晕，浑然一体 |
+| **画面被上下横线夹紧 / 装饰过多导致廉价杂乱** | 在顶部和底部添加生硬的横线（border-bottom/top），导致内容贴线拥挤；滥用星号★、圆点•、碎胶囊药丸等碎片装饰，导致画面像传单缺乏高级感；过度拉伸又导致元素过于松散 | (1) 彻底移除顶部与底部的死板横分割线，释放上下呼吸空间；(2) 坚决去除星号★、圆点•与多重嵌套微胶囊，改用瑞士国际主义/Apple Keynote 排版（大字阶梯、规整网格、字重与色彩对比）；(3) 继承 S2/S3 紧凑精炼的卡片体系，内容聚集在视线黄金区，保持紧致有力的结构感 |
+| **粗野主义压字过多导致字形被遮挡** | 3D 实体下移过多，遮挡了大字下半部 40%~50%，导致关键汉字笔画被腰斩，产生阅读障碍 | 严格控制压字重叠比例在 **15%~20%**：仅压住汉字最下端的底部笔锋（约 30px），大字 80%+ 完整露出，既有强烈 3D 穿插感，又确保 100% 清晰可辨；同时移除大字下方干扰性的小英文，突出纯粹大字报力量 |
+| **背景运镜缩放导致品牌角标位移/被裁切** | 背景图自带 LOGO 角标，当背景做 Ken Burns 缓慢推进（scale 1.02→1.10）时，角标随之放大甚至被画幅边缘裁切 | 架构解耦：背景层使用 `clean` 无角标纯背景底图做运镜；顶层通过独立 `<header id="top-brand">` 挂载官方纯白矢量 LOGO，常驻安全区左上角，彻底杜绝位移 |
+| **GSAP 补间 `letterSpacing` 报非 transform 错误** | 在 GSAP 时间轴中对 `letterSpacing` 做补间动画，触发布局重排并被 linter 拦截（`gsap_non_transform_motion`） | 严禁补间 `letterSpacing`；文字展开/冲击一律使用 GPU 加速属性 `x / y / scale / opacity` 补间 |
+| **多卡片贴底拉伸导致中间产生大面积空洞死区（Dead Void）** | 底部卡片群设置 `margin-top: auto` 或贴在 `y: 1450px` 底部，导致与主体之间产生 400px+ 的大面积纯色死区 | 紧凑咬合布局：将卡片上提至主体下方（`margin-top: 16~24px`），保持卡片群与主体的紧密视觉联结，将通透的呼吸空间留给画面的全幅天地 |
+| **口号副标堆叠导致视觉焦点涣散** | 在主标题下方堆砌“三大盛事·盛启在即”、“运动特权向”等空洞口号与冗余修饰词 | 标题与文案降噪：删除空洞口号，放大单行核心大标题至 88px~96px；标签直奔主题（如直接保留「A 礼包」）；统一规范商业用词（如服务行业用「礼品」而非「奖品」） |
+| **Headless Edge 截图对本地 `file:///` 走磁盘缓存** | 修改了 index/preview 后用 headless 截图，截图依然显示修改前的内容，误以为代码未生效 | 截图命令必须在 URL 后追加毫秒级时间戳参数（如 `preview.html?t=12.0&_ts=1725200000000`），强制浏览器读取最新 DOM |
+
+
+
+
 

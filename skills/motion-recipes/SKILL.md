@@ -39,6 +39,8 @@ description: "反呆板配方库——HyperFrames 场景的'菜谱层'，专治�
 | `data-hero` 数据场 | 任何数字/统计/排名 | 数字必须有**图形容器**（记分牌芯片/进度条/迷你图），数字一律 count-up |
 | `split-compare` 对比场 | A vs B、前后、两选项 | 左右/上下分屏，天然是 morph 转场的搭档 |
 | `closer` 收尾金句场 | 结尾、payoff | 大金句 + 道具/照片 + inverse zoom 落点 |
+| `bg-video` 真实视频背景场 | 极奢实景、长镜头跨场漫游 | Track 0 跨场视频长镜头 + 顶层 HUD/Baton 晶体卡片 |
+| `brutalist-poster` 粗野主义大字报场 | 空间发布、先锋概念揭幕 | 220px+ 纯白特黑巨幕大字 + 3D模型 15%~20% 微压字穿插景深 |
 
 单场骨架内**信息组 ≤3**（一个主角 + 最多两个辅助组）。想放第 4 组 → 拆成两场或用
 staged reveal 分拍进场（见 `references/motion-patterns.md` §节拍）。
