@@ -26,7 +26,8 @@
 （否则整体 fallback 通用字体，check 报 `font_family_without_font_face`）：
 
 ```css
-@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"); font-display:swap; }
+/* 双源写法:渲染机本地已装即 local;未装则回退随包 OFL 字体(url 路径) */
+@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"), url("assets/fonts/NotoSerifSC-Black.otf"); font-display:swap; }
 @font-face { font-family:"Bahnschrift";   src:local("Bahnschrift");   font-display:swap; }
 @font-face { font-family:"DengXian Light"; src:local("DengXian Light"); font-display:swap; }
 ```

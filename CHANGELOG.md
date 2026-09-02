@@ -47,6 +47,17 @@
 - **文案软化原则（Feature-to-Benefit Softening）**：
   - 确立高端生活健康类视觉文案规范：将生硬的工程技术参数转译为生活体感词汇。
 
+## v1.8 — 2026-09-02 管线自查修复
+
+管线自查发现并修复六类问题:
+
+- **audit.mjs 文案失配**:输出残留「十条人工审计」→ 改 20 条(文档已先行);
+- **preview 过期无守卫**(渲染授权门①机器化):make-preview.mjs 新增 mtime 检测——检测到旧 preview 比 index 旧时警告,杜绝拿旧 preview 确认;
+- **批量抽帧无封装**:新增 scripts/make-shots.mjs(自动找 hyperframes 自缓存浏览器/防缓存时间戳/一键多帧),已实测;
+- **字体不自包含(P0)**:全库 @font-face 依赖渲染机本地字体,没装则静默 fallback 且 check 不报——PLAYBOOK 新增「五点五 渲染机准备」字体清单(角色/缺了会怎样/安装/OFL 可随包),骨架通用约定补 local+url 双源写法示例,CONTRIBUTING 加字体引用纪律;
+- **AGENTS↔PIPELINE 双源无同步注**:AGENTS 发布包条目补「流程节改后须同步 kit PIPELINE,不许分叉」;
+- **CDN/网络依赖**与 seams 半自动等已知边界:PLAYBOOK 渲染机准备补网络说明;velocity-gate 自动爆刹扫描已有文档。
+
 ## v1.7 — 2026-09-02 反硬编码：规则分级 + 创作空间
 
 背景：用户指出知识库越长越像"碰到 X 就只能 Y"，会扼杀创作性、退化成套模板。

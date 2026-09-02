@@ -63,6 +63,13 @@ examples/<slug>/
 
 新示例先精做 **3 场**出 preview 定调，再补完；示例不求新主题，求**示范一个还没示范过的配方**。
 
+## 提交前自查(渲染机准备)
+
+- 新增/修改字体引用时:只允许 `local()` 或 `local()+url(随包 OFL 字体)` 双源写法,
+  禁止只写 `url()` 外部链接(渲染机可能无网/跨域);新字体入清单见 PLAYBOOK §五点五;
+- 新增/修改示例时:`make-preview.mjs` 重新生成 preview 一并提交(渲染授权门①要求 preview 与 index 同版);
+- 改 scripts/ 后跑一遍 smoke(如 make-shots 抽 1 帧、velocity-gate 跑一个示例)再提交。
+
 ## 提交规范
 
 - **分支**：`git checkout -b backflow/<你的主题>`，完成后 PR；

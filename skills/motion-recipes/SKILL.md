@@ -140,6 +140,7 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 | G1 分镜阶段 | `references/storyboard-template.md`（分镜表强制列）＋ `references/content-direction.md`（**内容导演**：文案三刀/信息形式决策树/景别五型）＋ `references/variation.md`（**Step 0 差异化设计**） |
 | 开始写任何一个场景 | `references/scene-skeletons.md`（骨架代码 + **落地坑表**，先读坑表） |
 | 场里有数字/入场/强调/节拍需求 | `references/motion-patterns.md`（GSAP 配方） |
+| 关键帧抽帧(渲染前目检/交付截图) | `node <SKILL_DIR>/scripts/make-shots.mjs preview.html 2.5,8,13.5 --out snapshots/v2`(自动找浏览器/防缓存,替代手写 Edge for) |
 | 日常看片 / 给用户定调 | `node <SKILL_DIR>/scripts/make-preview.mjs` → 打开 preview.html（零渲染网页预览：Space/←→/场景chips，`?t=秒` 直达；渲染仍用原 index.html）。逐 clip 片注意场景 DOM 契约三件套（见 scene-skeletons），否则预览全叠 |
 | **渲染前(强制 gate)** | **渲染授权门**:①`preview.html` 存在且与当前 index.html 同版(make-preview.mjs 重新生成过)②用户本会话明确满意③三道门禁绿——三项齐备才允许 `render`;缺 preview/缺用户确认 → 先出 preview 等确认,禁止直接开渲(2026-09-01 起) |
 | 结构选择：逐 clip vs 滚动相机 | `references/scroll-camera.md`（长页结构：相机 y 分段 tween、连续铺满三要求、工具边界——连续叙事/一镜到底首选）；滚动片 G5 加跑 `scripts/velocity-gate.mjs --seams ...`（接缝掉速/回滑/爆刹，exit 1 阻塞） |

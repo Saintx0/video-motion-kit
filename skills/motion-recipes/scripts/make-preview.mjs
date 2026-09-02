@@ -13,7 +13,7 @@
  *
  * 驱动契约：window.__timelines["main"] = 总 paused timeline（hyperframes 标准）。
  */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const srcArg = process.argv[2] || "index.html";
@@ -197,3 +197,12 @@ writeFileSync(outPath, html, "utf8");
 console.log(`[make-preview] ✓ ${outPath}`);
 console.log(`[make-preview] 场景: ${scenes.map(s => s.id + "@" + s.start + "s").join(", ") || "(未解析到 .clip)"}`);
 console.log(`[make-preview] 浏览器打开预览；?t=12.5 直达任意时刻；渲染仍用原 index.html`);
+/* 过期守卫(渲染授权门①机器化):若旧 preview 存在且比 index 新,说明用户拿旧 preview 确认过,警告 */
+try {
+  const idxM = statSync(srcPath).mtimeMs;
+  if (existsSync(outPath)) {
+    const pvM = statSync(outPath).mtimeMs;
+    if (pvM > idxM + 1000)
+      console.log(`[make-preview] ⚠ 你打开/确认的 preview.html 比 index.html 旧(生成于 ${new Date(pvM).toISOString()})——现已刷新为最新,确认以本次为准`);
+  }
+} catch {}

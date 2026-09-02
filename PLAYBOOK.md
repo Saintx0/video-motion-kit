@@ -109,6 +109,22 @@
 - references 逐篇索引与用法 → `skills/motion-recipes/SKILL.md` 的文件路由表（本手册不再重复维护，防双头漂移）；
 - 深色渐变抗 banding：stage 渐变叠 `.dither` 层（1~2% 细噪声打断 8-bit 压缩色带；grain 是质感层、dither 是技术层，两者并存）；
 
+## 五点五、渲染机准备(跨机器跑本库先过一遍)
+
+1. **字体(最大隐性坑)**:本库全部 `@font-face { src:local(...) }`——渲染机**必须本地安装**标准字体,
+   否则静默 fallback,check 不报但质感全毁。清单:
+   | 角色 | 字体 | 缺了会怎样 |
+   |---|---|---|
+   | 中文显示标题 | Noto Serif SC / Source Han Serif SC(900) | 标题变黑体/宋体 fallback,杂志感消失 |
+   | 数字 | Bahnschrift(或 Segoe UI) | 无 tabular 等宽感,计数跳动 |
+   | 标签 | DengXian Light / DengXian | 疏排标签感消失 |
+   | mono 标注 | Consolas | 规格标注变普通体 |
+   | 黑体大字 | Noto Sans SC 900(brutalist 骨架) | 粗野主义消失 |
+   安装:Google Fonts 下载(Noto Serif SC/Noto Sans SC 为 OFL,可随包分发);验证:`fc-list` 或渲染前抽一帧目检。
+   双源写法(渲染机没装时用):`@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"), url("fonts/NotoSerifSC-Black.otf"); }`
+2. **浏览器**:先 `npx hyperframes browser ensure`(自缓存 chrome-headless-shell);勿设 HYPERFRAMES_BROWSER_PATH(见 §四);
+3. **网络**:渲染编译需内联 CDN 的 GSAP(jsdelivr)——渲染机需能访问,否则预先把 gsap 存本地替换 script src。
+
 ## 六、渲染与交付
 
 - **渲染授权门（2026-09-01 强制）**：日常看片/定调/验收一律 preview.html（make-preview.mjs 生成，零渲染）；
