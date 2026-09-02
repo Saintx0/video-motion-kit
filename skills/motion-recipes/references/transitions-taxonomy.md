@@ -1,5 +1,8 @@
 # 转场分类学（transition taxonomy）——完整技法库与统一框架
 
+> **域声明**：管：转场六大族分类、20+ 总索引、选型算法 v2。不管：工艺代码(→transitions-lab.md、morph-kit.md)
+
+
 > 2026-08-29 长程转场研究。与 `transitions-lab.md`（丝滑工艺）互补：本章回答
 > **「有哪些转场、什么在连续、何时用哪个、参数怎么调」**。
 > 电影转场六大族（StudioBinder/Wikipedia 分类，按「什么在连续」重组）+ motion graphics 转译。

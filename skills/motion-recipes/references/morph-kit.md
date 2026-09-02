@@ -1,5 +1,8 @@
 # morph-kit —— 共享元素平滑转场（条件苛刻，先读失败模式）
 
+> **域声明**：管：morph-kit 共享元素飞行库(三前提/失败模式/API/铁律)。不管：常规接缝(→transitions-taxonomy.md)、re-layout(→scene-skeletons.md)
+
+
 > `assets/morph-kit.js` 是 20260826-morph-kit-demo 项目留下的成品库（渲染验证过不炸），
 > 但**该 demo 的实际视觉效果被用户判定为不好**。本文第一节就是原因。
 > 原则：想要 PPT"平滑"，先用 `scene-skeletons.md` §同世界 re-layout；

@@ -1,5 +1,8 @@
 # 高频动效配方（GSAP，即抄即用）
 
+> **域声明**：管：GSAP 动效配方(count-up/waterfall 入场/金句强调/staged reveal/运镜缓动)。不管：骨架结构与坑(→scene-skeletons.md)、转场选型(→transitions-taxonomy.md)
+
+
 > 对应 SKILL.md 动效预算表 #2~#5。全部 transform/opacity-only（seek-safe、确定性）：
 > 禁 Date.now / Math.random、禁改 layout 属性（left/top/width）做动画、禁 filter 与 opacity
 > 同 tween 同元素（headless 合成 bug）。

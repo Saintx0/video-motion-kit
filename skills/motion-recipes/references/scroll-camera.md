@@ -1,5 +1,8 @@
 # 滚动相机（scroll-camera）——长页结构模式
 
+> **域声明**：管：滚动相机结构、速度剖面(C¹)、连续铺满三要求、工具边界。不管：逐 clip 骨架(→scene-skeletons.md)
+
+
 > 20260829 scrollcam 原理验证片的实测沉淀。与「逐 clip」并列的第二种 composition 组织结构。
 
 ## §原理

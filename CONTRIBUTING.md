@@ -1,0 +1,84 @@
+# 反哺指南 CONTRIBUTING —— 你的实战经验如何回到本仓库
+
+本仓库的全部内容都来自**实战反哺**：每个坑表行、每条规范、每个 gate 都始于一次真实返工。
+你的一次改进提交，就是下一个用户少踩的一个坑。本指南回答一件事：**新经验该写进哪个文件，怎么提交。**
+
+## 反哺决策树（第一问：这是什么类型的经验？）
+
+```
+用户反馈 / 实战翻车 / 新做法见效
+  │
+  ├─ 是"写场景/动效时翻车"？        → scene-skeletons.md 坑表 A 或 B
+  │     （transform 冲突/布局塌缩/显隐/预隐藏 → 坑表 A；
+  │       视频背景/大字报/发布会排版 → 坑表 B）
+  ├─ 是"机器/环境问题"？            → PLAYBOOK.md §四 技术坑速查
+  │     （浏览器启动/截图缓存/路径/网络/本机工具）
+  ├─ 是"长什么样"的规范？           → design-language.md
+  │     （颜色/字体/版式/材质/景深——已有条目则更新原条目）
+  ├─ 是"步骤/流程"问题？            → PIPELINE.md
+  ├─ 是"怎么写场景/动效怎么做"？     → scene-skeletons.md 骨架 或 motion-patterns.md 配方
+  ├─ 是"转场/接缝"？                → transitions-taxonomy.md（选型）或 transitions-lab.md（工艺）
+  ├─ 是"滚动相机"？                 → scroll-camera.md
+  ├─ 是"怎么检查/审计"？            → anti-flat-audit.md 或 scripts/（可脚本化的加检测）
+  ├─ 是"验证过的完整手法/骨架"？     → 提升进 references 或 examples（见下）
+  ├─ 是"教训故事/项目历史"？         → PLAYBOOK.md（只叙不规，不放新规范）
+  └─ 是"版本/发布记录"？            → CHANGELOG.md
+```
+
+## 单一权威原则（防"哪个文件都有"的根子）
+
+1. **先 grep 再写**：动手前搜索关键词（中英文都试），经验已存在 → **更新原处**，禁止另起炉灶；
+2. **一个经验只有一个宿主**：宿主文件里的完整表述是权威；其他文件最多一句指针（`见 XX.md`）；
+3. **禁止双头编辑**：`skills/` 与源头技能目录是发布关系——改 `skills/` 后必须同步源头（或反向），
+   由仓库维护者在发布时统一 sync，贡献者不要两边各改一份；
+4. **指针优于复述**：你发现同一规则出现在第 3 个文件时，把新增处改成指针，并 PR 清理旧处。
+
+## 例子怎么贡献（examples/）
+
+每个示例 = 一「课」，目录标准：
+
+```
+examples/<slug>/
+├── README.md           ★ 必须：这课教什么手艺、对应哪些 references、怎么跑（模板见 examples/README.md）
+├── index.html          合成源码（必须通过三道门禁）
+├── preview.html        网页预览（make-preview.mjs 生成）
+├── assets/             素材（主题必须目检过，来源记录在 storyboard）
+├── workflow/storyboard.md   分镜证据
+└── design.md           规范证据（纯图形早期示例可缺，README 注明）
+```
+
+新示例先精做 **3 场**出 preview 定调，再补完；示例不求新主题，求**示范一个还没示范过的配方**。
+
+## 提交规范
+
+- **分支**：`git checkout -b backflow/<你的主题>`，完成后 PR；
+- **commit message** 前缀表：
+  - `feat(recipes):` 新配方/新骨架/新示例（进 references/examples）
+  - `fix(pits):` 坑表行（必须带实测项目名与证据：`recipes-reel 实测`）
+  - `gate(scripts):` 检测脚本改动（必须能自测跑通）
+  - `docs(structure):` 流程/路由/文档治理
+  - `chore(release):` 版本发布与 CHANGELOG
+- **证据纪律**：坑与规范必须写来源（哪个项目/哪个反馈），禁止无源条目——无源条目无法验证，会被拒；
+- **同步**：改完跑一遍 `git diff --stat` 自查；涉及 scripts 的改动必须本地跑通对应 gate。
+
+## 验证与合并
+
+- 维护者合并前检查三件事：①决策树命中正确宿主 ②无重复（grep 过）③有实测来源；
+- 合并后由维护者 bump 版本（小改 v1.x.y，结构/新篇升 minor）并同步 `skills/` 与源头；
+- 你的名字会进入 CHANGELOG 对应条目（默认取 git 身份）。
+
+## 结构总览（哪里找什么）
+
+| 你想找 | 去 |
+|--------|-----|
+| 快速开始/接入 | README.md |
+| 流程怎么走 | PIPELINE.md |
+| 场景骨架/坑表 A+B | skills/motion-recipes/references/scene-skeletons.md |
+| 动效配方 | references/motion-patterns.md |
+| 视觉规范 | references/design-language.md |
+| 转场选型/工艺 | references/transitions-taxonomy.md / transitions-lab.md |
+| 滚动相机 | references/scroll-camera.md |
+| 环境坑/血泪史 | PLAYBOOK.md |
+| 检测脚本 | skills/motion-recipes/scripts/ |
+| 每篇管什么 | skills/motion-recipes/SKILL.md 文件路由表（唯一入口索引） |
+| 反哺流程（本文件） | CONTRIBUTING.md |

@@ -117,7 +117,7 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 
 ---
 
-## 文件路由
+## 文件路由（唯一内容索引；**新经验归属见仓库根 CONTRIBUTING.md 决策树**）
 
 | 何时 | 读 |
 | --- | --- |

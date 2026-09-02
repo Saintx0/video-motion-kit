@@ -1,5 +1,8 @@
 # 场景骨架配方（scene skeletons）
 
+> **域声明**：管：骨架代码、坑表 A(transform/布局/工具)与坑表 B(视频/大字报/发布会)、同世界 re-layout A+B。不管：动效配方代码(→motion-patterns.md)、视觉 token(→design-language.md)
+
+
 > 用法：开始写任何一个场景前，从本文**复制对应骨架的完整代码**，再替换内容和颜色 token。
 > 为什么：v1 美网项目"裸 div + 大字 + 淡入"起步，产出即 PPT。骨架自带三层景深和动效挂点，
 > 从第一步就锁住下限。所有代码 transform/opacity-only，确定性，可直接放进 paused timeline。

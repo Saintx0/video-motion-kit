@@ -27,8 +27,9 @@ git clone https://github.com/Saintx0/video-motion-kit.git
 ```
 video-motion-kit/
 ├── README.md            入口与接入指引
-├── PIPELINE.md          7-Gate 生产流水线
-├── PLAYBOOK.md          经验手册:流程教训与环境坑速查
+├── PIPELINE.md          7-Gate 生产流水线(流程唯一权威)
+├── PLAYBOOK.md          血泪叙事 + 本机环境坑(只叙不规)
+├── CONTRIBUTING.md      ★ 反哺流程:新经验写进哪个文件、怎么提交
 ├── CHANGELOG.md         版本与收录清单
 ├── skills/
 │   └── motion-recipes/  可直接安装的技能
@@ -38,13 +39,18 @@ video-motion-kit/
 │       ├── scripts/     audit 渲染审计 / design-lint 设计规范检查 /
 │       │                velocity-gate 运动连续性门禁 / make-preview 网页预览
 │       └── assets/      morph-kit.js 共享元素飞行库
-└── examples/            五部能跑的成片,索引见 examples/INDEX.md
+└── examples/            五部能跑的成片(每课含 README,标准见 examples/README.md,索引见 examples/INDEX.md)
     ├── skeletons-pilot/           ★ 骨架当前工艺示范:《一双跑鞋的 42 公里》
     ├── variants-tea-leaf/         变化系统:OKLCH、bento、环形谱系
     ├── transitions-lab/           转场词汇演示
     ├── scroll-camera-earth-core/  ★ 滚动相机正式作品,含成片与门禁报告
     └── per-clip-recipes-reel/     ★ 逐 clip 展示片:十项手艺各一段
 ```
+
+## 想反哺你的实战经验?
+
+新经验(坑/规范/流程/示例)写进哪个文件、怎么提交 → 读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+规则很简单:每个经验只有一个宿主文件,先 grep 再写,禁止双头编辑——本仓库就是这样防止"哪个文件都有"的。
 
 ## 五条铁律
 
