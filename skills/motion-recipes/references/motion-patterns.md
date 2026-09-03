@@ -283,6 +283,128 @@ tl.to("#d-unit", { opacity: 1, x: 0, duration: 0.5, ease: "back.out(1.5)" }, t +
 | **5. 巨幕数字翻滚与槽位流体注入 (Glyph Metric Roll & Fill)** | 数字字符快速滚动 + 底部刻度槽 `scaleX: 0 -> 1` | S5 定价 / 价值解析 | 瑞士大字报转播感 |
 | **6. 光环膨胀与字符向心收敛 (Halo Inward Convergence)** | 光环 `scale: 0.3 -> 1.0` + 文字 `scale: 1.25 -> 1.0`, `letterSpacing: 0.25em -> 0.04em` | S6 终章 / 品牌收尾 | 仪式感与终章定格 |
 
+## §focus-relay（视线接力与动量传递——根治 PPT 离散感）
+
+> **原理**：PPT 动效让观众感觉生硬，是因为每个场景都在“重新洗牌”，视线在切场后到处乱晃。
+> 顶级影视动效的核心是**视线落点守恒（Gaze Conservation）**：上一场景末尾的视线焦点，直接成为下一场景第一动作的发起原点。
+
+```js
+/* 视线接力执行步骤：
+   1. 上一场景末尾 0.4s：关键焦点元素（如右侧关键数据）进行动量蓄能（微缩放或光芒闪过）；
+   2. 下一场景第 0 帧：新场景的入场动画从该焦点的屏幕物理坐标处发起（如自锚点扩散或沿同轴向发射）。
+*/
+function setupFocusRelay(tl, exitFocalEl, enterFocalEl, seamTime) {
+  // Step 1: 蓄能准备
+  tl.to(exitFocalEl, {
+    scale: 1.08,
+    filter: "brightness(1.3)",
+    duration: 0.35,
+    ease: "power2.in"
+  }, seamTime - 0.35);
+
+  // Step 2: 动量释放（新场景首元素从同一空间锚点爆发展开）
+  tl.fromTo(enterFocalEl, {
+    scale: 0.7,
+    opacity: 0
+  }, {
+    scale: 1.0,
+    opacity: 1,
+    duration: 0.5,
+    ease: "back.out(1.4)"
+  }, seamTime);
+}
+```
+
+## §chiaroscuro-focus（明暗调光引导——消灭全员站桩抢戏）
+
+> **原理**：同屏存在多个卡片/图表要素时，如果全部以 100% 亮度和不透明度展示，信息就会互搏成一片白噪音（PPT 的典型病症）。
+> 采用文艺复兴时期的**明暗对照法（Chiaroscuro）**：摄影机聚焦当前叙述的局部，非焦点元素自动退居幕后（降暗 + 景深微虚化）。
+
+```js
+/* 明暗调光调度器：激活 activeId，沉降 其余 siblings */
+function focusCard(tl, activeSelector, allSelector, atTime) {
+  // 1. 活跃卡片高亮突起
+  tl.to(activeSelector, {
+    opacity: 1.0,
+    filter: "blur(0px) brightness(1.05)",
+    scale: 1.02,
+    zIndex: 10,
+    duration: 0.45,
+    ease: "power2.out"
+  }, atTime);
+
+  // 2. 其余兄弟卡片柔和沉降
+  tl.to(allSelector + ":not(" + activeSelector + ")", {
+    opacity: 0.35,
+    filter: "blur(2px) brightness(0.75)",
+    scale: 0.98,
+    zIndex: 1,
+    duration: 0.45,
+    ease: "power2.out"
+  }, atTime);
+}
+
+/* 用法：解说 S7 节点 2 时 */
+focusCard(tl, "#s7-n2", ".flow-node", 25.3);
+```
+
+## §rack-focus（电影级动态拉焦与景深转移）
+
+> **原理**：真实电影摄影机在叙事切换时，会转动跟焦环（Follow Focus），使背景焦外虚化、前景锐化，或反之。
+> CSS 与 GSAP 原生支持这一物理光学特性，通过滤镜矩阵与尺寸缩放联动，彻底打破“网页全屏均处于同一平截头体焦平面”的死板感。
+
+```js
+/* 动态拉焦组件：从 fromEl 转移焦距到 toEl */
+function rackFocus(tl, fromSelector, toSelector, atTime, duration = 0.7) {
+  // 1. 原焦点元素：失焦、边缘漫射虚化、明度微降
+  tl.to(fromSelector, {
+    filter: "blur(8px) brightness(0.8)",
+    opacity: 0.45,
+    scale: 0.98,
+    duration: duration,
+    ease: "power2.inOut"
+  }, atTime);
+
+  // 2. 新焦点元素：合焦锐化、高光浮现、立体突起
+  tl.to(toSelector, {
+    filter: "blur(0px) brightness(1.0)",
+    opacity: 1.0,
+    scale: 1.0,
+    duration: duration,
+    ease: "power2.inOut"
+  }, atTime);
+}
+
+/* 用法示例：S2 视频背景在第 8.0s 解说数据时，背景视频拉焦虚化，前景 HUD 卡片瞬间锐利合焦 */
+rackFocus(tl, "#s2-bg-video", "#s2-data-board", 8.0, 0.8);
+```
+
+## §layered-parallax（三层物理视差景深阵列）
+
+> **原理**：眼睛感知三维空间的核心依据是**运动视差（Motion Parallax）**——距离镜头近的物体位移速度快，距离远的物体位移速度慢。
+> 将任何单场景拆分为三层独立景深，主时间轴一个 tween 驱动，画面即拥有电影立体的空间纵深。
+
+```html
+<!-- 三层景深 DOM 架构 -->
+<div class="parallax-scene">
+  <div class="layer-far" id="p-far">...远景星云/环境纹理(0.4x速率)...</div>
+  <div class="layer-mid" id="p-mid">...中景主体卡片/大图(1.0x速率)...</div>
+  <div class="layer-near" id="p-near">...前景漂浮微粒/光晕(1.3x速率)...</div>
+</div>
+```
+
+```js
+/* 视差阵列协同驱动：主镜头平移 distance 像素 */
+function driveParallax(tl, distance, atTime, duration, ease = "power2.out") {
+  // 远景缓退（0.4x 动量）
+  tl.to(".layer-far", { y: distance * 0.4, duration, ease }, atTime);
+  // 中景真实机位（1.0x 动量）
+  tl.to(".layer-mid", { y: distance * 1.0, duration, ease }, atTime);
+  // 前景近镜头高速掠过（1.35x 动量 + 景深微模糊）
+  tl.to(".layer-near", { y: distance * 1.35, duration, ease }, atTime);
+}
+```
+
 ## §禁用清单（AI 味动效，design-motion-principles audit 会抓）
 
 idle 呼吸/漂浮/发光脉冲、无因处的方向翻转、每个元素各配一套 ease、

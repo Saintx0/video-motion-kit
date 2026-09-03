@@ -7,6 +7,21 @@
 > 为什么：v1 美网项目"裸 div + 大字 + 淡入"起步，产出即 PPT。骨架自带三层景深和动效挂点，
 > 从第一步就锁住下限。所有代码 transform/opacity-only，确定性，可直接放进 paused timeline。
 
+### 十大场景骨架速查索引
+
+| 骨架编号与名称 | 适用形态 | 反 PPT / 影视感核心 |
+|---|---|---|
+| 骨架一 `hero-photo` | 开场钩子、地点、氛围介绍 | 全出血照片 + scrim + 图形层 + 左对齐大字 |
+| 骨架二 `data-hero` | 单一统计、关键数据、指标披露 | 记分牌/HUD 图形容器包裹，数字必须 count-up |
+| 骨架三 `split-compare` | A vs B、前后对比、多方案 | 上下/左右不对称分屏，中缝金线，对峙运镜 |
+| 骨架四 `closer` | 结尾金句、Payoff、大落板 | 居中大字 + 抵达转场 + 保持收束静止 |
+| 骨架五 `bg-video` | 跨场长镜头、极奢实景漫游 | Track 0 全画幅慢动作跨场视频 + Track 1 晶体卡片 |
+| 骨架六 `brutalist-poster` | 空间发布、概念揭幕、先锋大字 | 220px+ 巨幅纯白特黑大字 + 3D模型微压字15%~20% |
+| **骨架七 `process-flow`** | 业务闭环、时序流程、因果演进 | SVG 能量管道流动（strokeDashoffset）+ 节点激活脉冲 |
+| **骨架八 `diagram-reveal`** | 趋势走势、模型指标评测、收敛 | 折线/面积图动态生长 + 游标与 HUD 数值精确跟随 |
+| **骨架九 `isometric-stack`** | 系统架构、软硬件拆解、多层协议 | 2.5D 斜二测视角 + 沿 Z 轴抽拉悬浮爆炸 + 明暗聚光 |
+| **骨架十 `focus-pan`** | 代码走读、全景图深潜、微观细节 | 2.5x 宽幅画卷 + 摄影机极速俯冲聚焦 + 景深虚化与引线 |
+
 ## 通用约定
 
 ```css
@@ -528,6 +543,576 @@ tl.fromTo("#s5-hud-grid > div", { y: 35, opacity: 0 }, { y: 0, opacity: 1, durat
 
 ---
 
+## 骨架七 `process-flow` 时序拓扑与管道流动场
+
+适用：操作链路、算法时序、工作流、因果演进、供应链流转。  
+反 PPT 关键：**杜绝静态方块步骤条！** 采用 SVG 动态管道灌注（`stroke-dashoffset`）+ 节点激活脉冲 + 视线明暗沉降。
+
+```html
+<div id="el-s7" class="clip" data-start="24.0" data-duration="6.0" data-track-index="1">
+  <div class="scene">
+    <div class="scrim-up"></div>
+    <div class="grade"></div>
+
+    <!-- 顶部阶段眉标与标题 -->
+    <div class="flow-header" id="s7-header" style="opacity:0;">
+      <div class="eyebrow">WORKFLOW PIPELINE · 流程闭环</div>
+      <h2 class="headline" style="font-size:72px;">全链路 · <span class="hl">毫秒响应</span></h2>
+    </div>
+
+    <!-- 拓扑导轨舞台 (SVG 动态管道 + 3个关键节点) -->
+    <div class="flow-stage" id="s7-stage">
+      <svg class="flow-svg" viewBox="0 0 800 600" fill="none">
+        <!-- 底层背景暗轨 -->
+        <path d="M 120 150 L 400 150 L 400 450 L 680 450" stroke="rgba(255,255,255,0.1)" stroke-width="4" stroke-linecap="round"/>
+        <!-- 动态能量流动灌注轨 (通过 stroke-dashoffset 驱动) -->
+        <path id="s7-pipe" d="M 120 150 L 400 150 L 400 450 L 680 450"
+              stroke="var(--accent, #D8B45A)" stroke-width="4" stroke-linecap="round"
+              stroke-dasharray="900" stroke-dashoffset="900"/>
+      </svg>
+
+      <!-- 节点 1: 触发源 -->
+      <div class="flow-node" id="s7-n1" style="left:120px; top:150px; opacity:0;">
+        <div class="node-dot"></div>
+        <div class="node-card">
+          <div class="node-step">STEP 01</div>
+          <div class="node-title">事件捕获</div>
+        </div>
+      </div>
+
+      <!-- 节点 2: 核心流转中枢 -->
+      <div class="flow-node" id="s7-n2" style="left:400px; top:300px; opacity:0;">
+        <div class="node-dot"></div>
+        <div class="node-card">
+          <div class="node-step">STEP 02</div>
+          <div class="node-title">分布式计算</div>
+          <div class="node-badge">延迟 &lt; 5ms</div>
+        </div>
+      </div>
+
+      <!-- 节点 3: 最终交付 -->
+      <div class="flow-node" id="s7-n3" style="left:680px; top:450px; opacity:0;">
+        <div class="node-dot"></div>
+        <div class="node-card">
+          <div class="node-step">STEP 03</div>
+          <div class="node-title">确定性渲染</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```css
+.flow-header { position: absolute; left: 8%; top: 12%; z-index: 10; }
+.flow-stage { position: absolute; inset: 0; z-index: 5; }
+.flow-svg { position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
+.flow-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+.node-dot { width: 20px; height: 20px; border-radius: 50%; background: var(--bg-deep, #0A0E1A);
+            border: 3px solid var(--accent, #D8B45A); box-shadow: 0 0 16px var(--accent, #D8B45A); }
+.node-card { margin-top: 14px; padding: 14px 22px; background: rgba(18,24,42,0.85); border: 1px solid rgba(255,255,255,0.12);
+             border-radius: 12px; backdrop-filter: blur(10px); min-width: 160px; text-align: center; }
+.node-step { font: 600 18px/1 var(--font-num); color: var(--accent, #D8B45A); letter-spacing: .1em; }
+.node-title { font: 700 24px/1.3 var(--font-display); color: #FFF; margin-top: 6px; }
+.node-badge { display: inline-block; font: 500 16px/1 var(--font-num); color: #00F2FE; background: rgba(0,242,254,0.12);
+              padding: 4px 8px; border-radius: 4px; margin-top: 6px; }
+```
+
+```js
+/* GSAP 动效配方：标题入场 → 能量管道灌注 → 节点顺次激活脉冲与明暗视线引导 */
+tl.set("#el-s7", { autoAlpha: 1 }, 24.0);
+tl.fromTo("#s7-header", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 24.1);
+
+// 节点 1 激活
+tl.fromTo("#s7-n1", { scale: 0.6, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.4, ease: "back.out(1.5)" }, 24.4);
+
+// 管道流动第一段 (0 -> 400 距离，offset 900 -> 500)
+tl.to("#s7-pipe", { strokeDashoffset: 500, duration: 0.8, ease: "power1.inOut" }, 24.6);
+
+// 节点 2 激活，节点 1 自动明暗调光沉降 (保持视线聚焦)
+tl.fromTo("#s7-n2", { scale: 0.6, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.5, ease: "back.out(1.5)" }, 25.3);
+tl.to("#s7-n1", { opacity: 0.35, duration: 0.4 }, 25.3);
+
+// 管道流动第二段 (400 -> 900 距离，offset 500 -> 0)
+tl.to("#s7-pipe", { strokeDashoffset: 0, duration: 0.8, ease: "power1.inOut" }, 25.7);
+
+// 节点 3 激活，节点 2 沉降
+tl.fromTo("#s7-n3", { scale: 0.6, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.5, ease: "back.out(1.5)" }, 26.4);
+tl.to("#s7-n2", { opacity: 0.35, duration: 0.4 }, 26.4);
+
+tl.set("#el-s7", { autoAlpha: 0 }, 30.0);
+```
+
+---
+
+## 骨架八 `diagram-reveal` 数据趋势与动态拓扑场
+
+适用：经济与股市周期、模型跑分评测、性能收敛、趋势量化。  
+反 PPT 关键：**拒绝静态曲线插图！** 曲线沿时间轴 draw-on 生长，**悬浮 HUD 指示器与数值联动跟随曲线末端**，伴随网格微光扫描。
+
+```html
+<div id="el-s8" class="clip" data-start="30.0" data-duration="6.0" data-track-index="1">
+  <div class="scene">
+    <div class="scrim-up"></div>
+
+    <div class="chart-header" id="s8-header" style="opacity:0;">
+      <div class="eyebrow">BENCHMARK PERFORMANCE · 性能评测</div>
+      <h2 class="headline" style="font-size:72px;">指数级 · <span class="hl">算力跃迁</span></h2>
+    </div>
+
+    <!-- 动态图表舞台 -->
+    <div class="chart-stage" id="s8-stage">
+      <!-- 坐标网格背景 -->
+      <div class="chart-grid"></div>
+
+      <svg class="chart-svg" viewBox="0 0 900 600" fill="none">
+        <!-- 趋势折线 (stroke-dashoffset 生长) -->
+        <path id="s8-curve" d="M 80 500 Q 280 460 420 320 T 820 100"
+              stroke="var(--accent, #D8B45A)" stroke-width="5" stroke-linecap="round"
+              stroke-dasharray="1000" stroke-dashoffset="1000"/>
+        <!-- 面积渐变罩层 -->
+        <path id="s8-area" d="M 80 500 Q 280 460 420 320 T 820 100 L 820 540 L 80 540 Z"
+              fill="url(#s8-grad)" opacity="0"/>
+        <defs>
+          <linearGradient id="s8-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--accent, #D8B45A)" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="var(--accent, #D8B45A)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- 游标指示器与随动 HUD 气泡 (初始对齐起点 x:80, y:500) -->
+      <div class="chart-tracker" id="s8-tracker" style="opacity:0;">
+        <div class="tracker-point"></div>
+        <div class="tracker-bubble">
+          <div class="tracker-label">PEAK VALUE</div>
+          <div class="tracker-val"><span id="s8-val">0</span> FLOPS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```css
+.chart-header { position: absolute; left: 8%; top: 12%; z-index: 10; }
+.chart-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 5; }
+.chart-grid { position: absolute; width: 840px; height: 500px; border-left: 2px solid rgba(255,255,255,0.15);
+              border-bottom: 2px solid rgba(255,255,255,0.15);
+              background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+              background-size: 80px 80px; }
+.chart-svg { position: absolute; width: 900px; height: 600px; }
+.chart-tracker { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; }
+.tracker-point { width: 18px; height: 18px; border-radius: 50%; background: #FFF; border: 4px solid var(--accent, #D8B45A);
+                 box-shadow: 0 0 20px var(--accent, #D8B45A); transform: translate(-50%, -50%); }
+.tracker-bubble { position: absolute; left: 20px; top: -60px; background: rgba(10,14,26,0.88); border: 1px solid var(--accent, #D8B45A);
+                  border-radius: 10px; padding: 10px 18px; white-space: nowrap; backdrop-filter: blur(8px); }
+.tracker-label { font: 600 16px/1 var(--font-num); color: var(--accent, #D8B45A); }
+.tracker-val { font: 700 24px/1 var(--font-num); color: #FFF; margin-top: 4px; }
+```
+
+```js
+/* GSAP 动效配方：坐标轴与曲线生长 + 游标与数字精确跟随 */
+tl.set("#el-s8", { autoAlpha: 1 }, 30.0);
+tl.fromTo("#s8-header", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 30.1);
+
+// 游标初始定位在 (80, 500)
+tl.set("#s8-tracker", { x: 90, y: 710, opacity: 1 }, 30.5);
+
+// 折线延伸与面积展开
+tl.to("#s8-curve", { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" }, 30.6);
+tl.to("#s8-area", { opacity: 1, duration: 1.8, ease: "power1.inOut" }, 31.0);
+
+// 游标联动移动至终点 (820, 100) 并 count-up
+tl.to("#s8-tracker", { x: 830, y: 310, duration: 2.2, ease: "power2.inOut" }, 30.6);
+const valObj = { val: 0 };
+tl.to(valObj, { val: 9840, duration: 2.2, ease: "power2.inOut", onUpdate: () => {
+  const el = document.getElementById("s8-val");
+  if (el) el.textContent = Math.round(valObj.val).toLocaleString();
+}}, 30.6);
+
+tl.set("#el-s8", { autoAlpha: 0 }, 36.0);
+```
+
+---
+
+## 骨架九 `isometric-stack` 2.5D 层级拆解/系统架构场
+
+适用：全栈架构、软硬件拆解、协议分层、产品核心解构。  
+反 PPT 关键：**打破平面局限！** 赋予容器真实的 3D 斜二测视角，通过沿 Z 轴抽拉爆炸悬浮，结合明暗聚光灯，呈现工程级的立体景深。
+
+```html
+<div id="el-s9" class="clip" data-start="36.0" data-duration="6.0" data-track-index="1">
+  <div class="scene">
+    <div class="iso-header" id="s9-header" style="opacity:0;">
+      <div class="eyebrow">SYSTEM ARCHITECTURE · 系统解构</div>
+      <h2 class="headline" style="font-size:72px;">分层架构 · <span class="hl">解耦高可用</span></h2>
+    </div>
+
+    <!-- 2.5D 透视舞台 -->
+    <div class="iso-stage">
+      <div class="iso-group" id="s9-iso-group">
+        <!-- 第 3 层：顶层业务与交互 -->
+        <div class="iso-plate plate-top" id="s9-p3" style="opacity:0;">
+          <div class="plate-glass">
+            <span class="plate-badge">LAYER 03</span>
+            <span class="plate-title">交互应用与智能编排</span>
+          </div>
+        </div>
+
+        <!-- 第 2 层：中枢调度与服务网格 -->
+        <div class="iso-plate plate-mid" id="s9-p2" style="opacity:0;">
+          <div class="plate-glass">
+            <span class="plate-badge">LAYER 02</span>
+            <span class="plate-title">确定性渲染引擎 &amp; 状态流</span>
+          </div>
+        </div>
+
+        <!-- 第 1 层：底层数据与基础设施 -->
+        <div class="iso-plate plate-bot" id="s9-p1" style="opacity:0;">
+          <div class="plate-glass">
+            <span class="plate-badge">LAYER 01</span>
+            <span class="plate-title">GPU 加速与分布式存储</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```css
+.iso-header { position: absolute; left: 8%; top: 12%; z-index: 10; }
+.iso-stage { position: absolute; inset: 0; perspective: 1400px; display: flex; align-items: center; justify-content: center; z-index: 5; }
+.iso-group { position: relative; width: 620px; height: 380px; transform-style: preserve-3d;
+             transform: rotateX(54deg) rotateZ(-36deg); will-change: transform; }
+.iso-plate { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform, opacity; }
+.plate-glass { width: 100%; height: 100%; border-radius: 24px; background: rgba(18,24,48,0.72);
+               border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(14px);
+               box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+               display: flex; flex-direction: column; justify-content: center; padding: 0 44px; }
+.plate-badge { font: 600 20px/1 var(--font-num); color: var(--accent, #D8B45A); letter-spacing: .15em; }
+.plate-title { font: 700 32px/1.3 var(--font-display); color: #FFF; margin-top: 10px; }
+```
+
+```js
+/* GSAP 动效配方：初始闭合叠放 → 摄影机微推 + 沿 Z 轴三层爆炸分离抽拉 */
+tl.set("#el-s9", { autoAlpha: 1 }, 36.0);
+tl.fromTo("#s9-header", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 36.1);
+
+// 整体 2.5D 舞台微幅连续自旋运镜 (camera-with-intent)
+tl.fromTo("#s9-iso-group", { rotateX: 52, rotateZ: -38 }, { rotateX: 56, rotateZ: -32, duration: 6.0, ease: "none" }, 36.0);
+
+// 三层板块顺次浮现并抽拉分层 (translateZ: bot 0, mid 140px, top 280px)
+tl.fromTo("#s9-p1", { z: 0, opacity: 0 }, { z: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, 36.3);
+tl.fromTo("#s9-p2", { z: 0, opacity: 0 }, { z: 140, opacity: 1, duration: 1.0, ease: "power3.out" }, 36.6);
+tl.fromTo("#s9-p3", { z: 0, opacity: 0 }, { z: 280, opacity: 1, duration: 1.2, ease: "power3.out" }, 36.9);
+
+// 视线焦点转移：顶层高亮，下两层轻度沉降
+tl.to("#s9-p1, #s9-p2", { opacity: 0.45, duration: 0.6 }, 38.2);
+
+tl.set("#el-s9", { autoAlpha: 0 }, 42.0);
+```
+
+---
+
+## 骨架十 `focus-pan` 画卷全景漫游与局部微观放大场
+
+适用：代码走读、系统拓扑全景图深潜、UI 界面交互细节、合同/图纸关键条款。  
+反 PPT 关键：**先 Wide 后 Detail！** 虚拟摄影机从全景架构中极速俯冲平移，精确咬合到核心细节模块，背景自然景深虚化，引线高光气泡破土而出。
+
+```html
+<div id="el-s10" class="clip" data-start="42.0" data-duration="6.0" data-track-index="1">
+  <div class="scene">
+    <!-- 虚拟摄影机舞台 (超大画卷 2.2x) -->
+    <div class="pan-viewport" id="s10-viewport">
+      <div class="pan-canvas" id="s10-canvas">
+        <!-- 模拟代码编辑器 / 复杂大画卷 -->
+        <div class="code-window">
+          <div class="window-bar">
+            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            <span class="window-title">kernel_scheduler.rs</span>
+          </div>
+          <div class="code-body">
+            <pre><code>
+// [Module 01: Core Ingestion]
+pub struct IngestionPipeline { capacity: usize }
+
+// [Module 02: Critical Path Focus Target]
+<span class="hl-target" id="s10-target">pub async fn schedule_deterministic_tick(&amp;mut self) -&gt; Result&lt;FrameId&gt; {
+    let tick = self.clock.advance_exact(1.0 / 60.0);
+    self.render_context.flush_barrier(tick).await
+}</span>
+
+// [Module 03: Telemetry Stream]
+pub fn emit_telemetry_metrics(&amp;self) { /* ... */ }
+            </code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 顶层 HUD 标注卡与引线 (对准高亮目标) -->
+    <div class="focus-callout" id="s10-callout" style="opacity:0;">
+      <div class="callout-line"></div>
+      <div class="callout-card">
+        <div class="callout-tag">CRITICAL LOGIC</div>
+        <div class="callout-desc">60FPS 确定性步进核心锁</div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```css
+.pan-viewport { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pan-canvas { width: 1400px; height: 900px; will-change: transform; }
+.code-window { width: 100%; height: 100%; background: #0D1117; border: 1px solid #30363D; border-radius: 16px;
+               box-shadow: 0 30px 80px rgba(0,0,0,0.8); overflow: hidden; }
+.window-bar { height: 44px; background: #161B22; border-bottom: 1px solid #30363D; display: flex; align-items: center; padding: 0 18px; gap: 8px; }
+.window-bar .dot { width: 12px; height: 12px; border-radius: 50%; }
+.window-bar .red { background: #FF5F56; } .window-bar .yellow { background: #FFBD2E; } .window-bar .green { background: #27C93F; }
+.window-title { font: 500 16px/1 var(--font-num, monospace); color: #8B949E; margin-left: 12px; }
+.code-body { padding: 36px; font: 500 24px/1.6 Consolas, monospace; color: #E6EDF3; }
+.hl-target { display: inline-block; width: 100%; background: rgba(216,180,90,0.15); border-left: 4px solid var(--accent, #D8B45A);
+             padding: 8px 12px; border-radius: 4px; box-shadow: 0 0 30px rgba(216,180,90,0.2); }
+.focus-callout { position: absolute; left: 10%; bottom: 18%; z-index: 20; display: flex; align-items: flex-end; }
+.callout-card { background: rgba(18,24,42,0.92); border: 1px solid var(--accent, #D8B45A); border-radius: 12px;
+                padding: 16px 24px; backdrop-filter: blur(12px); box-shadow: 0 16px 40px rgba(0,0,0,0.6); }
+.callout-tag { font: 700 18px/1 var(--font-num); color: var(--accent, #D8B45A); letter-spacing: .1em; }
+.callout-desc { font: 700 28px/1.2 var(--font-display); color: #FFF; margin-top: 6px; }
+```
+
+```js
+/* GSAP 动效配方：全局 Wide 巡航 → 极速俯冲缩放平移至代码核心行 → Callout 引线弹出 */
+tl.set("#el-s10", { autoAlpha: 1 }, 42.0);
+
+// Phase 1 (42.0~43.2s): Wide 全貌展示
+tl.fromTo("#s10-canvas", { scale: 0.95, x: 0, y: 40, opacity: 0 }, { scale: 1.0, x: 0, y: 0, opacity: 1, duration: 1.0, ease: "power3.out" }, 42.0);
+
+// Phase 2 (43.4~44.8s): 摄影机极速俯冲平移，精确咬合中段代码行 (scale 1.0 -> 1.75, 补偿 x/y)
+tl.to("#s10-canvas", { scale: 1.75, x: 160, y: -80, duration: 1.4, ease: "power4.inOut" }, 43.4);
+
+// Phase 3 (44.8~48.0s): 目标高光行脉冲 + 顶层 Callout 气泡弹出
+tl.fromTo("#s10-target", { backgroundColor: "rgba(216,180,90,0.0)" }, { backgroundColor: "rgba(216,180,90,0.25)", duration: 0.6, ease: "power2.out" }, 44.6);
+tl.fromTo("#s10-callout", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "back.out(1.5)" }, 44.9);
+
+tl.set("#el-s10", { autoAlpha: 0 }, 48.0);
+```
+
+---
+
+## 骨架十一 `perspective-mockup` 3D 空间漫游与倾斜长网页展示场
+
+适用：SaaS 产品演示、官网/长网页深度走读、课程宣传片包装、媒体资讯热榜、现代作品集展示（对应高质感 3D 倾斜长网页动画，彻底消灭平面感）。  
+核心结构：高饱和通透渐变深空 + 3D 空间倾斜悬浮画卷（带立体漫反射投影与镜面扫光）+ 画卷内部长网页自主丝滑向下滚动 + 关键部件沿 Z 轴抽拉悬浮视差。
+
+```html
+<div id="el-s11" class="clip" data-start="48.0" data-duration="6.0" data-track-index="1">
+  <div class="scene perspective-scene">
+    <!-- 背景层：高饱和微光渐变（蓝紫/暖金科技空间），带微弱透镜光晕 -->
+    <div class="ambient-gradient-purple"></div>
+    <div class="ambient-spotlight"></div>
+
+    <!-- 3D 透视视界容器 (perspective: 1400px) -->
+    <div class="mockup-viewport">
+      <div class="mockup-world" id="s11-world">
+        <!-- 3D 悬浮投影层：投射在虚拟地面的柔和深空阴影 -->
+        <div class="mockup-shadow" id="s11-shadow"></div>
+
+        <!-- 3D 主体画卷卡片 (带倾斜角度、立体厚度与金属微光) -->
+        <div class="mockup-board" id="s11-board">
+          <!-- 顶部镜面反光光扫条 -->
+          <div class="board-specular-bar"></div>
+
+          <!-- 内部独立滚动视窗 (overflow: hidden 保障卡片圆角边缘整洁) -->
+          <div class="mockup-scroll-window">
+            <!-- 真实丰富长网页内容 (在 3D 面内丝滑下滚) -->
+            <div class="mockup-longpage" id="s11-page">
+              <!-- 顶部横排相册 -->
+              <div class="page-top-gallery">
+                <div class="gallery-col col-1"><img src="assets/ph-gal1.jpg" alt="模特"></div>
+                <div class="gallery-col col-2"><img src="assets/ph-gal2.jpg" alt="休闲"></div>
+                <div class="gallery-col col-3"><img src="assets/ph-gal3.jpg" alt="户外"></div>
+              </div>
+
+              <!-- 核心资讯与 24 小时热榜表格 -->
+              <div class="page-body-section">
+                <div class="page-rank-title">
+                  <span class="rank-line"></span>
+                  <span class="rank-txt">24小时热门排行</span>
+                  <span class="rank-line"></span>
+                </div>
+                <div class="page-rank-grid">
+                  <div class="rank-item"><b>1</b><span>夏天一到，女明星集体翻牌这条裙子？</span></div>
+                  <div class="rank-item"><b>2</b><span>什么是白女又开始卷这个？</span></div>
+                  <div class="rank-item"><b>3</b><span>怎么越时尚，越爱穿这种T恤？</span></div>
+                  <div class="rank-item"><b>4</b><span>“路易号”泊驻上海，呈现零售、美食与展览</span></div>
+                  <div class="rank-item"><b>5</b><span>谁能不爱上这种“经济上行”的美？</span></div>
+                  <div class="rank-item"><b>6</b><span>一眼惊艳的秘密，女明星们都快懂</span></div>
+                  <div class="rank-item"><b>7</b><span>刘亦菲度一次假，我的行李箱清单就+1</span></div>
+                  <div class="rank-item"><b>8</b><span>甜美又迷人，这波时髦你也抓得住</span></div>
+                  <div class="rank-item"><b>9</b><span>看似不起眼的时尚单品，竟然有这么多讲究...</span></div>
+                </div>
+
+                <!-- 品牌标志与分类导航 -->
+                <div class="page-brand-bar">
+                  <span class="nav-sub">事件话题 · 娱乐新闻</span>
+                  <span class="brand-logo-txt">明星娱乐 <i>STAR</i></span>
+                  <span class="nav-sub">影剧综艺 · 明星大咖</span>
+                </div>
+              </div>
+
+              <!-- 底部视频/课程卡片展台 -->
+              <div class="page-video-cards">
+                <div class="vid-card"><img src="assets/ph-vid1.jpg" alt="剪辑课"><div class="vid-title">@ 详细而完备的剪辑课</div></div>
+                <div class="vid-card"><img src="assets/ph-vid2.jpg" alt="海报"></div>
+                <div class="vid-card"><img src="assets/ph-vid3.jpg" alt="人物"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Z 轴悬浮突出部件：沿 Z 轴抽拉出表面 36px，产生强烈视差厚度 -->
+          <div class="mockup-float-badge" id="s11-badge">
+            <span class="badge-dot"></span>
+            <span class="badge-text">LIVE STREAMING · 实时热点</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+```css
+/* 3D 舞台与透视空间 (16:9 与 9:16 自适应) */
+.perspective-scene { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.ambient-gradient-purple {
+  position: absolute; inset: -10%;
+  background: radial-gradient(circle at 80% 20%, #7B42F6 0%, #4028B8 35%, #180D48 70%, #08031A 100%);
+  filter: blur(40px); opacity: 0.92;
+}
+.ambient-spotlight {
+  position: absolute; width: 900px; height: 900px; left: 10%; top: -10%;
+  background: radial-gradient(circle, rgba(255,100,240,0.25) 0%, rgba(0,0,0,0) 70%);
+  pointer-events: none; mix-blend-mode: screen;
+}
+
+/* 透视视口：声明物理景深与 3D 上下文 */
+.mockup-viewport {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  perspective: 1400px; perspective-origin: 50% 48%;
+}
+.mockup-world {
+  position: relative; width: 1100px; height: 680px;
+  transform-style: preserve-3d; will-change: transform;
+}
+
+/* 底部漫反射投影：伴随卡片倾斜产生巨大柔和悬浮感 */
+.mockup-shadow {
+  position: absolute; width: 1060px; height: 640px; left: 20px; top: 80px;
+  background: rgba(0, 0, 0, 0.58); border-radius: 28px;
+  filter: blur(55px); transform: translateZ(-80px) rotateX(22deg) rotateY(-16deg);
+  opacity: 0.85; pointer-events: none;
+}
+
+/* 3D 倾斜主体画卷 */
+.mockup-board {
+  position: absolute; inset: 0;
+  background: #FFFFFF; border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: -20px 30px 80px rgba(10, 2, 35, 0.45), 0 10px 30px rgba(0, 0, 0, 0.25);
+  transform-style: preserve-3d;
+  /* 初始 3D 姿态：大透视倾斜 */
+  transform: rotateX(22deg) rotateY(-16deg) rotateZ(5deg);
+  will-change: transform;
+}
+.board-specular-bar {
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.9) 30%, rgba(255,255,255,0.2) 100%);
+  border-radius: 22px 22px 0 0; z-index: 10;
+}
+
+/* 内部溢出裁切视窗与长网页 */
+.mockup-scroll-window {
+  position: absolute; inset: 0; border-radius: 22px; overflow: hidden;
+}
+.mockup-longpage {
+  position: absolute; top: 0; left: 0; width: 100%;
+  color: #1A1A1A; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  will-change: transform;
+}
+
+/* 长网页内部细节 (图1 精准复刻) */
+.page-top-gallery { display: flex; height: 240px; width: 100%; gap: 6px; overflow: hidden; }
+.gallery-col { flex: 1; overflow: hidden; }
+.gallery-col img { width: 100%; height: 100%; object-fit: cover; }
+.page-body-section { padding: 24px 36px; background: #FFFFFF; }
+.page-rank-title { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 20px; }
+.page-rank-title .rank-line { height: 1px; width: 90px; background: #222; }
+.page-rank-title .rank-txt { font-weight: 700; font-size: 20px; letter-spacing: 2px; color: #111; }
+.page-rank-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; }
+.rank-item { font-size: 13px; color: #333; line-height: 1.4; display: flex; gap: 8px; border-bottom: 1px solid #EEE; padding-bottom: 8px; }
+.rank-item b { color: #000; font-weight: 800; font-size: 15px; }
+.page-brand-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; padding-top: 14px; border-top: 1px solid #E5E5E5; }
+.brand-logo-txt { font-size: 26px; font-weight: 900; font-family: "Didot", "Times New Roman", serif; letter-spacing: 1px; }
+.brand-logo-txt i { color: #D62424; font-style: normal; font-size: 28px; }
+.nav-sub { font-size: 12px; color: #666; letter-spacing: 1px; }
+.page-video-cards { display: flex; gap: 14px; padding: 18px 36px 40px; background: #111; }
+.vid-card { flex: 1; height: 160px; border-radius: 8px; overflow: hidden; position: relative; }
+.vid-card img { width: 100%; height: 100%; object-fit: cover; }
+.vid-title { position: absolute; top: 12px; left: 12px; color: #FFF; font-size: 13px; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+
+/* Z 轴悬浮气泡标签 (跳出表面 36px) */
+.mockup-float-badge {
+  position: absolute; right: 28px; top: 200px; z-index: 25;
+  background: rgba(18, 10, 40, 0.88); border: 1px solid rgba(255, 120, 240, 0.6);
+  padding: 8px 16px; border-radius: 30px; display: flex; align-items: center; gap: 8px;
+  color: #FFF; font-size: 13px; font-weight: 700;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+  transform: translateZ(36px);
+  will-change: transform;
+}
+.mockup-float-badge .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: #FF3B88; box-shadow: 0 0 10px #FF3B88; }
+```
+
+```js
+/* GSAP 动效配方：双轴协同动力学（空间运镜拉正缓推 + 平面内部长网页自主滚动 + Z轴悬浮视差） */
+tl.set("#el-s11", { autoAlpha: 1 }, 48.0);
+
+// 1. 空间相机运镜：从大倾角俯瞰，缓推拉正（X: 22° -> 12°, Y: -16° -> -6°, scale: 0.94 -> 1.05）
+tl.fromTo("#s11-board",
+  { rotateX: 24, rotateY: -18, rotateZ: 5, scale: 0.92 },
+  { rotateX: 13, rotateY: -6, rotateZ: 2, scale: 1.04, duration: 6.0, ease: "slow(0.7, 0.5, false)" },
+  48.0
+);
+// 投影伴随倾角与光线变化柔和变形
+tl.fromTo("#s11-shadow",
+  { rotateX: 24, rotateY: -18, x: 0, opacity: 0.75 },
+  { rotateX: 13, rotateY: -6, x: 30, opacity: 0.92, duration: 6.0, ease: "slow(0.7, 0.5, false)" },
+  48.0
+);
+
+// 2. 长网页自主滚动浏览：以 C¹ 连续曲线向下平滑推进 480px（带来身临其境的漫游感）
+tl.fromTo("#s11-page",
+  { y: 0 },
+  { y: -440, duration: 5.2, ease: "power2.inOut" },
+  48.4
+);
+
+// 3. Z 轴悬浮部件弹现与厚度拉伸
+tl.fromTo("#s11-badge",
+  { scale: 0.8, opacity: 0, z: 0 },
+  { scale: 1.0, opacity: 1, z: 42, duration: 0.8, ease: "back.out(1.8)" },
+  49.0
+);
+
+tl.set("#el-s11", { autoAlpha: 0 }, 54.0);
+```
+
+---
+
 ## 坑表 B — 视频背景/大字报/发布会排版坑（20260831-0901 实测）
 
 | 现象 / 坑 | 根因 | 修法 |
@@ -545,6 +1130,12 @@ tl.fromTo("#s5-hud-grid > div", { y: 35, opacity: 0 }, { y: 0, opacity: 1, durat
 | **多卡片贴底拉伸导致中间产生大面积空洞死区（Dead Void）** | 底部卡片群设置 `margin-top: auto` 或贴在 `y: 1450px` 底部，导致与主体之间产生 400px+ 的大面积纯色死区 | 紧凑咬合布局：将卡片上提至主体下方（`margin-top: 16~24px`），保持卡片群与主体的紧密视觉联结，将通透的呼吸空间留给画面的全幅天地 |
 | **口号副标堆叠导致视觉焦点涣散** | 在主标题下方堆砌“三大盛事·盛启在即”、“运动特权向”等空洞口号与冗余修饰词 | 标题与文案降噪：删除空洞口号，放大单行核心大标题至 88px~96px；标签直奔主题（如直接保留「A 礼包」）；统一规范商业用词（如服务行业用「礼品」而非「奖品」） |
 | **Headless Edge 截图对本地 `file:///` 走磁盘缓存** | 修改了 index/preview 后用 headless 截图，截图依然显示修改前的内容，误以为代码未生效 | 截图命令必须在 URL 后追加毫秒级时间戳参数（如 `preview.html?t=12.0&_ts=1725200000000`），强制浏览器读取最新 DOM |
+| **SVG 路径动画 `strokeDashoffset` 初始闪烁** | 在 CSS 或 GSAP 初始阶段未显式设置 `stroke-dasharray`，第 0 帧整条路径瞬间全显 | SVG 路径一律在 HTML 属性中直接硬编码 `stroke-dasharray="L" stroke-dashoffset="L"`（L 预先量出或设安全上限），GSAP 仅补间 offset 到 0 |
+| **2.5D/3D 透视层丢失三维深度（被扁平化）** | 2.5D/3D 容器没有显式声明 `transform-style: preserve-3d`，或者父容器使用了 `overflow: hidden`，强行把 3D 空间展平成 2D 平面 | 凡包含 3D 倾斜/Z轴抽拉的容器及其直接父级，一律声明 `transform-style: preserve-3d`；严禁在 3D 上下文直接父级添加 `overflow: hidden` |
+| **3D 倾斜面板内部长网页下滚溢出破坏外轮廓** | 长网页直接在 3D 板内绝对位移，导致文字图片溢出冲出卡片圆角与阴影边界 | 必须在 3D 面板与长网页之间嵌套一层独立视窗 `.mockup-scroll-window`，显式设置 `border-radius` 与 `overflow: hidden`，牢牢锁住内部滚动内容 |
+| **3D 空间悬浮投影生硬、像贴皮假平面** | 仅使用简单的 `box-shadow`，无法还原三维空间中光线斜射到虚拟地面的深空漫反射扩散 | 采用独立投影层架构：在 3D 面板背后放置 `.mockup-shadow`，赋予独立 `translateZ(-80px)`、相同方向的 `rotateX/rotateY` 并结合 `filter: blur(50px)`，伴随相机运动同步缓动变形 |
+| **漫游画卷（focus-pan）极速俯冲时画面模糊失真** | 对低分辨率 DOM 或普通位图执行 2x+ 缩放，文字和矢量边缘锯齿模糊 | 漫游画卷的文本与矢量必须原生绘制在 1.5~2x 的容器中（如 1400×900），缩小放进舞台（初始 scale: 0.95~1.0），俯冲放大时只是恢复自然高分渲染，绝不发虚 |
+| **多图解元素同屏时各自运动，导致视线混乱（视觉雪崩）** | 3 个节点或曲线与数字同时高烈度变化，观众不知道看哪，感知极度疲劳 | 严格执行**明暗调光视线引导（Chiaroscuro Focus）**：当前活跃节点/游标保持 100% 不透明与高亮，非活跃或已完成节点通过 GSAP 压至 `opacity: 0.35`，视线永远锁定单点 |
 
 
 

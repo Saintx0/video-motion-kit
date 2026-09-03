@@ -1,0 +1,121 @@
+name: Video Motion Kit CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      full_render:
+        description: '是否跑全量成片渲染 (耗时约 15-30 分钟)'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  gates-validation:
+    name: 7-Gate 质量门禁全检
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 安装 Chromium 与依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser
+
+      - name: 运行 G1 分镜表机器门禁 (storyboard-lint)
+        run: |
+          echo "=== 检查四部旗舰示例分镜表 ==="
+          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/perspective-web-showcase/workflow/storyboard.md
+          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/precision-tech-hardware/workflow/storyboard.md
+          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/warm-editorial-lifestyle/workflow/storyboard.md
+          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/brutalist-algorithm-topology/workflow/storyboard.md
+
+      - name: 运行 G5 设计规范门禁 (design-lint)
+        run: |
+          echo "=== 检查四部旗舰示例成片设计规范 ==="
+          node skills/motion-recipes/scripts/design-lint.mjs examples/perspective-web-showcase/index.html
+          node skills/motion-recipes/scripts/design-lint.mjs examples/precision-tech-hardware/index.html
+          node skills/motion-recipes/scripts/design-lint.mjs examples/warm-editorial-lifestyle/index.html
+          node skills/motion-recipes/scripts/design-lint.mjs examples/brutalist-algorithm-topology/index.html
+
+      - name: 运行 G5 运动连续性门禁 (velocity-gate 自动接缝发现)
+        env:
+          HYPERFRAMES_BROWSER_PATH: /usr/bin/chromium-browser
+        run: |
+          echo "=== 验证运动连续性与缓推无突跳 ==="
+          node skills/motion-recipes/scripts/velocity-gate.mjs examples/perspective-web-showcase/index.html
+          node skills/motion-recipes/scripts/velocity-gate.mjs examples/precision-tech-hardware/index.html
+
+      - name: 验证一体化门禁调度器 (gate-check)
+        env:
+          HYPERFRAMES_BROWSER_PATH: /usr/bin/chromium-browser
+        run: |
+          echo "=== 验证 gate-check 一键通关 ==="
+          node skills/motion-recipes/scripts/gate-check.mjs examples/perspective-web-showcase
+          node skills/motion-recipes/scripts/gate-check.mjs examples/precision-tech-hardware
+          node skills/motion-recipes/scripts/gate-check.mjs examples/warm-editorial-lifestyle
+          node skills/motion-recipes/scripts/gate-check.mjs examples/brutalist-algorithm-topology
+
+  smoke-snapshot:
+    name: 网页预览与冒烟快照抽检
+    needs: gates-validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 生成网页预览播放器
+        run: |
+          node skills/motion-recipes/scripts/make-preview.mjs examples/perspective-web-showcase/index.html examples/perspective-web-showcase/preview.html
+
+      - name: 验证 preview.html 产物完整性
+        run: |
+          test -f examples/perspective-web-showcase/preview.html
+          grep -q "HyperFrames Web Player" examples/perspective-web-showcase/preview.html
+
+  full-render:
+    name: 全量成片渲染 (可选/手动触发)
+    if: ${{ github.event.inputs.full_render == 'true' || startsWith(github.ref, 'refs/tags/v') }}
+    needs: [gates-validation, smoke-snapshot]
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 安装 ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: 安装 HyperFrames CLI
+        run: npm install -g hyperframes
+
+      - name: 渲染旗舰示范成片
+        run: |
+          mkdir -p renders
+          npx hyperframes render examples/precision-tech-hardware renders/precision-tech.mp4 --resolution portrait
+
+      - name: 上传成片产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-renders
+          path: renders/*.mp4

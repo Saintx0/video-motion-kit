@@ -7,6 +7,128 @@
 > web/平面设计的成熟体系（色彩科学、材质语言、版式网格）可以直接迁移。
 > 每条 = 「设计原理 → 视频转译 → 可操作参数 → 接入点」。
 
+## 0. 四大美学原型矩阵（Aesthetic Archetypes）——从"默认黑金"到自洽设计宇宙
+
+> **为什么需要原型解耦**：此前的规范深度绑定了暗黑底色、金色 HUD、胶囊卡片。虽然在体育/科技/奢华场景极佳，但在日常生活、商业 SaaS、人文艺术、算法极客等题材下显得违和、生硬，极易滑向“套模板”。
+> **原则**：场景骨架只定义**空间构图与时间轴语法**，视觉皮肤由四大美学原型注入。**开工前根据 Brief 选定原型，严禁部部默认黑金**。
+
+| 原型 | 核心气质 | 适用题材 | 底色与氛围 | 强调色与对比 | 材质与投影 | 典型字体与版式 |
+|---|---|---|---|---|---|---|
+| **A. Precision Tech (曜石科技/发布会)** | 极奢、硬核、未来、精密 | 空间发布、跑鞋/汽车/硬件、大事件、体育 | 曜石暗黑（`#0A0E1A`），Top-down 聚光灯（Spotlight） | 激光青（`#00F2FE`）/ 香槟金（`#D8B45A`） | 毛玻璃（12px blur）、1px Specular 顶部高光、Dither 抗色带 | 思源黑体 900 特黑 / 思源宋体 900、Bahnschrift 等宽数 |
+| **B. Lucid Studio (清透演播/现代商业)** | 明朗、专业、透气、高效 | SaaS 软件、企业财报、效率工具、咨询报告 | 纯净雪白（`#F8FAFC`）、微暖浅灰（`#F1F5F9`） | 电光皇室蓝（`#2563EB`）/ 天青（`#0EA5E9`） | 亚光白卡、多阶柔和弥散阴影（Diffuse Shadow）、无高光硬边 | 现代高字重无衬线（Inter / 思源黑体）、纯净网格、极简分割 |
+| **C. Warm Editorial (温暖杂志/人文生活)** | 典雅、温度、手作、呼吸 | 美食茶饮、文化历史、图书艺术、随笔访谈 | 燕麦暖白（`#F4EFEA`）/ 焙烤深褐（`#2C2623`） | 泥金、红泥赭石（`#C25E3E`）/ 竹青（`#4A5844`） | 细密胶片 Grain（7%~9%）、柔和单侧暗角（Vignette）、印章 | 思源宋体、KaiTi 楷体引述、古典不对称大留白 |
+| **D. Brutalist Lab (硬核工业/蓝图极客)** | 理性、犀利、结构暴露、解构 | 算法推演、代码走读、架构原理、工程图纸 | 极客深灰（`#0D1117`）/ 工程纸白（`#E6E8EA`） | 警戒橙（`#FF5E00`）/ 终端荧光绿（`#00FF66`） | 细密坐标网格（1px 标尺）、0px 直角冷硬卡片、引线 Callout、无阴影 | 纯 Mono 等宽字体（Consolas/JetBrains Mono）、工业报表 |
+
+### 四大原型 CSS Token 样板（直接写入 `design.md`）
+
+```css
+/* 原型 A: Precision Tech */
+:root[data-theme="tech"] {
+  --bg-stage: #0A0E1A; --bg-surface: rgba(18,24,42,0.7); --border-card: rgba(255,255,255,0.12);
+  --accent: #D8B45A; --accent-glow: rgba(216,180,90,0.35); --text-main: #F5F2E9; --text-sub: rgba(245,242,233,0.7);
+  --card-radius: 20px; --card-shadow: 0 16px 40px rgba(0,0,0,0.6); --specular: inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+/* 原型 B: Lucid Studio */
+:root[data-theme="studio"] {
+  --bg-stage: #F8FAFC; --bg-surface: #FFFFFF; --border-card: #E2E8F0;
+  --accent: #2563EB; --accent-glow: rgba(37,99,235,0.18); --text-main: #0F172A; --text-sub: #64748B;
+  --card-radius: 16px; --card-shadow: 0 12px 32px -4px rgba(15,23,42,0.06), 0 4px 12px -2px rgba(15,23,42,0.03); --specular: none;
+}
+
+/* 原型 C: Warm Editorial */
+:root[data-theme="editorial"] {
+  --bg-stage: #F4EFEA; --bg-surface: #FAF7F2; --border-card: rgba(44,38,35,0.1);
+  --accent: #C25E3E; --accent-glow: rgba(194,94,62,0.15); --text-main: #2D2724; --text-sub: #786F6A;
+  --card-radius: 8px; --card-shadow: 0 8px 24px rgba(45,39,36,0.05); --specular: none;
+}
+
+/* 原型 D: Brutalist Lab */
+:root[data-theme="lab"] {
+  --bg-stage: #0D1117; --bg-surface: #161B22; --border-card: #30363D;
+  --accent: #FF5E00; --accent-glow: rgba(255,94,0,0.3); --text-main: #F0F6FC; --text-sub: #8B949E;
+  --card-radius: 0px; --card-shadow: none; --specular: none;
+}
+```
+
+### 0.2 全片统一调色与重打光管线（Global Color LUT & SVG Filters）
+
+> **为什么需要统一调色**：实拍素材（照片/视频）往往来自不同摄制组或图库，色温冷暖不一、曝光反差迥异。硬拼在一起会瞬间割裂全片沉浸感。
+> **解法**：在 HTML `<svg>` 中声明原型调色 LUT 矩阵，直接挂载到舞台或素材容器上（`filter: url(#lut-xxx)`），0 外部图片资源依赖，纯 GPU 硬件着色，全片素材色调毫秒级归一。
+
+```html
+<!-- 贴在 index.html <body> 开头（无视觉占位） -->
+<svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true">
+  <defs>
+    <!-- 调色矩阵 A: Precision Tech (曜石冷调/暗部压黑/高光冷冽) -->
+    <filter id="lut-tech">
+      <feColorMatrix type="matrix" values="
+        1.05  0.00  0.00  0.00 -0.02
+        0.00  1.02  0.00  0.00 -0.01
+        0.00  0.00  1.15  0.00  0.02
+        0.00  0.00  0.00  1.00  0.00" />
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.08" intercept="-0.03"/>
+        <feFuncG type="linear" slope="1.05" intercept="-0.02"/>
+        <feFuncB type="linear" slope="1.12" intercept="0.01"/>
+      </feComponentTransfer>
+    </filter>
+
+    <!-- 调色矩阵 B: Lucid Studio (清透演播/去阴霾/明亮通透) -->
+    <filter id="lut-studio">
+      <feColorMatrix type="matrix" values="
+        1.02  0.00  0.00  0.00  0.01
+        0.00  1.02  0.00  0.00  0.01
+        0.00  0.00  1.06  0.00  0.02
+        0.00  0.00  0.00  1.00  0.00" />
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.04" intercept="0.02"/>
+        <feFuncG type="linear" slope="1.04" intercept="0.02"/>
+        <feFuncB type="linear" slope="1.06" intercept="0.03"/>
+      </feComponentTransfer>
+    </filter>
+
+    <!-- 调色矩阵 C: Warm Editorial (温暖杂志/胶片S曲线/红泥暖光) -->
+    <filter id="lut-editorial">
+      <feColorMatrix type="matrix" values="
+        1.12  0.00  0.00  0.00  0.03
+        0.00  1.04  0.00  0.00  0.01
+        0.00  0.00  0.92  0.00 -0.02
+        0.00  0.00  0.00  1.00  0.00" />
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.05" intercept="0.02"/>
+        <feFuncG type="linear" slope="1.02" intercept="0.01"/>
+        <feFuncB type="linear" slope="0.95" intercept="0.00"/>
+      </feComponentTransfer>
+    </filter>
+
+    <!-- 调色矩阵 D: Brutalist Lab (工程蓝图/去饱和/高反差硬核) -->
+    <filter id="lut-lab">
+      <feColorMatrix type="matrix" values="
+        0.45  0.45  0.10  0.00 -0.04
+        0.40  0.45  0.15  0.00 -0.04
+        0.35  0.40  0.25  0.00 -0.02
+        0.00  0.00  0.00  1.00  0.00" />
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.25" intercept="-0.08"/>
+        <feFuncG type="linear" slope="1.25" intercept="-0.08"/>
+        <feFuncB type="linear" slope="1.25" intercept="-0.08"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+</svg>
+```
+
+```css
+/* 用法：在图片层、视频层或整个 .scene 上挂载对应原型滤镜 */
+.scene[data-theme="tech"] img, .scene[data-theme="tech"] video {
+  filter: url(#lut-tech);
+}
+.scene[data-theme="editorial"] img {
+  filter: url(#lut-editorial);
+}
+```
+
 ## 1. 色彩系统：从"选颜色"到"生成颜色"（OKLCH）
 
 **原理**：OKLCH（亮度 L/彩度 C/色相 H）是**感知均匀**色彩空间——改一个分量，视觉结果可预测；
@@ -92,6 +214,27 @@ web 语境用 CSS Grid 落地（层级网格：内容块宽度按重要性分配
 - **竖排**（writing-mode: vertical-rl）是中文独有的高级武器：用于三联/侧标/收尾词——
   每片 ≤1 处（city-night 的三联竖排已验证）。
 
+## 3.5 横屏 16:9（1920×1080）画幅双轨系统（大屏/B站/YouTube/发布会）
+
+> **画幅平权原则**：竖屏（9:16）是垂直流视线，横屏（16:9）是**水平画卷与电影宽幅视线**。绝不是简单把参数等比缩放，而是完全不同的排版空间决策。
+
+**16:9 横屏排版决策规则**：
+- **16 列黄金网格**：列宽 120px（1920/16），左右安全边距各留 1 列（120px）；
+- **黄金分割左右叙事（38.2% : 61.8%）**：
+  - 左侧 38.2%（约 730px）：核心叙事区（主标题、Kicker、核心数据）；
+  - 右侧 61.8%（约 1190px）：视觉奇观区（3D 模型、拓扑图解、动量视窗、全出血视频）；
+- **横屏字号下限阶梯（区别于竖屏）**：
+  | 层级 | 16:9 横屏字号 | 9:16 竖屏字号（对照） |
+  |---|---|---|
+  | 主标题 (Headline) | **64px ~ 76px** | 88px ~ 104px |
+  | 次标题 / 数据数字 | **48px ~ 56px** | 72px ~ 96px |
+  | 正文 / 描述段落 | **24px ~ 28px**（下限 24px） | 34px ~ 40px（下限 34px） |
+  | 标签 / Kicker / 提示 | **18px ~ 20px**（下限 18px） | 30px（下限 30px） |
+- **横屏安全区**：
+  - 顶部 8%（约 86px，避开窗口栏与顶部浮层）；
+  - 底部 10%（约 108px，避开进度条与播放控制器）；
+  - 左右各 6%（约 115px，避开侧边推荐或全屏留白）。
+
 ## 4. 构图与视觉重量（编排层补充）
 
 - **视觉重量三因素**：亮度（亮=重）、饱和（艳=重）、尺寸（大=重）——同帧让"重要的"最重，
@@ -155,6 +298,8 @@ web 语境用 CSS Grid 落地（层级网格：内容块宽度按重要性分配
 
 | 规范 | 接入 |
 |------|------|
+| 四大美学原型矩阵（Tech/Studio/Editorial/Lab） | design.md（G2b）皮肤生成规则；G1 分镜前必选 |
+| 16:9 横屏黄金网格与字号下限阶梯 | 横屏项目排版与 design-lint 门禁 |
 | OKLCH token 派生表 | design.md（G2b）生成规则；新项目配色必按此表 |
 | 粗野主义大字报 + 15%~20% 微压字 | scene-skeletons 骨架六 `brutalist-poster`；G6 审计 |
 | 独立品牌标顶层解耦架构 | HTML Track 0/HUD 顶层结构 |

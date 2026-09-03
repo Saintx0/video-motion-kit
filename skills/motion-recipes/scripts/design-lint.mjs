@@ -20,12 +20,24 @@ import { resolve } from "node:path";
 const args = process.argv.slice(2);
 const file = args[0] || "index.html";
 if (!existsSync(file)) { console.error("[design-lint] 找不到 " + file); process.exit(2); }
-function opt(n, d) { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? Number(args[i + 1]) : d; }
-const MIN_FONT = opt("--min-font", 30);
-const GRID = opt("--grid", 8);
-const SAFE_BOTTOM = opt("--safe-bottom", 25);
-
 const html = readFileSync(resolve(file), "utf8");
+
+/* ---------- 画幅自适应探测（9:16 竖屏 vs 16:9 横屏） ---------- */
+const isLandscapeExplicit = args.indexOf("--landscape") >= 0;
+const isLandscapeDetected = isLandscapeExplicit ||
+  /width:\s*1920px/i.test(html) ||
+  /height:\s*1080px/i.test(html) ||
+  /aspect-ratio:\s*16\s*\/\s*9/i.test(html) ||
+  /data-aspect="16:9"/i.test(html) ||
+  /--resolution\s+landscape/i.test(html);
+
+function opt(n, d) { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? Number(args[i + 1]) : d; }
+const defaultMinFont = isLandscapeDetected ? 18 : 30;
+const defaultSafeBottom = isLandscapeDetected ? 10 : 25;
+const MIN_FONT = opt("--min-font", defaultMinFont);
+const GRID = opt("--grid", 8);
+const SAFE_BOTTOM = opt("--safe-bottom", defaultSafeBottom);
+
 const findings = [];
 function add(level, rule, msg) { findings.push({ level: level, rule: rule, msg: msg }); }
 
@@ -123,7 +135,8 @@ if (glassCount > 0) add("W", "materials", "backdrop-filter 出现 " + glassCount
 /* ---------- 输出 ---------- */
 const errs = findings.filter(function (f) { return f.level === "E"; });
 const warns = findings.filter(function (f) { return f.level === "W"; });
-console.log("[design-lint] " + file + "：" + rules.length + " 条 CSS 规则解析，" + errs.length + " E / " + warns.length + " W");
+const aspectMode = isLandscapeDetected ? "16:9 横屏模式" : "9:16 竖屏模式";
+console.log("[design-lint] " + file + "（" + aspectMode + "，min-font: " + MIN_FONT + "px, safe-bottom: " + SAFE_BOTTOM + "%）：" + rules.length + " 条 CSS 规则解析，" + errs.length + " E / " + warns.length + " W");
 for (let i = 0; i < errs.length; i++) console.log("  ✗ [" + errs[i].rule + "] " + errs[i].msg);
 for (let i = 0; i < warns.length; i++) console.log("  ⚠ [" + warns[i].rule + "] " + warns[i].msg);
 console.log(errs.length ? "[design-lint] ❌ " + errs.length + " ERROR（先修 E 再谈美感）" : "[design-lint] ✅ 无 ERROR（" + warns.length + " 项 W 供人工确认）");

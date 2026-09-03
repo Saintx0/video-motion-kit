@@ -36,6 +36,14 @@ html = html.replace(/<div([^>]*data-composition-src="([^"]+)"[^>]*)>\s*<\/div>/g
     return `<div${attrs}>${frag}</div>`;
   });
 
+/* ---- 画幅探测（9:16 竖屏 vs 16:9 横屏）---- */
+const isLandscape = /width:\s*1920px/i.test(html) ||
+  /aspect-ratio:\s*16\s*\/\s*9/i.test(html) ||
+  /data-aspect="16:9"/i.test(html) ||
+  /--resolution\s+landscape/i.test(html);
+const defaultStageW = isLandscape ? 1920 : 1080;
+const defaultStageH = isLandscape ? 1080 : 1920;
+
 /* ---- 总时长 & 场景列表（滑杆上限 + 跳转 chips）---- */
 const durM = html.match(/data-duration="([\d.]+)"/);
 const total = durM ? Number(durM[1]) : 30;
@@ -93,10 +101,12 @@ const bodyBlock = `
   stage.appendChild(root);                       /* 画布挪入缩放舞台（transform 不影响内部布局） */
   var FPS = Number(root.getAttribute("data-fps")) || 30;
   var TOTAL = Number(root.getAttribute("data-duration")) || ${total};
+  var STAGE_W = ${defaultStageW};
+  var STAGE_H = ${defaultStageH};
   function fit() {
-    var s = Math.min((innerWidth - 48) / 1080, (innerHeight - 110) / 1920);
-    stage.style.width = 1080 * s + "px";
-    stage.style.height = 1920 * s + "px";
+    var s = Math.min((innerWidth - 48) / STAGE_W, (innerHeight - 110) / STAGE_H);
+    stage.style.width = STAGE_W * s + "px";
+    stage.style.height = STAGE_H * s + "px";
     root.style.transform = "scale(" + s.toFixed(4) + ")";
   }
   addEventListener("resize", fit); fit();
@@ -194,7 +204,7 @@ html = html.replace(/data-composition-id="[^"]*"/g, 'data-preview-id="main"');
 
 const outPath = join(projectDir, "preview.html");
 writeFileSync(outPath, html, "utf8");
-console.log(`[make-preview] ✓ ${outPath}`);
+console.log(`[make-preview] ✓ ${outPath}（${isLandscape ? "16:9 横屏 1920×1080" : "9:16 竖屏 1080×1920"}）`);
 console.log(`[make-preview] 场景: ${scenes.map(s => s.id + "@" + s.start + "s").join(", ") || "(未解析到 .clip)"}`);
 console.log(`[make-preview] 浏览器打开预览；?t=12.5 直达任意时刻；渲染仍用原 index.html`);
 /* 过期守卫(渲染授权门①机器化):若旧 preview 存在且比 index 新,说明用户拿旧 preview 确认过,警告 */

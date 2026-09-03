@@ -8,13 +8,13 @@
 | Gate | 做什么 | 必读(skills/motion-recipes/ 下) |
 |---|---|---|
 | G0 路由 | 确认 brief,选工作流(faceless-explainer / product-launch / motion-graphics / general-video 兜底) | hyperframes 入口技能(若你的环境有);否则与用户确认三要素:主题/时长/竖横屏 |
-| G1 素材与分镜 | 产出 `workflow/storyboard.md`:分场表(时间轴/文案/景别/表现形式/骨架/资产清单/动效拍点/接缝/停留自查) | references/storyboard-template.md + content-direction.md + variation.md(**Step 0 差异化:对照最近成片列 ≥3 处结构性不同**) |
-| G2a 美术指导 | moodboard 三方向样张供选定;「高级感」清单(光源方向/三层景深/非对称/单屏≤3组/照片层≥50%/无连续3场同构图) | design-language.md |
-| G2b 视觉规范 | `design.md`:OKLCH token、字体层级(@font-face local 铁律)、材质/版式 | design-language.md + aesthetic-research.md |
+| G1 素材与分镜 | 产出 `workflow/storyboard.md`:分场表(时间轴/文案/景别/表现形式/骨架/资产清单/动效拍点/接缝/停留自查) | references/storyboard-template.md + content-direction.md + variation.md(**Step 0 意图转译与九维差异清单**) + `scripts/storyboard-lint.mjs`(**G1 机器门禁，全绿才进 G4**) |
+| G2a 美术指导 | 选定四大美学原型之一(Precision Tech / Lucid Studio / Warm Editorial / Brutalist Lab);moodboard 三方向样张供选定;「高级感」清单(光源方向/三层景深/非对称/单屏≤3组/照片或图解层≥50%/无连续3场同构图) | design-language.md |
+| G2b 视觉规范 | `design.md`:对应原型 CSS token、16:9横屏/9:16竖屏双轨字号层级(@font-face local 铁律)、材质/版式 | design-language.md + aesthetic-research.md |
 | G3 运镜总纲 | 多场景像一台连续运镜的摄影机;静帧入场视同失败 | motion-patterns.md;滚动结构另读 scroll-camera.md |
 | G4 构建 | 从骨架复制起步(禁裸 div);每场过动效预算表(不达标不进 G5) | **scene-skeletons.md(先读坑表)** + motion-patterns.md;接缝按 transitions-taxonomy.md 选型 |
 | G4.5 试点 | 多场项目先精做 3 场出 preview 定调,再批量 | make-preview.mjs |
-| G5 校验 | 三道机器门禁错误清零:hyperframes check → design-lint →(滚动片)velocity-gate | scripts/ 三个 .mjs 的文件头用法注释 |
+| G5 校验 | 三道机器门禁错误清零:首选 `node scripts/gate-check.mjs` 一键串联(storyboard-lint + design-lint + velocity-gate 并自动刷新生成 preview.html) | scripts/gate-check.mjs 及各子脚本文件头用法注释 |
 | G6 出片验收 | 反呆板审计 + preview 交付 + 用户确认后才渲染;渲后 audit.mjs;ffprobe 验收双轨 | anti-flat-audit.md + scripts/audit.mjs |
 
 ## 结构选择:逐 clip vs 滚动相机

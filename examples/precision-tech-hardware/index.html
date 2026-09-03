@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Precision Tech Hardware Launch</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0A0E1A; }
+
+    #root {
+      position: relative; width: 1080px; height: 1920px;
+      overflow: hidden; background: #0A0E1A;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    /* 全局 SVG LUT 滤镜 */
+    .lut-filter { filter: url(#lut-tech); }
+
+    /* 曜石深空背景与顶光 */
+    .obsidian-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 15%, #182238 0%, #0D1322 45%, #070A12 100%);
+    }
+    .top-spotlight {
+      position: absolute; width: 960px; height: 600px; left: 60px; top: -100px;
+      background: radial-gradient(ellipse, rgba(0, 242, 254, 0.18) 0%, rgba(0,0,0,0) 70%);
+      pointer-events: none; mix-blend-mode: screen;
+    }
+
+    /* 场景通用包装 */
+    .clip {
+      position: absolute; inset: 0; opacity: 0; visibility: hidden;
+      will-change: transform, opacity;
+    }
+
+    /* ===== S1: hero-photo ===== */
+    .s1-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 120px 80px; }
+    .eyebrow {
+      display: inline-block; font-size: 32px; font-weight: 700; letter-spacing: 4px;
+      color: #00F2FE; text-transform: uppercase; margin-bottom: 24px;
+    }
+    .headline {
+      font-size: 88px; font-weight: 900; line-height: 1.15; color: #F5F2E9;
+      margin-bottom: 32px;
+    }
+    .headline span { color: #00F2FE; }
+    .hero-img-box {
+      position: relative; width: 920px; height: 960px; border-radius: 28px;
+      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .hero-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(10,14,26,0.2) 0%, rgba(10,14,26,0.85) 100%);
+    }
+    .hero-badge {
+      position: absolute; bottom: 48px; left: 48px;
+      background: rgba(18, 24, 42, 0.88); border: 1px solid rgba(0, 242, 254, 0.4);
+      padding: 16px 32px; border-radius: 40px; font-size: 32px; font-weight: 700; color: #FFF;
+      backdrop-filter: blur(12px);
+    }
+
+    /* ===== S2: data-hero ===== */
+    .s2-wrap { position: absolute; inset: 0; padding: 140px 80px; }
+    .data-board {
+      background: rgba(18, 24, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 32px; padding: 64px 56px; margin-top: 64px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(16px);
+    }
+    .data-num-box { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+    .big-num { font-size: 160px; font-weight: 900; color: #00F2FE; font-variant-numeric: tabular-nums; line-height: 1; }
+    .unit { font-size: 56px; font-weight: 700; color: #F5F2E9; }
+    .num-bar-bg { width: 100%; height: 16px; background: rgba(255,255,255,0.1); border-radius: 8px; overflow: hidden; margin-bottom: 32px; }
+    .num-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #00F2FE 0%, #3B82F6 100%); border-radius: 8px; }
+    .data-desc { font-size: 36px; color: rgba(245,242,233,0.85); line-height: 1.4; }
+
+    /* ===== S3: isometric-stack (2.5D 架构) ===== */
+    .s3-wrap { position: absolute; inset: 0; padding: 120px 80px; }
+    .iso-viewport {
+      position: relative; width: 100%; height: 1100px;
+      perspective: 1200px; display: flex; align-items: center; justify-content: center;
+    }
+    .iso-stage {
+      position: relative; width: 720px; height: 480px;
+      transform-style: preserve-3d;
+      transform: rotateX(48deg) rotateZ(-26deg);
+    }
+    .iso-layer {
+      position: absolute; inset: 0; border-radius: 24px;
+      background: rgba(18, 26, 48, 0.9); border: 2px solid rgba(0, 242, 254, 0.5);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.3);
+      display: flex; flex-direction: column; justify-content: center; padding: 48px;
+      transform-style: preserve-3d; will-change: transform, opacity;
+    }
+    .layer-tag { font-size: 30px; font-weight: 800; color: #00F2FE; letter-spacing: 2px; }
+    .layer-title { font-size: 48px; font-weight: 900; color: #FFF; margin-top: 12px; }
+    .layer-desc { font-size: 32px; color: rgba(245,242,233,0.7); margin-top: 8px; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+  <!-- 全局 SVG LUT 调色矩阵 -->
+  <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true">
+    <defs>
+      <filter id="lut-tech">
+        <feColorMatrix type="matrix" values="
+          1.05  0.00  0.00  0.00 -0.02
+          0.00  1.02  0.00  0.00 -0.01
+          0.00  0.00  1.15  0.00  0.02
+          0.00  0.00  0.00  1.00  0.00" />
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1.08" intercept="-0.03"/>
+          <feFuncG type="linear" slope="1.05" intercept="-0.02"/>
+          <feFuncB type="linear" slope="1.12" intercept="0.01"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="root" data-fps="30" data-duration="15">
+    <!-- 空间底与聚光灯 -->
+    <div class="obsidian-bg"></div>
+    <div class="top-spotlight"></div>
+
+    <!-- S1: 旗舰特写 -->
+    <div id="el-s1" class="clip" data-start="0" data-duration="5.0" data-track-index="1">
+      <div class="s1-wrap">
+        <div class="eyebrow" id="s1-eye">FLAGSHIP ACOUSTICS · 空间音频</div>
+        <div class="headline" id="s1-title">声学无界<br><span>重构物理听觉法则</span></div>
+        <div class="hero-img-box lut-filter" id="s1-box">
+          <img src="assets/ph-hardware.jpg" alt="硬件特写" id="s1-img">
+          <div class="hero-scrim"></div>
+          <div class="hero-badge" id="s1-badge">TITANIUM DIAPHRAGM · 钛金振膜</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2: 降噪记分牌 -->
+    <div id="el-s2" class="clip" data-start="5.0" data-duration="5.0" data-track-index="1">
+      <div class="s2-wrap">
+        <div class="eyebrow" id="s2-eye">ACTIVE NOISE CANCELLATION</div>
+        <div class="headline">48dB 深度降噪<br><span>静谧只在毫厘之间</span></div>
+        <div class="data-board" id="s2-board">
+          <div class="data-num-box">
+            <span class="big-num" id="s2-num">0</span>
+            <span class="unit">dB</span>
+          </div>
+          <div class="num-bar-bg">
+            <div class="num-bar-fill" id="s2-bar"></div>
+          </div>
+          <div class="data-desc">双核神经声学芯片实时侦测<br>全频段超低时延压低至 12ms</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S3: 2.5D 架构拆解 -->
+    <div id="el-s3" class="clip" data-start="10.0" data-duration="5.0" data-track-index="1">
+      <div class="s3-wrap">
+        <div class="eyebrow">SYSTEM ARCHITECTURE</div>
+        <div class="headline">三层架构分解<br><span>软硬一体声学矩阵</span></div>
+        <div class="iso-viewport">
+          <div class="iso-stage" id="s3-stage">
+            <div class="iso-layer" id="layer-bottom">
+              <div class="layer-tag">LAYER 01 · HARDWARE</div>
+              <div class="layer-title">40mm 纳米镀钛复合振膜</div>
+              <div class="layer-desc">超高刚性驱动单元 · 零失真瞬态响应</div>
+            </div>
+            <div class="iso-layer" id="layer-mid">
+              <div class="layer-tag">LAYER 02 · ACOUSTIC CAVITY</div>
+              <div class="layer-title">气动声学对称导流腔体</div>
+              <div class="layer-desc">独立气压平衡孔 · 物理隔离低频驻波</div>
+            </div>
+            <div class="iso-layer" id="layer-top">
+              <div class="layer-tag">LAYER 03 · NEURAL CHIP</div>
+              <div class="layer-title">实时神经声学算力引擎</div>
+              <div class="layer-desc">每秒 3.8 亿次空间声场重构</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines.main = tl;
+
+      /* ===== S1 (0.0~5.0s) ===== */
+      tl.set("#el-s1", { autoAlpha: 1 }, 0.0);
+      tl.fromTo("#s1-eye", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" }, 0.2);
+      tl.fromTo("#s1-title", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.0, ease: "power3.out" }, 0.4);
+      tl.fromTo("#s1-box", { scale: 0.95, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 1.2, ease: "power2.out" }, 0.6);
+      tl.fromTo("#s1-img", { scale: 1.04 }, { scale: 1.12, duration: 5.0, ease: "slow(0.75, 0.5, false)" }, 0.0);
+      tl.fromTo("#s1-badge", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "back.out(1.5)" }, 1.8);
+
+      /* 接缝 S1 -> S2 (@5.0s) : focus-relay */
+      tl.to("#el-s1", { opacity: 0, duration: 0.4, ease: "power2.in" }, 4.6);
+      tl.set("#el-s1", { autoAlpha: 0 }, 5.0);
+
+      /* ===== S2 (5.0~10.0s) ===== */
+      tl.set("#el-s2", { autoAlpha: 1 }, 5.0);
+      tl.fromTo("#s2-eye", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 5.1);
+      tl.fromTo("#s2-board", { scale: 0.9, y: 50, opacity: 0 }, { scale: 1.0, y: 0, opacity: 1, duration: 0.9, ease: "back.out(1.4)" }, 5.2);
+
+      // count-up 0 -> 48
+      const numObj = { val: 0 };
+      tl.to(numObj, {
+        val: 48, duration: 1.6, ease: "power2.out",
+        onUpdate: () => {
+          const el = document.getElementById("s2-num");
+          if (el) el.textContent = Math.round(numObj.val);
+        }
+      }, 5.4);
+      tl.to("#s2-bar", { width: "88%", duration: 1.6, ease: "power2.out" }, 5.4);
+
+      /* 接缝 S2 -> S3 (@10.0s) : rack-focus 拉焦 */
+      tl.to("#s2-board", { filter: "blur(8px)", opacity: 0, duration: 0.5, ease: "power2.in" }, 9.5);
+      tl.set("#el-s2", { autoAlpha: 0 }, 10.0);
+
+      /* ===== S3 (10.0~15.0s) : 2.5D 抽拉悬浮 ===== */
+      tl.set("#el-s3", { autoAlpha: 1 }, 10.0);
+      tl.fromTo("#s3-stage", { scale: 0.85, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 1.0, ease: "power3.out" }, 10.0);
+
+      // 沿 Z 轴抽拉爆炸悬浮
+      tl.fromTo("#layer-bottom", { z: 0 }, { z: -100, duration: 1.4, ease: "power2.out" }, 10.4);
+      tl.fromTo("#layer-mid", { z: 0 }, { z: 60, duration: 1.4, ease: "power2.out" }, 10.6);
+      tl.fromTo("#layer-top", { z: 0 }, { z: 220, duration: 1.4, ease: "back.out(1.5)" }, 10.8);
+
+      // 空间相机缓移
+      tl.to("#s3-stage", { rotateX: 42, rotateZ: -18, scale: 1.06, duration: 4.5, ease: "slow(0.7, 0.5, false)" }, 10.5);
+    })();
+  </script>
+</body>
+</html>

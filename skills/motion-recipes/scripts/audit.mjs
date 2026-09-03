@@ -39,7 +39,6 @@ const tailTrim = Number(opt("--tail-trim", "0"));  // 片尾落版/淡黑秒数�
    - HARD_CUT：单步 MAD 高于此 = 硬切/闪变（只记录供核对，不判错） */
 const STILL_MAD = 0.35, STILL_SPAN = 0.6, DARK_MEAN = 14, DARK_SPAN = 0.5, HARD_CUT = 60;
 
-const W = 192, H = 342, NPIX = W * H;
 mkdirSync(outDir, { recursive: true });
 
 function run(cmd, a, onStdout) {
@@ -54,8 +53,29 @@ function run(cmd, a, onStdout) {
   });
 }
 
+/* 探测视频尺寸与横竖屏自适应 */
+let vidWidth = 1080, vidHeight = 1920;
+try {
+  const probeOut = await run("ffprobe", [
+    "-v", "error",
+    "-select_streams", "v:0",
+    "-show_entries", "stream=width,height",
+    "-of", "csv=p=0",
+    video
+  ]);
+  const parts = probeOut.toString().trim().split(",");
+  if (parts.length >= 2) {
+    vidWidth = Number(parts[0]) || 1080;
+    vidHeight = Number(parts[1]) || 1920;
+  }
+} catch (e) {}
+const isLandscape = vidWidth > vidHeight;
+const W = isLandscape ? 342 : 192;
+const H = isLandscape ? 192 : 342;
+const NPIX = W * H;
+
 /* ---------- 1+2. 全片抽帧分析 ---------- */
-console.log(`[audit] 抽帧分析 ${basename(video)} @${fps}fps ${W}x${H} gray ...`);
+console.log(`[audit] 抽帧分析 ${basename(video)}（${isLandscape ? "16:9 横屏" : "9:16 竖屏"} ${vidWidth}x${vidHeight}）@${fps}fps 采样 ${W}x${H} gray ...`);
 let buf = Buffer.alloc(0);
 await run("ffmpeg", ["-i", video, "-vf", `fps=${fps},scale=${W}:${H},format=gray`, "-f", "rawvideo", "-"],
   (c) => { buf = Buffer.concat([buf, c]); });

@@ -1,33 +1,29 @@
-# examples — 示例规范与索引
+# examples — 示范成片库规范与课程表
 
-每个示例 = 一「课」：示范**一个还没被别的示例覆盖的配方**，并标注它对应哪些 references。
-贡献新示例前读 `../CONTRIBUTING.md` 的「例子怎么贡献」。
+本目录收录 **四部全新旗舰示范成片**，全面验证并覆盖四大美学原型、画幅双轨（16:9 与 9:16）、核心场景骨架与下一代电影级动效。
 
 ## 每课的目录标准
 
 ```
 examples/<slug>/
 ├── README.md                 ★ 这课教什么、对应哪些 references、怎么跑
-├── index.html                合成源码（通过三道门禁：check / design-lint / velocity-gate）
-├── preview.html              网页预览（make-preview.mjs 生成；渲染授权门的第一道）
-├── assets/                   素材（主题目检过，来源记录在 storyboard）
-├── workflow/storyboard.md    分镜证据（含修订记录与门禁数据）
-└── design.md                 规范证据（纯图形早期示例可缺，README 注明）
+├── index.html                合成源码（通过 gate-check 全部门禁）
+├── preview.html              网页自适应预览（make-preview.mjs 自动生成）
+├── assets/                   素材或图解 DSL 库
+├── workflow/storyboard.md    分镜证据（通过 storyboard-lint 机器门禁，0 ERROR）
+└── design.md                 视觉规范与 CSS Token 证据
 ```
-
-## 怎么跑
-
-- 看：浏览器打开 `preview.html`（Space 播放，`?t=秒` 直达）；预览坏了先重生成：
-  `node ../../skills/motion-recipes/scripts/make-preview.mjs index.html preview.html`
-- 验：`npx hyperframes check` + design-lint + velocity-gate（滚动相机片）
-- 渲（授权门通过后）：`npx hyperframes render . renders/review.mp4 --resolution portrait`
 
 ## 课程表
 
-| 课程 | 示范的手艺 | 对应 references |
-|------|-----------|-----------------|
-| skeletons-pilot | 基础四骨架当前工艺（hero/data/split/closer）+ re-layout B + inverse zoom | scene-skeletons.md、motion-patterns.md |
-| variants-tea-leaf | 变化系统实战：同一配方库的第二种长相 | variation.md、design-language.md |
-| transitions-lab | 转场词汇演示（早期示例：仅 index+preview，无 design/storyboard） | transitions-taxonomy.md、transitions-lab.md |
-| scroll-camera-earth-core | 滚动相机正式作品：C¹ 双段进站、HUD 五体同步、共用组件 | scroll-camera.md |
-| per-clip-recipes-reel | 十项手艺展示片 + clip 显隐契约三件套 | scene-skeletons.md（契约与坑表） |
+| 课程 | 画幅 | 美学原型 | 示范的手艺 | 对应 references |
+|---|---|---|---|---|
+| `perspective-web-showcase` | 16:9 横屏 | Lucid Studio | 骨架十一：3D 空间漫游与长网页走读 + Z 轴气泡悬浮 + 柔和漫反射投影 | `scene-skeletons.md` (骨架十一与3D坑表) |
+| `precision-tech-hardware` | 9:16 竖屏 | Precision Tech | 骨架一+二+九（2.5D 硬件分层抽拉）+ 动态拉焦 + 晶体记分牌 count-up | `motion-patterns.md` (§rack-focus, §focus-relay) |
+| `warm-editorial-lifestyle` | 16:9 横屏 | Warm Editorial | 骨架一+三+四（双色对比与宋体金句海报）+ 暖调胶片 LUT + 胶片微粒 8% | `design-language.md` (原型C, 暖调LUT) |
+| `brutalist-algorithm-topology` | 16:9 横屏 | Brutalist Lab | 骨架七+八（能量管道拓扑与动态趋势图）+ `viz-dsl.js` + 纯图解无实拍高级置换 | `viz-dsl.js`, `scene-skeletons.md` (抽象图解) |
+
+## 怎么跑
+
+- **一键通关门禁**：`node ../../skills/motion-recipes/scripts/gate-check.mjs .`
+- **浏览器看片**：浏览器打开 `preview.html`（Space 播放，`?t=秒` 直达）
