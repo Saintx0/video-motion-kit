@@ -47,7 +47,8 @@ video-motion-kit/
     ├── perspective-web-showcase/    ★ Lucid Studio 清透商业:3D 空间漫游与长网页走读(通透蓝紫深空+自主下滚)
     ├── precision-tech-hardware/     ★ Precision Tech 曜石科技:极奢硬件空间发布会(2.5D抽拉+动态拉焦+芯片记分牌)
     ├── warm-editorial-lifestyle/    ★ Warm Editorial 温暖杂志:东方茶道人文美学(古典大留白+胶片微粒+双色对比)
-    └── brutalist-algorithm-topology/★ Brutalist Lab 硬核工业:分布式推理架构拓扑(能量管道+折线生根+纯图解置换)
+    ├── brutalist-algorithm-topology/★ Brutalist Lab 硬核工业:分布式推理架构拓扑(能量管道+折线生根+纯图解置换)
+    └── cyber-neural-terminal/       ★ Cyber Terminal 赛博霓虹:量子智能体终端(美学生长实证+双色霓虹+3D悬浮终端)
 ```
 
 ## 想反哺你的实战经验?

@@ -1,6 +1,6 @@
 # examples — 示范成片库规范与课程表
 
-本目录收录 **四部全新旗舰示范成片**，全面验证并覆盖四大美学原型、画幅双轨（16:9 与 9:16）、核心场景骨架与下一代电影级动效。
+本目录收录 **五部旗舰示范成片**，全面验证并覆盖四大美学原型、画幅双轨（16:9 与 9:16）、核心场景骨架、下一代电影级动效，以及美学参数化生长体系。
 
 ## 每课的目录标准
 
@@ -22,6 +22,7 @@ examples/<slug>/
 | `precision-tech-hardware` | 9:16 竖屏 | Precision Tech | 骨架一+二+九（2.5D 硬件分层抽拉）+ 动态拉焦 + 晶体记分牌 count-up | `motion-patterns.md` (§rack-focus, §focus-relay) |
 | `warm-editorial-lifestyle` | 16:9 横屏 | Warm Editorial | 骨架一+三+四（双色对比与宋体金句海报）+ 暖调胶片 LUT + 胶片微粒 8% | `design-language.md` (原型C, 暖调LUT) |
 | `brutalist-algorithm-topology` | 16:9 横屏 | Brutalist Lab | 骨架七+八（能量管道拓扑与动态趋势图）+ `viz-dsl.js` + 纯图解无实拍高级置换 | `viz-dsl.js`, `scene-skeletons.md` (抽象图解) |
+| `cyber-neural-terminal` | 16:9 横屏 | Cyber Terminal | 美学生长实证：`aesthetic-seed` 5维参数化自衍生 + 霓虹双色光晕 + CRT 扫描线 + 3D 终端卡片悬浮 | `aesthetic-growth.md`, `aesthetic-seed.mjs` |
 
 ## 怎么跑
 

@@ -14,7 +14,7 @@
     "preview": "node skills/motion-recipes/scripts/make-preview.mjs",
     "shots": "node skills/motion-recipes/scripts/make-shots.mjs",
     "seed": "node skills/motion-recipes/scripts/aesthetic-seed.mjs",
-    "test": "node skills/motion-recipes/scripts/gate-check.mjs examples/perspective-web-showcase && node skills/motion-recipes/scripts/gate-check.mjs examples/precision-tech-hardware && node skills/motion-recipes/scripts/gate-check.mjs examples/warm-editorial-lifestyle && node skills/motion-recipes/scripts/gate-check.mjs examples/brutalist-algorithm-topology"
+    "test": "node skills/motion-recipes/scripts/gate-check.mjs examples/perspective-web-showcase && node skills/motion-recipes/scripts/gate-check.mjs examples/precision-tech-hardware && node skills/motion-recipes/scripts/gate-check.mjs examples/warm-editorial-lifestyle && node skills/motion-recipes/scripts/gate-check.mjs examples/brutalist-algorithm-topology && node skills/motion-recipes/scripts/gate-check.mjs examples/cyber-neural-terminal"
   },
   "keywords": [
     "hyperframes",
