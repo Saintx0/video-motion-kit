@@ -135,26 +135,42 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 
 ---
 
-## 文件路由（唯一内容索引；**新经验归属见仓库根 CONTRIBUTING.md 决策树**）
+## 文件路由（按四大能力域索引；新经验归属见 CONTRIBUTING.md 决策树）
 
-| 何时 | 读 |
-| --- | --- |
-| G1 分镜阶段 | `references/storyboard-template.md`（分镜表强制列）＋ `references/content-direction.md`（**内容导演**：文案三刀/信息形式决策树/景别五型）＋ `references/variation.md`（**Step 0 差异化设计**）＋ `node scripts/storyboard-lint.mjs`（**G1 机器门禁**：必须 8 大要素/美学原型/画幅声明/资产方案，E 阻塞） |
-| 开始写任何一个场景 | `references/scene-skeletons.md`（骨架代码 + **落地坑表**，先读坑表） |
-| 场里有数字/入场/强调/节拍需求 | `references/motion-patterns.md`（GSAP 配方） |
-| 关键帧抽帧(渲染前目检/交付截图) | `node <SKILL_DIR>/scripts/make-shots.mjs preview.html 2.5,8,13.5 --out snapshots/v2`(自动找浏览器/防缓存,替代手写 Edge for) |
-| 日常看片 / 给用户定调 | `node <SKILL_DIR>/scripts/make-preview.mjs` → 打开 preview.html（零渲染网页预览：Space/←→/场景chips，`?t=秒` 直达；渲染仍用原 index.html）。逐 clip 片注意场景 DOM 契约三件套（见 scene-skeletons），否则预览全叠 |
-| **渲染前(强制 gate)** | **渲染授权门**:①`preview.html` 存在且与当前 index.html 同版(make-preview.mjs 重新生成过)②用户本会话明确满意③三道门禁绿——三项齐备才允许 `render`;缺 preview/缺用户确认 → 先出 preview 等确认,禁止直接开渲(2026-09-01 起) |
-| 结构选择：逐 clip vs 滚动相机 | `references/scroll-camera.md`（长页结构：相机 y 分段 tween、连续铺满三要求、工具边界——连续叙事/一镜到底首选）；滚动片 G5 加跑 `scripts/velocity-gate.mjs`（**自适应自动接缝发现**，免手填 --seams；接缝掉速/回滑/爆刹/起步 jerk，exit 1 阻塞） |
-| 任何接缝（转场总纲） | `references/transitions-taxonomy.md`（**六大族分类学/20+ 总索引/选型算法 v2**）＋ `references/transitions-lab.md`（丝滑五原则）＋ `references/morph-kit.md`＋ `references/scene-skeletons.md` §同世界 re-layout |
-| G4 写完场景 / G5 校验 | `node scripts/design-lint.mjs index.html`（设计规范静态检查：自适应横竖屏画幅比；字号/间距/安全区/层级/双规则冲突，E 阻塞） |
-| **动态图解/复杂拓扑/数据趋势** | `assets/viz-dsl.js`（**声明式动态图解 DSL**：流动能量导管/平滑折线面积图/神经网络拓扑，免手搓复杂 SVG） |
-| **G5 一键通关与刷新预览** | `node scripts/gate-check.mjs`（**一体化全量门禁**：一键自动串联 G1 分镜/G5 设计/G5 运动连续性并在全绿后自动刷新生成 preview.html，防漏跑） |
-| **全片统一调色与重打光** | `references/design-language.md` §0.2（**全局 SVG LUT 滤镜矩阵**：四大原型专属电影胶片调色，素材色温毫秒级统一） |
-| G6 渲染前/后审计 | 先跑 `scripts/audit.mjs <成片> --seams ...`，再跑 `scripts/saliency-audit.mjs <成片>`（**视线显著性与眼球跳视距离量化**），再按 `references/anti-flat-audit.md` 过人工条目 |
-| 配 BGM / 音乐节奏对齐 / 混音 | `references/audio-pacing.md`（BPM 网格=接缝对齐拍线、音乐结构↔情绪弧、ffmpeg 混音与 ducking、无声片附 BPM 标注） |
-| 视觉设计决策（配色/材质/版式） | `references/design-language.md`（OKLCH 派生表/材质层级表/12 列网格/行长与竖排） |
-| 想知道规范为什么是这样 / 校准参数 | `references/aesthetic-research.md`（美学研究依据：流畅性/Mayer/时长人因/阅读速率/峰终/显著性/安全区） |
+### 🎬 域一：编导与分镜域 (Content & Storyboard)
+| 阶段与任务 | 核心参考文档 / 门禁脚本 | 解决什么问题 |
+|---|---|---|
+| G1 分镜起步 | `references/storyboard-template.md` ＋ `scripts/storyboard-lint.mjs` | 标准 8 大必填列分镜模板，机器门禁自动拦截无素材/无拍点/无原型分镜 |
+| 文案三刀与景别决策 | `references/content-direction.md` | 内容导演法：字数削至 ≤14 字、景别五型避免连续同景别、信息形式决策树 |
+| 意图转译与差异化 | `references/variation.md` | Step 0 差异化设计，对照近期作品列九维差异清单（≥4 处不同） |
+
+### 🎨 域二：视觉系统域 (Design System & Color LUT)
+| 阶段与任务 | 核心参考文档 / 门禁脚本 | 解决什么问题 |
+|---|---|---|
+| 原型选型与 Token | `references/design-language.md` §0 | 四大美学原型 Token 派生（曜石科技/清透商业/温暖杂志/硬核工业） |
+| 全片调色与重打光 | `references/design-language.md` §0.2 | 四大原型专属全局 SVG Color Filter LUT 矩阵，毫秒级统一全片素材冷暖色温 |
+| 美学理论人因校准 | `references/aesthetic-research.md` | 认知流畅性、Mayer 双重编码、时长人因、视觉显著性研究依据 |
+| G5 设计静态检查 | `scripts/design-lint.mjs`（或 `npm run lint:design`） | 横竖屏画幅比自适应；字号/间距模数/安全区/层级静态门禁，E 阻塞 |
+
+### ⚡ 域三：动效与机位域 (Motion, Camera & Perspective)
+| 阶段与任务 | 核心参考文档 / 门禁脚本 | 解决什么问题 |
+|---|---|---|
+| 场景骨架选型 | `references/scene-skeletons.md` | 十一类场景骨架代码（含3D长网页漫游与抽象图解骨架）＋ 落地避坑指南表 |
+| 电影级光学与机位 | `references/motion-patterns.md` | 动态拉焦 `§rack-focus`、三层视差 `§layered-parallax`、视线接力 `§focus-relay`、明暗调光 `§chiaroscuro-focus`、count-up |
+| 原生动态图解 DSL | `assets/viz-dsl.js` | 声明式流光能量导管、动态生长面积趋势图与随动 HUD，免手搓复杂 SVG |
+| 转场分类学与选型 | `references/transitions-taxonomy.md` ＋ `transitions-lab.md` | 转场六大族分类学、20+ 转场总索引、选型算法 v2 与丝滑五原则 |
+| 同世界重排与元素飞行 | `references/scene-skeletons.md` §re-layout ＋ `references/morph-kit.md` | 平滑主力首选同世界重排；共享元素飞行（morph-kit）三前提与防闪空避坑 |
+| 滚动长页结构 | `references/scroll-camera.md` ＋ `scripts/velocity-gate.mjs` | 长页连续滚动相机、双段到达；速度门禁自适应提取接缝，拦截掉速/回滑/爆刹 |
+
+### 🔍 域四：审计、质检与预览域 (QA, Audio & Preview)
+| 阶段与任务 | 核心参考文档 / 门禁脚本 | 解决什么问题 |
+|---|---|---|
+| **G5 一键通关与刷新** | `scripts/gate-check.mjs`（或 `npm run check <dir>`） | 一键串联 G1分镜 + G5设计 + G5运动连续性，全绿自动刷新 preview.html |
+| G4.5 零渲染网页预览 | `scripts/make-preview.mjs`（或 `npm run preview`） | Space 播放、←→ 逐帧微调、`?t=秒` 直达任意时刻；渲染授权门第一道基准 |
+| 视觉显著性审计 | `scripts/saliency-audit.mjs`（或 `npm run audit:saliency`） | 算法量化同屏多焦点抢戏，拦截切场前后跳跃过大（>450px）的无接力镜头 |
+| 成片反呆板终审 | `scripts/audit.mjs` ＋ `references/anti-flat-audit.md` | 黑场/静帧/对比度量化拦截 ＋ 反呆板二十条人工打钩审查 |
+| 音乐对齐与混音 | `references/audio-pacing.md` | BPM 网格对齐拍线、音乐情绪弧匹配、ffmpeg ducking 混音 |
+| 快速抽帧目检 | `scripts/make-shots.mjs`（或 `npm run shots`） | 自动调起无头浏览器毫秒级抽检关键帧，免手工截屏 |
 
 四大美学宇宙官方旗舰参考实现（见 `video-motion-kit/examples/`）：
 1. `perspective-web-showcase/`（Lucid Studio · 16:9 横屏）：3D 空间漫游与倾斜长网页走读、Z 轴突出与柔和漫反射投影；

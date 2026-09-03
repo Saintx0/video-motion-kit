@@ -55,15 +55,10 @@ jobs:
           node skills/motion-recipes/scripts/velocity-gate.mjs examples/perspective-web-showcase/index.html
           node skills/motion-recipes/scripts/velocity-gate.mjs examples/precision-tech-hardware/index.html
 
-      - name: 验证一体化门禁调度器 (gate-check)
+      - name: 验证一体化门禁调度器 (gate-check 全量回归)
         env:
           HYPERFRAMES_BROWSER_PATH: /usr/bin/chromium-browser
-        run: |
-          echo "=== 验证 gate-check 一键通关 ==="
-          node skills/motion-recipes/scripts/gate-check.mjs examples/perspective-web-showcase
-          node skills/motion-recipes/scripts/gate-check.mjs examples/precision-tech-hardware
-          node skills/motion-recipes/scripts/gate-check.mjs examples/warm-editorial-lifestyle
-          node skills/motion-recipes/scripts/gate-check.mjs examples/brutalist-algorithm-topology
+        run: npm test
 
   smoke-snapshot:
     name: 网页预览与冒烟快照抽检

@@ -1,0 +1,36 @@
+{
+  "name": "video-motion-kit",
+  "version": "0.3.1",
+  "description": "给任何 AI Agent 的视频动效生产工具包：四大美学宇宙、全量质量门禁、声明式图解 DSL 与旗舰示范成片",
+  "type": "module",
+  "main": "skills/motion-recipes/SKILL.md",
+  "scripts": {
+    "check": "node skills/motion-recipes/scripts/gate-check.mjs",
+    "lint:storyboard": "node skills/motion-recipes/scripts/storyboard-lint.mjs",
+    "lint:design": "node skills/motion-recipes/scripts/design-lint.mjs",
+    "gate:velocity": "node skills/motion-recipes/scripts/velocity-gate.mjs",
+    "audit:saliency": "node skills/motion-recipes/scripts/saliency-audit.mjs",
+    "audit": "node skills/motion-recipes/scripts/audit.mjs",
+    "preview": "node skills/motion-recipes/scripts/make-preview.mjs",
+    "shots": "node skills/motion-recipes/scripts/make-shots.mjs",
+    "test": "node skills/motion-recipes/scripts/gate-check.mjs examples/perspective-web-showcase && node skills/motion-recipes/scripts/gate-check.mjs examples/precision-tech-hardware && node skills/motion-recipes/scripts/gate-check.mjs examples/warm-editorial-lifestyle && node skills/motion-recipes/scripts/gate-check.mjs examples/brutalist-algorithm-topology"
+  },
+  "keywords": [
+    "hyperframes",
+    "gsap",
+    "motion-graphics",
+    "video-production",
+    "ai-agent",
+    "design-system",
+    "svg-animation"
+  ],
+  "author": "Saintx0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Saintx0/video-motion-kit.git"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

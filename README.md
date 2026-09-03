@@ -26,7 +26,8 @@ git clone https://github.com/Saintx0/video-motion-kit.git
 
 ```
 video-motion-kit/
-├── .github/workflows/   GitHub Actions CI(分级门禁全检 + 预览冒烟快照)
+├── package.json         ★ 统一工程化 CLI 入口 (npm test / npm run check / npm run lint:*)
+├── .github/workflows/   GitHub Actions CI(基于 npm test 的全量门禁回归)
 ├── README.md            入口与接入指引
 ├── PIPELINE.md          7-Gate 生产流水线(流程唯一权威)
 ├── PLAYBOOK.md          血泪叙事 + 本机环境坑(只叙不规)
@@ -34,9 +35,11 @@ video-motion-kit/
 ├── CHANGELOG.md         版本与收录清单
 ├── skills/
 │   └── motion-recipes/  可直接安装的技能
-│       ├── references/  13 篇:十一类场景骨架与坑表(含3D网页漫游与图解骨架)、四大美学原型、
-│       │                动效配方(动态拉焦/视差/视线接力/明暗调光)、转场六大族、滚动相机、
-│       │                九维差异系统、内容导演决策树、全局调色LUT、反呆板审计…
+│       ├── references/  13 篇收敛于四大能力域:
+│       │                🎬 编导与分镜域 (storyboard-template / content-direction / variation)
+│       │                🎨 视觉系统域 (design-language / aesthetic-research)
+│       │                ⚡ 动效与机位域 (scene-skeletons / motion-patterns / transitions-* / scroll-camera / morph-kit)
+│       │                🔍 审计与质检域 (anti-flat-audit / audio-pacing)
 │       ├── scripts/     gate-check 一体化通关 / storyboard-lint 分镜机器门禁 / design-lint 设计规范检查 /
 │       │                velocity-gate 运动门禁 / saliency-audit 视觉显著性审计 / audit 渲染审计 / make-preview 网页预览
 │       └── assets/      viz-dsl.js 动态图解DSL / morph-kit.js 共享元素飞行库
