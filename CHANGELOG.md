@@ -23,6 +23,13 @@
      - 东方茶道生活美学大片：燕麦暖白+焙烤深褐+红泥暖调、胶片微粒 8%、思源宋体古典大留白构图、骨架一（人文慢推）+ 骨架三（非对称双色对比）+ 骨架四（大金句海报+印章盖印）。
   4. **`brutalist-algorithm-topology` (Brutalist Lab 硬核工业 · 16:9 横屏)**：
      - 分布式推理内核架构走读：极客深灰+警戒橙+终端绿、坐标网格标尺、调用 `viz-dsl.js` 生成发光流动能量管道与动态生长折线面积图+随动 HUD 指示器、零实拍图纯图解高级置换。
+- **美学生长系统（Generative Aesthetic System · 拒绝死板套模板）**：
+  - 新增 `references/aesthetic-growth.md`：解剖美学生长基因组，建立 5 维物理张力轴连续坐标空间 $\mathbf{DNA} = (L, C, R, T, D) \in [0, 1]^5$（明暗张力、色彩能量、几何曲率、材质质感、空间景深）；
+  - 始祖进化树裂变出 16 种经典风格分支变体（如 `obsidian-luxury`、`cyber-terminal`、`solaris-clean`、`nordic-raw`、`neo-bento`、`fintech-regal`、`oriental-zen`、`kinfolk-linen`、`broadsheet-1920`、`wabi-sabi-clay`、`engineering-blueprint`、`aerospace-hud` 等）；
+  - 新增 `scripts/aesthetic-seed.mjs`（`npm run seed`）：支持根据变体别名或任意自定义 5 维坐标，通过 OKLCH 色彩算法毫秒级计算并衍生出自洽的 CSS Token、专属 SVG LUT 矩阵与动效动力学性格耦合建议。
+- **现代化工程化 CLI 与能力域索引重构**：
+  - 增设根目录 `package.json`，收敛统一命令行入口（`npm test` 全量回归、`npm run check <dir>` 单项目一键通关、`npm run seed` 美学生长）；
+  - 将 13 篇知识体系系统化收敛于四大能力域（编导与分镜域、视觉系统域、动效与机位域、审计与质检域），杜绝信息过载。
 - **全链路规范与工具对齐**：
   - 4 部成片均严格遵照「storyboard.md (8大必填列) → design.md (Token) → index.html (合成) → preview.html (自适应预览)」生产，全部通过 `gate-check.mjs` 门禁 0 ERROR 认证。
   - 同步更新 `.github/workflows/ci.yml`，实现 4 部旗舰示范成片的自动化全门禁回归。

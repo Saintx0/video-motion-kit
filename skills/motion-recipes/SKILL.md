@@ -144,9 +144,10 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 | 文案三刀与景别决策 | `references/content-direction.md` | 内容导演法：字数削至 ≤14 字、景别五型避免连续同景别、信息形式决策树 |
 | 意图转译与差异化 | `references/variation.md` | Step 0 差异化设计，对照近期作品列九维差异清单（≥4 处不同） |
 
-### 🎨 域二：视觉系统域 (Design System & Color LUT)
+### 🎨 域二：视觉系统域 (Design System, Optics & Generative Aesthetics)
 | 阶段与任务 | 核心参考文档 / 门禁脚本 | 解决什么问题 |
 |---|---|---|
+| **★ 美学生长与无限风格** | `references/aesthetic-growth.md` ＋ `scripts/aesthetic-seed.mjs`（`npm run seed`） | **拒绝死板套模板**：输入 5 维基因坐标 $(L,C,R,T,D)$ 或 16 种变体别名，参数化生长自洽 Token、专属 SVG LUT 与动效性格 |
 | 原型选型与 Token | `references/design-language.md` §0 | 四大美学原型 Token 派生（曜石科技/清透商业/温暖杂志/硬核工业） |
 | 全片调色与重打光 | `references/design-language.md` §0.2 | 四大原型专属全局 SVG Color Filter LUT 矩阵，毫秒级统一全片素材冷暖色温 |
 | 美学理论人因校准 | `references/aesthetic-research.md` | 认知流畅性、Mayer 双重编码、时长人因、视觉显著性研究依据 |
