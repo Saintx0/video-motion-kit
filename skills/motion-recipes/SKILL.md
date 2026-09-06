@@ -174,6 +174,7 @@ tl.fromTo("#s1-photo img", { scale: 1.06 }, { scale: 1.13, duration: <场长>, e
 | G4.5 零渲染网页预览 | `scripts/make-preview.mjs`（或 `npm run preview`） | Space 播放、←→ 逐帧微调、`?t=秒` 直达任意时刻；渲染授权门第一道基准 |
 | 构图变体并排选择 | `scripts/make-variants.mjs`（或 `npm run variants`） | 钩子场出 2-4 版构图并排预览 + 同步时间滑杆——变体-选择循环，治"单答案创作" |
 | 新旧版本关键帧对比 | `scripts/shot-diff.mjs`（或 `npm run shot-diff`） | 两版 composition 同帧截图 + 像素 diff 报告（差异率/包围盒/红标叠加）——改动回归一眼定位 |
+| 剪映就绪包 | `scripts/make-delivery.mjs`（或 `npm run delivery`） | 渲染后从分镜表生成 `delivery/`：subtitles.srt 画面字幕骨架 + edit-notes.md 对接卡（场次入出点/接缝落拍候选/音频四路径速查）——画面轨到成片的交接物 |
 | 视觉显著性审计 | `scripts/saliency-audit.mjs`（或 `npm run audit:saliency`） | 算法量化同屏多焦点抢戏，拦截切场前后跳跃过大（>450px）的无接力镜头 |
 | 成片反呆板终审 | `scripts/audit.mjs` ＋ `references/anti-flat-audit.md` | 黑场/静帧/对比度量化拦截 ＋ 反呆板二十条人工打钩审查 |
 | 惊艳登记与自评 | `references/highlights.md` | 正面清单（与坑表对称）：G6 自评三问、标杆锚点、被夸手法当轮登记——库的另一半记忆 |

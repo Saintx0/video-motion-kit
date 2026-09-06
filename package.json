@@ -1,6 +1,6 @@
 {
   "name": "video-motion-kit",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "description": "给任何 AI Agent 的视频动效生产工具包：四大美学宇宙、风格包系统（styles/）、叙事形态池（forms/）、多样性运行时、变体-选择循环、audio-first 工具链、确定性 canvas 动效与全量质量门禁",
   "type": "module",
   "main": "skills/motion-recipes/SKILL.md",
@@ -13,6 +13,7 @@
     "beats": "node skills/motion-recipes/scripts/beat-grid.mjs",
     "bpm": "node skills/motion-recipes/scripts/bpm-detect.mjs",
     "shot-diff": "node skills/motion-recipes/scripts/shot-diff.mjs",
+    "delivery": "node skills/motion-recipes/scripts/make-delivery.mjs",
     "sync": "node scripts/sync-workspace.mjs",
     "check:links": "node scripts/check-links.mjs",
     "lint:storyboard": "node skills/motion-recipes/scripts/storyboard-lint.mjs",

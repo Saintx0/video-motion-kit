@@ -61,4 +61,5 @@ OUT/<YYYYMMDD>-<slug>/
 - 日常迭代:`node skills/motion-recipes/scripts/make-preview.mjs index.html preview.html`,网页里看,满意才谈渲染;
   改动前后对比用 `npm run shot-diff -- 旧版.html index.html`(同帧截图+像素 diff 报告,差异包围盒直接定位改动落点);
 - 最终交付(授权后):`npx hyperframes render <项目目录> -o renders/<名>.mp4`(0.8.30+:输出用 `-o`,画幅由 index.html 根容器 `data-width/height` 声明,根容器必须带 `data-composition-id` 三件套——见 core/contracts.md 渲染管线契约),渲后跑 `audit.mjs`,`ffprobe` 验 h264+aac 双轨与时长;
+- 进剪映前:`npm run delivery -- <项目目录>` 生成 `delivery/`(subtitles.srt 画面字幕骨架 + edit-notes.md 剪映对接卡:场次入出点/接缝落拍候选/音频四路径速查)——画面轨到成片之间的交接物,配音字幕以配音稿为准;
 - 改动触及场景首尾 ~1s 时重开接缝审计。
