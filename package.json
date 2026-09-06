@@ -1,6 +1,6 @@
 {
   "name": "video-motion-kit",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "给任何 AI Agent 的视频动效生产工具包：四大美学宇宙、风格包系统（styles/）、叙事形态池（forms/）、多样性运行时、变体-选择循环、audio-first 工具链、确定性 canvas 动效与全量质量门禁",
   "type": "module",
   "main": "skills/motion-recipes/SKILL.md",

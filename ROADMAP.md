@@ -55,7 +55,8 @@
 ### W7 表现力扩展（canvas 先行）✅（v0.6.0 基础版）
 - `assets/canvas-kit.js`：确定性 canvas 动效工具（seeded PRNG、value noise、粒子/流场，帧 = f(t, seed)）。
 - `references/canvas-motion.md`：何时用/铁律（禁内部累加状态与 Math.random）/性能预算/与 viz-dsl 分工；core/contracts.md 补 canvas 铁律条目。
-- **验收**：确定性纪律成文 ✓。⚠ 首个使用项目渲染实测后回写坑表（canvas 在 headless 截图的时序一致性）。
+- **验收**：确定性纪律成文 ✓。✅ 真渲染时序一致性已实测（20260906 motionblur-probe：make-shots
+  截图帧与 MP4 抽帧一致，星尘随 t 正确演化）——canvas-motion.md 坑位预警已回写。
 - **three.js 立桩**：需要一次完整试点（CDN 引入 + 确定性相机路径 + 渲染实测）再写配方，暂缓。
 
 ### W8 生成式素材接入 ✅（v0.6.0 指引层）
@@ -80,12 +81,21 @@
   切/移判断式、接力公式、FLIP/match cut/speed ramp 参数、构图三件套、竖屏安全区、帧率分流、
   J/L-cut 与音效、竖屏专项分镜规则。
 - **P3 批次 ✅（v0.6.3，配方/清单层）**：C1 相机 rig 配方就绪（`references/camera-rig.md`，world 容器 +
-  对焦数学 + 编排纪律 + 待实测清单，**真机试点待首个项目**）；E3/E4 性能附录入 contracts；
-  B2 拉片清单入册（`references/ecosystem.md`）；motion blur 验证计划如下——
-  渲一条 5s 快移物体测试片对比有/无模糊帧的观感与耗时；若 HyperFrames 无原生支持，
-  评估 CanvasKit 子帧叠加扩展或以 speed ramp 掩盖快动作段落。
-- 对照清单与宿主分配：`research/20260906-html-video-ppt-feel/ABSORPTION.md`（44 卡吸收至 P3 全部完成，
-  仅余两项真机验证桩：相机 rig 试点、motion blur 能力验证）。
+  对焦数学 + 编排纪律 + 待实测清单）；E3/E4 性能附录入 contracts；
+  B2 拉片清单入册（`references/ecosystem.md`）。
+- **两项真机验证桩均已清（v0.6.5）**：
+  - 相机 rig 试点 ✅ —— examples/aerospace-countdown（v0.6.4）即首个试点，单轴 y-dolly 成立，
+    三项发现（前景道具穿越/`.rv` 漏 reveal/velocity-gate 平凡通过）已回写 camera-rig.md 试点回写节；
+    scale 缩放文字清晰度等三项归入第二个试点（camera-rig.md 遗留待验证节）；
+  - motion blur 能力验证 ✅ —— OUT/20260906-motionblur-probe：HyperFrames 确认无原生 motion blur
+    （逐帧截图管线）；三种 DOM 模拟技法同帧对比后 **ghost 残影法为首选**（方向性最好、本体可读），
+    blur+scaleX 限短峰值、无处理仅限 ≤0.3s 快移；配方入 motion-patterns §快移运动模糊，
+    对渲染耗时零增量；CanvasKit 子帧叠加扩展**不再需要**（DOM 技法已够，成本为零）。
+- **顺带产出（v0.6.5）**：hyperframes 0.8.30 版本漂移实测——`--resolution` 已移除（画幅由 root
+  `data-width/height` 声明）、composition root 三件套缺失即 `HF_DE_COMPOSITION_ROOT_MISSING`
+  静默失败；渲染管线契约入 core/contracts.md，两部旗舰示例 index.html 已补三件套。
+- 对照清单与宿主分配：`research/20260906-html-video-ppt-feel/ABSORPTION.md`（44 卡全部落地，
+  真机验证桩已清零）。
 
 ## 破局的判定标准（三个月内回看）
 

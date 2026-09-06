@@ -114,3 +114,16 @@ canvas 元素每帧重绘必须是**纯函数** `draw(t, seed)`——画面只�
 
 > 详细机理见各条外部来源（web.dev compositor-only、chrome forced-reflow insight、remotion performance）；
 > 确定性渲染下"输出质量不随耗时降级"——性能问题的代价是**吞吐与预览体验**，不是画面。
+
+## 渲染管线契约（hyperframes 0.8.30 实测，20260906 motionblur-probe）
+
+- **composition root 三件套**：index.html 的根容器必须声明
+  `data-composition-id="main" data-width="1080" data-height="1920"`（横屏 1920×1080），
+  缺任一个即 `HF_DE_COMPOSITION_ROOT_MISSING: drawElement composition root not found`
+  （发生在 capture 阶段，页面 console 无任何报错——静默失败，只能靠渲染日志定位）。
+  timeline 键名须与 composition-id 对齐：`window.__timelines["main"] = tl`。
+- **CLI 参数（0.8.30）**：`npx hyperframes render <项目目录> -o renders/<名>.mp4`。
+  旧文档的 `--resolution portrait` 已**不存在**——画幅完全由 root 的 `data-width/height` 声明决定；
+  输出路径不再是第二个位置参数。
+- 耗时基线：5s 竖屏 30fps 单场景 ≈15s（worker 启动+编码占大头）；filter blur/ghost 副本/canvas
+  ambient 层对耗时**无可见增量**（13.8s vs 14.9s 同量级）。

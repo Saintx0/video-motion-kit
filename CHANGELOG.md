@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## v0.6.5 — 2026-09-06（真机验证桩清零：motion blur 配方 / canvas 真渲染 / 0.8.30 渲染契约）
+
+- **motion blur 能力验证完成**（OUT/20260906-motionblur-probe，5s 竖屏 A/B 双版渲实测）：
+  HyperFrames 确认无原生 motion blur；三种 DOM 模拟技法同帧对比——**ghost 残影法首选**
+  （方向性最好、本体可读；仅进画后运动段可见、ghost 须比本体亮）、blur+scaleX 限 100-200ms
+  短峰值（keyframes 峰值对准速度峰值、静止帧精确归零）、无处理仅限 ≤0.3s 快移；
+  **对渲染耗时零增量**（14.9s vs 13.8s）。配方入 motion-patterns §快移运动模糊；
+  CanvasKit 子帧叠加扩展不再需要（ROADMAP W10 桩清零）。
+- **canvas-kit 真渲染时序一致性验证通过**：proxy+onUpdate 驱动下 make-shots 截图帧与 MP4
+  抽帧一致，星尘随 t 正确演化——canvas-motion.md 坑位预警由"尚未实测"改为"已实测通过"，
+  抽帧目检流程对 canvas 层有效（ROADMAP W7 桩清零）。
+- **hyperframes 0.8.30 版本漂移实测与修复**：`--resolution` 已移除（画幅由根容器
+  `data-width/height` 声明）、输出改 `-o`、根容器缺 `data-composition-id` 三件套即
+  `HF_DE_COMPOSITION_ROOT_MISSING` 静默失败（capture 阶段、console 无报错）。
+  渲染管线契约新增于 core/contracts.md；PIPELINE 渲染命令更新；
+  **两部旗舰示例 index.html 已补 root 三件套**（否则 0.8.30 下不可渲）。
+- 相机 rig 试点状态同步：aerospace-countdown 即首个试点（v0.6.4），ROADMAP W10 状态对齐，
+  破局真机验证桩全部清零。
+
 ## v0.6.4 — 2026-09-06（W9 shot-diff：新旧版本关键帧自动对比，迭代摩擦闭环）
 
 - **新增 `scripts/shot-diff.mjs`（`npm run shot-diff -- 旧版.html 新版.html`）**：两版 composition

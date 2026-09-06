@@ -46,8 +46,10 @@ tl.to(fxState, { t: 12, ease: "none", onUpdate: () => fx.draw(fxState.t) }, 5.5)
 viz-dsl 画的是**内容**（管道/趋势/HUD，承载信息）；canvas-kit 画的是**氛围**（粒子/流场，承载能量感）。
 一场里两者可以同屏，但主角永远只有一个。
 
-## 坑位预警（首个使用项目实测后回写）
+## 坑位预警（20260906 motionblur-probe 真渲染已验证）
 
-- headless 截图与真渲染的 canvas 时序一致性**尚未实测**——首个项目在 G5 跑完 design-lint 后，
-  必须用 make-shots 在同 ?t= 抽两帧对比，确认无闪烁/时序漂移，并把结论回写本节；
+- ~~headless 截图与真渲染的 canvas 时序一致性尚未实测~~ **已实测通过**（OUT/20260906-motionblur-probe）：
+  proxy 对象 + `onUpdate: () => fx.draw(t)` 确定性驱动下，make-shots 截图帧与 hyperframes
+  真渲染 MP4 抽帧**结果一致**，星尘在成片中随 t 正确演化、无闪烁无时序漂移——
+  截图模式目检（make-shots）可以代表真渲染结论，现有抽帧目检流程对 canvas 层有效；
 - audit.mjs 的静帧检测对 canvas 有效（像素在动就不会误报）；但粒子过少（<20）+ 速度过低可能被判静帧——氛围层也要过动效预算第 6 条。
