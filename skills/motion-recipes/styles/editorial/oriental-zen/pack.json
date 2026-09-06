@@ -1,0 +1,36 @@
+{
+  "id": "oriental-zen",
+  "name": "东方意境/茶道人文",
+  "family": "editorial",
+  "dna": {
+    "L": 0.88,
+    "C": 0.3,
+    "R": 0.3,
+    "T": 0.7,
+    "D": 0.3,
+    "G": 0.35,
+    "N": 0.2
+  },
+  "hue": 35,
+  "font": "serif",
+  "summary": "燕麦暖白 + 焙烤深褐 + 红泥赭石印章 + 思源宋体古典不对称大留白",
+  "genres": [
+    "茶道生活",
+    "手作器物",
+    "东方美学",
+    "文化历史"
+  ],
+  "keywords": [
+    "茶",
+    "东方",
+    "文化",
+    "手作",
+    "器物",
+    "历史",
+    "tea",
+    "oriental",
+    "culture",
+    "craft"
+  ],
+  "example": "examples/warm-editorial-lifestyle"
+}

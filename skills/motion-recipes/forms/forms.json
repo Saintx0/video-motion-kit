@@ -1,0 +1,342 @@
+{
+  "$schema-note": "影片级叙事形态池（v0.6.0）。消费方：pick-style.mjs（形态抽签+账本冷却）、storyboard-lint（配方票 form 字段）、账本 ledger。加一个形态 = 加一个数组元素，字段见 _schema.md。beats 是节拍结构骨架——描述影片级信息释放顺序，不是逐场分镜。",
+  "forms": [
+    {
+      "id": "standard-arc",
+      "name": "标准弧",
+      "en": "Standard Arc",
+      "summary": "钩子→铺垫→高潮→长收尾的默认叙事弧，信息密度递增后释放。",
+      "beats": [
+        "0-10% 视觉奇观/数据冲击钩子",
+        "10-45% 铺垫（每 1.5-2.5s 一份新信息）",
+        "45-75% 高潮段（核心论据/对比/翻转）",
+        "75-100% 金句落板长收尾"
+      ],
+      "keywords": [
+        "介绍",
+        "发布",
+        "综述",
+        "常规",
+        "intro",
+        "overview"
+      ],
+      "pairs": [
+        "hero-photo",
+        "closer"
+      ],
+      "pitfall": "最容易被判『和上一部一样』的形态——账本冷却最该拦的就是它",
+      "example": "examples/precision-tech-hardware",
+      "tempo": "96-120"
+    },
+    {
+      "id": "countdown",
+      "name": "倒计时揭幕",
+      "en": "Countdown Reveal",
+      "summary": "N→1 递减揭榜，每倒掉一级释放一个信息组，数字本身就是叙事引擎。",
+      "beats": [
+        "开场抛出悬念总量（比如『改变运动的 5 项技术』）",
+        "逐级倒数：每级 = 大数字 count-down + 该级信息组",
+        "数字越小节奏越快（场长递减）",
+        "1 落定 = 主角/结论揭幕长停留"
+      ],
+      "keywords": [
+        "榜单",
+        "排名",
+        "盘点",
+        "top",
+        "第几",
+        "揭秘",
+        "五大",
+        "三个"
+      ],
+      "pairs": [
+        "brutalist-poster",
+        "data-hero"
+      ],
+      "pitfall": "级与级必须换构图（用骨架变体库轮换），否则就是 PPT 翻页倒计时",
+      "tempo": "118-128"
+    },
+    {
+      "id": "dossier",
+      "name": "档案卷宗",
+      "en": "Dossier / Evidence Board",
+      "summary": "逐页翻查证据/档案/问答卡，页页留钩，适合 trivia、QA、逐条拆解。",
+      "beats": [
+        "卷宗封面/案件引子",
+        "逐页翻查：翻页动作本身是转场（擦除/翻转）",
+        "每页一个证据 + 页脚下一页钩子",
+        "末页：证据链合拢成结论"
+      ],
+      "keywords": [
+        "冷知识",
+        "问答",
+        "证据",
+        "拆解",
+        "逐条",
+        "qa",
+        "trivia",
+        "盘点"
+      ],
+      "pairs": [
+        "split-compare",
+        "focus-pan"
+      ],
+      "pitfall": "翻页动作要每页不同（左翻/上掀/对角擦除轮换），固定一种翻法必呆",
+      "example": "OUT/20260904-floating-island-qa（Q→A 逐题循环）",
+      "tempo": "95-110"
+    },
+    {
+      "id": "letter-open",
+      "name": "拆信封",
+      "en": "Nested Reveal",
+      "summary": "封闭容器逐层打开（信封→信纸→照片；盒→盖→衬布），信息分层释放，每层一个惊喜。",
+      "beats": [
+        "封闭容器特写开场（悬念：里面是什么）",
+        "第一层打开 → 露出第二层（钩子加深）",
+        "逐层递进，最内层 = 核心信息/产品",
+        "容器全部打开后的全景 = payoff"
+      ],
+      "keywords": [
+        "开箱",
+        "揭示",
+        "悬念",
+        "礼物",
+        "发布",
+        "unbox",
+        "reveal",
+        "secret"
+      ],
+      "pairs": [
+        "hero-photo",
+        "closer"
+      ],
+      "pitfall": "层与层的视觉必须真有包覆关系（z 轴/遮罩），假分层 = 硬切",
+      "tempo": "78-92"
+    },
+    {
+      "id": "pseudo-live",
+      "name": "伪直播/伪监控",
+      "en": "Pseudo-Live / CCTV",
+      "summary": "实时感 UI 包装叙事：REC 红点、跳动时间码、实时曲线、弹幕/评论区流——观众以为在看『正在发生』。",
+      "beats": [
+        "取景器/监控界面开场（REC + 时间码）",
+        "『实时』事件逐个发生（数据流/弹幕滚动）",
+        "突发事件打断直播感（转折）",
+        "REC 停止 = 结局定格"
+      ],
+      "keywords": [
+        "直播",
+        "监控",
+        "实时",
+        "弹幕",
+        "评论区",
+        "live",
+        "rec",
+        "实时更新"
+      ],
+      "pairs": [
+        "bg-video",
+        "data-hero"
+      ],
+      "pitfall": "时间码/REC 等持续元素必须真在跳（count-up/闪烁），静止的『直播』是假直播",
+      "example": "OUT/20260820-comment-reply（评论区包装）",
+      "tempo": "122-130"
+    },
+    {
+      "id": "game-hud",
+      "name": "通关 HUD",
+      "en": "Quest HUD",
+      "summary": "游戏任务列表逐项打勾/进度条/成就弹窗驱动信息释放，观众跟着任务走。",
+      "beats": [
+        "任务列表亮出（3-5 个任务 = 影片大纲）",
+        "逐个任务：高亮当前任务 → 演示 → 打勾音效位",
+        "进度条随勾选推进（贯穿载体天然自带）",
+        "全勾 = 通关结算画面 = payoff"
+      ],
+      "keywords": [
+        "教程",
+        "攻略",
+        "步骤",
+        "指南",
+        "任务",
+        "how to",
+        "tutorial",
+        "quest"
+      ],
+      "pairs": [
+        "process-flow",
+        "data-hero"
+      ],
+      "pitfall": "任务列表必须常驻角落且当前任务高亮——列完就消失的 HUD 是假的",
+      "tempo": "126-136"
+    },
+    {
+      "id": "one-take",
+      "name": "伪一镜到底",
+      "en": "Fake One-Take",
+      "summary": "单一连续运镜穿越多个世界：zoom 穿越序列或滚动相机长卷，速度连续是生死线。",
+      "beats": [
+        "开场即运镜启动（无静态定场）",
+        "每个『世界』在运动中进入（穿越点 = 下一场构图中心）",
+        "中段可变速（speed ramp 感）但方向不反",
+        "终点回到起点或落到全景 = 收束"
+      ],
+      "keywords": [
+        "一镜到底",
+        "漫游",
+        "穿越",
+        "长镜头",
+        "one take",
+        "tour",
+        "scroll"
+      ],
+      "pairs": [
+        "perspective-mockup",
+        "focus-pan"
+      ],
+      "pitfall": "必须过 velocity-gate（速度连续 C¹）；任何一段掉速整个幻觉崩塌",
+      "example": "OUT/20260903-wansheng-floating-island（3D 长卷零硬切）",
+      "tempo": "118-126"
+    },
+    {
+      "id": "data-documentary",
+      "name": "数据纪录片",
+      "en": "Data Documentary",
+      "summary": "以一个数据/指标为第一人称线索贯穿全片，数字会讲故事（增长、衰减、旅程）。",
+      "beats": [
+        "一个惊人数字开场（它就是主角）",
+        "数字的『来历』：逐段展示其变化曲线/旅程",
+        "曲线上每个拐点 = 一个事件/决策",
+        "数字落定最终值 = 结论（数字弧线闭合）"
+      ],
+      "keywords": [
+        "数据",
+        "增长",
+        "趋势",
+        "统计",
+        "报告",
+        "data",
+        "growth",
+        "number"
+      ],
+      "pairs": [
+        "diagram-reveal",
+        "process-flow"
+      ],
+      "pitfall": "曲线必须与事件同屏因果联动（拐点触发事件卡），图和文两张皮就是图表PPT",
+      "example": "OUT/20260830-earth-core（深度计贯穿下潜）",
+      "tempo": "85-105"
+    },
+    {
+      "id": "versus-tournament",
+      "name": "对决晋级",
+      "en": "Versus Bracket",
+      "summary": "A/B 对抗逐轮淘汰直至结论，每轮一次 split-compare + 一轮判罚，天然适合对比评测。",
+      "beats": [
+        "对阵图/两位主角亮相对峙",
+        "逐轮对决：split 屏对峙 → 三回合证据 → 裁判判定动效",
+        "胜者晋级下一轮（对阵图更新）",
+        "总决赛判定 = 最终结论"
+      ],
+      "keywords": [
+        "对比",
+        "对决",
+        "评测",
+        "哪个好",
+        "vs",
+        "versus",
+        "battle",
+        "评测"
+      ],
+      "pairs": [
+        "split-compare",
+        "brutalist-poster"
+      ],
+      "pitfall": "每轮判罚动效要克制（一次定格+金线），轮轮爆炸会审美疲劳",
+      "tempo": "128-140"
+    },
+    {
+      "id": "timeline-race",
+      "name": "时间轴竞速",
+      "en": "Timeline Race",
+      "summary": "沿一条长轴双向/多线推进，事件逐点点亮，轴本身就是贯穿载体。",
+      "beats": [
+        "长轴全景亮出（起点→终点）",
+        "相机沿轴推进：每到一点 = 事件卡弹出点亮",
+        "可多线并行（上下交错），交点 = 关键转折",
+        "轴走完 → 拉远看全景（所有点亮起）= payoff"
+      ],
+      "keywords": [
+        "历史",
+        "演进",
+        "历程",
+        "时间线",
+        "发展史",
+        "timeline",
+        "history",
+        "evolution"
+      ],
+      "pairs": [
+        "process-flow",
+        "diagram-reveal"
+      ],
+      "pitfall": "轴的推进方向必须全程一致（反滑 = velocity-gate 报回滑）；事件点亮与相机推进严格同步",
+      "tempo": "100-118"
+    },
+    {
+      "id": "fake-trailer",
+      "name": "伪预告片",
+      "en": "Fake Trailer",
+      "summary": "三幕预告结构 + 字幕卡 + 快切集锦，『正片未上映』式吊胃口，信息密度高节奏快。",
+      "beats": [
+        "厂标式开场（0.5s 字砸入）",
+        "第一幕快切亮点集锦（每镜 ≤1.5s）",
+        "字幕卡转折（『直到那一天』式）",
+        "压轴镜头 + 标题卡 + 档期卡（假档期 = 梗点）"
+      ],
+      "keywords": [
+        "预告",
+        "宣传片",
+        "炸场",
+        "快切",
+        "trailer",
+        "hype",
+        "trailer"
+      ],
+      "pairs": [
+        "brutalist-poster",
+        "bg-video"
+      ],
+      "pitfall": "快切≠乱切：所有镜头共享同一运镜方向，字幕卡是节奏锚不是遮丑布",
+      "tempo": "130-145"
+    },
+    {
+      "id": "reverse-chron",
+      "name": "倒叙回放",
+      "en": "Reverse Chronology",
+      "summary": "从结果倒放回起点，终点即钩子——观众带着『怎么会这样』的疑问看完全片。",
+      "beats": [
+        "结果状态定格开场（最终得分/终点线/成品）",
+        "REW 倒带动效回退（贯穿载体：时间码倒转）",
+        "逐段倒放：每个『果』回退成『因』",
+        "回到最初一帧 = 起点即答案 = payoff"
+      ],
+      "keywords": [
+        "倒叙",
+        "回放",
+        "复盘",
+        "怎么可能",
+        "从结果",
+        "reverse",
+        "rewind",
+        "recap"
+      ],
+      "pairs": [
+        "closer",
+        "focus-pan"
+      ],
+      "pitfall": "倒放感必须由持续元素承载（时间码倒转/进度条倒退），只有场次倒序没有视觉倒序 = 普通片换了个场次顺序",
+      "tempo": "82-98"
+    }
+  ]
+}

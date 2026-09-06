@@ -1,6 +1,6 @@
 # 高频动效配方（GSAP，即抄即用）
 
-> **域声明**：管：GSAP 动效配方(count-up/waterfall 入场/金句强调/staged reveal/运镜缓动)。不管：骨架结构与坑(→scene-skeletons.md)、转场选型(→transitions-taxonomy.md)
+> **域声明**：管：GSAP 动效配方(count-up/waterfall 入场/金句强调/staged reveal/运镜缓动/hold 期 ambient/时长与曲线体系)。不管：骨架结构与坑(→scene-skeletons.md)、转场选型(→transitions.md)
 
 
 > 对应 SKILL.md 动效预算表 #2~#5。全部 transform/opacity-only（seek-safe、确定性）：
@@ -23,8 +23,9 @@ countText("#s2-num", 0, 23771, 7.2, 1.3);                       // 整数千分�
 countText("#s4-num", 0, 6.5, 13.2, 1.1, function (n) { return n.toFixed(1); });  // 一位小数
 ```
 
-规则：`tabular-nums` 必挂（否则跳动时宽度抖）；时长 1~1.5s；ease 用 `power1.inOut`
-（快起缓收），别用弹跳；数字落定帧正好是强调动作（.hl 变色/金线）的触发帧——**落定即强调**。
+规则：`tabular-nums` 必挂（否则跳动时宽度抖）；时长 0.8~1.2s（大数字/大跨度可到 1.5s）；ease 用 `power1.inOut`
+（快起缓收），别用弹跳；**单位锚定（20260906 外部研究 V8）**：¥/%/亿与千分位符号做成独立 span 不参与
+滚动——数字滚、单位不滚才专业；数字落定帧正好是强调动作（.hl 变色/金线）的触发帧——**落定即强调**。
 落定 tick（v2 实测）：末拍加微缩回弹，数字有"砸定"手感（数字元素须 inline-block + origin left bottom）：
 
 ```js
@@ -54,6 +55,14 @@ waterfall("#s1 .copy > *", 0.3);
 
 规则：一组 cascade 总时长 ≤0.5s（8+ 元素收紧 gap）；入场方向全片统一（默认从下）；
 opacity 必须 binary 0→1（用 fromTo 的 autoAlpha 0→1 即可，**不要**长淡入）。
+
+**stagger 非均匀化三件套（20260906 外部研究 T7——"整齐=机器人"的解药，X3 反模式）**：
+均匀步长 stagger（透明度线性等差）本身就是 PPT 症状。stagger 的本质是**时间分布曲线**，三个旋钮：
+
+- **总量锁定**：一组 cascade 总展幅 ≤ 单元素时长的 **40-60%**（最后一个元素在前一个完成过半时必已起跑）；
+- **分布起点**：横向列表 from:start、网格 from:center/edges、放射组换着来——GSAP
+  `stagger:{ each:.06, from:"center", grid:"auto" }`；同向 stagger 连用 2 场以上就轮换方向/起点（横向→纵向→中心）；
+- **对 BGM**：stagger 间距取八分音符（60/BPM/2）的 0.5-1 倍——音乐在放，元素排点跟着节拍微摆。
 
 **标题级升级入场**（v2 实测，用于 headline）：纯位移太朴素，用"从虚到实 + 微缩收紧"——
 blur 从 10px 归零 + scale 1.05→1（origin left bottom），**禁用 letterSpacing tween**（layout 属性，
@@ -93,6 +102,20 @@ tl.fromTo("#ph img", { scale: 1.10, x: 0 }, { scale: 1.16, x: -60, duration: D, 
 规则：缓动一律 SlowMo（`slow(0.75, 0.5, false)`，需 EasePack；起手加速→匀速→收手减速，ease:none 匀速=数控感）；幅度 6%~13%，超出变"推猛了"；
 一行只挂一个——照片层是唯一的持续运动载体，别再给文字加漂移。
 
+**Ken Burns 纪律（20260906 外部研究 C2）**：最保守有效的运镜是 **pan+zoom 复合**（单轴运镜
+最像 PPT 自带动画——上方"横移版"已复合，正确）；相邻镜头交替 pan 方向、混用推拉——
+**同向运镜连发等于没有运镜**（X5）；单镜平移 ≤ 画面 10%。
+
+**运镜注意力税（X11）**：一镜只有一个主动运动源；每个运镜必须能回答"这个运动在揭示什么"；
+**推镜头全片占比 <40%**。晕动红线：连续视差速率差 >0.7 禁（见 §layered-parallax 安全带）。
+
+## §手持微晃（20260906 外部研究 C4——"有人在拍"的生理感）
+
+多倍频平滑噪声注入 x/y/rot 三通道、**异相位**（纯随机=数学味，要叠加 2-3 个不同频率的正弦）。
+**只在 >2s 的镜头用**；参数分档：阅读帧 2-5px + 0.05-0.15°，空镜 5-15px + 0.1-0.5°；
+**正文阅读/数据/code 帧必须收敛到 0**（晃动消耗阅读注意力）。低频段用 SlowMo 路径即可实现，
+高频段可挂 `assets/canvas-kit.js` 的 noise（draw(t) 纯函数保确定性）。
+
 ## §金句强调（预算 #5）
 
 ```js
@@ -107,6 +130,11 @@ tl.fromTo("#s2-pin", { scale: 0 }, { scale: 1, duration: .3, ease: "back.out(1.6
 规则：一部片强调动作 ≤2 种并重复；`back.out` 只许 1.4~1.7（entry overshoot），
 禁 `bounce/elastic`。
 
+**Overshoot 纪律（20260906 外部研究 T6——"廉价弹簧感"的解药）**：过冲是香料不是主菜——
+**每场景最多 1 个主体元素**用 overshoot，回弹 1 次封顶；连续两个元素 back.out 即开始廉价
+（flyosity：API 默认弹簧教坏了整整一代开发者）；**色彩/透明度动画永不 overshoot**
+（M3 官方立场：颜色"弹"一下 = bug 观感）；全片至多 1 处强过冲（>2.0，如 glyph-morph 小数点破土 2.2 的实测特例）。
+
 ## §staged reveal 节拍（预算 #3：场内持续运动的主力）
 
 一场 ≥5s 时，把信息拆成 2~3 拍放出，**每 1.5~2.5s 画面获得一份新信息**：
@@ -120,12 +148,24 @@ t=4.4   第三拍：结论行/强调（.hl 变色 + 金线）
 节拍表写进分镜（G1 的动效标注列），写码时照表执行。两拍之间的空档由照片 KB 填——
 这就是"任意 0.5s 窗口画面必有变化"的实现方式。
 
+**重叠启动（20260906 外部研究 T8）**：下一拍在上一拍完成 30-50% 时启动（GSAP 位置参数 `"-=0.3"`
+或 `"<25%"`）——"等上一项做完再做下一项"是 MD1 明文禁止项；场景切换时旧场出场与新场入场重叠
+50-70%（2-6 帧），转场期双场同渲。
+
+**节奏与呼吸（20260906 外部研究 T9——pacing 是变化不是速度）**：**每 3-5s 一个运动重音**；
+连续 2-3 个快重音（≤0.5s）后安排 ≥1.5s 慢段落；入场动画只占场景开头 **15-25%**、结尾留 **10-15%**
+纯 settle/ambient；中段 ≥1 处 ≥1s 无新动作呼吸位。**重音加密是 X7 反模式**（每 1s 一个"重音"=
+没有重音；NN/g：越高频越短越含蓄）。"每秒都切"和静帧同样麻木。
+
 ## §v3 补充配方（web 前端玩法转译，20260829 pilot v3 全部渲染验证）
 
 **词块遮罩升起**（headline 的 SplitText 玩法，替代整块淡入）：HTML 手写词块
 `<span class="msk"><span class="ch">美网</span></span>`（.msk=inline-block overflow:hidden，.ch=inline-block），
 初始 `tl.set(".ch",{y:"112%"},0)`，入场 `tl.to(".ch",{y:"0%",duration:.42,ease:"power3.out",stagger:.08},t)`。
 注意：容器 text-shadow 会被 mask 裁掉——标题可读性交给 scrim+grade，不用 shadow。
+**层级与参数（20260906 外部研究 V6）**：文字揭示按**整块→行→词→字**逐级细化——行级 stagger
+0.08-0.15s、字级 0.02-0.04s；强调靠对比（关键词换字重/换色/放大，其余不动）——可变字体是 web 独有优势。
+GSAP SplitText（3.13 起全插件免费）可替代手写 `.msk/.ch`，自带 lines/words/chars + masking。
 **clip-path 揭示**（标签/卡片）：`tl.set(el,{y:30,clipPath:"inset(-8% 100% -8% 0)"},0)` →
 `tl.to(el,{y:0,clipPath:"inset(-8% 0% -8% 0)",duration:.42,ease:"power3.out"},t)`（上下 -8% 防裁 text-shadow 边）。
 **3D 翻转入场**（卡片）：父容器 `perspective:1200px`，`tl.set(card,{y:64,rotationY:-12},0)` →
@@ -156,7 +196,13 @@ tl.to(newHero,  { x:0, filter:"blur(0px)", duration:.36, ease:"power4.out" }, CU
 分镜拍点表排完逐组按公式自查，排不下就加场长——加时间永远好过删停留。
 
 **最短动效时长 120ms**（人因研究：<100ms 视觉读作闪跳 glitch，NN/g）——轻元素 0.13s 是下限，不再缩短。
-**入场 ≤500ms**（NN/g：400~500ms 仅限大位移）；同帧只启动一个显著动效，错峰 ≥0.3s（显著性竞争）。
+同帧只启动一个显著动效，错峰 ≥0.3s（显著性竞争）。
+
+**分层时长体系（20260906 外部研究 T1 修订——UI 时长是下限不是标准）**：观众是被动注意，
+UI 的 200-500ms 在视频语境呈神经质，**视频同位运动 ×1.5-2**。按角色取值（与下方性格四档对应）：
+微反馈/轻元素 100-180ms；**主体入场 400-800ms（含 settle）**；**出场比入场短 20-30%**（果断离场）；
+同屏位移 250-500ms；缩放强调 300-600ms；转场带 400-800ms；场景级 3-6s（重音 1.5-2.5s、复杂图表 6-10s，
+对齐影视 ASL 2-3s）。**全场 uniform 时长 + 单曲线 = X2 反模式**（无层级无角色无重音）。
 
 ## §缓动性格分配（20260829 coffee-ritual 实测——"僵硬"的解药）
 
@@ -170,6 +216,36 @@ tl.to(newHero,  { x:0, filter:"blur(0px)", duration:.36, ease:"power4.out" }, CU
 | 强调（弹性） | 进度线节点、数字 tick | back.out(1.7) · 0.3s / power2.out · 0.22s |
 
 入场次序 = 阅读次序（kicker→主体→辅助），间隔按阅读时间排，不是均匀 stagger。
+
+## §预备与跟随（20260906 外部研究 T4/T5——迪士尼十二原则的视频转译）
+
+**预备（Anticipation）**：主行程前先反向蓄力再释放——"机械滑入"变"有生命动作"的最小改动。
+反向位移 ≈ 主行程 **8-12%**，预备段占总时长 **15-25%**。GSAP 两拍写法（主行程向左则先 +）：
+
+```js
+tl.to(el, { x: "+=14", duration: 0.12, ease: "power2.in" }, t);        // ① 反向蓄力（8-12% 行程）
+tl.to(el, { x: 0, duration: 0.55, ease: "back.out(1.4)" }, t + 0.12);  // ② 释放 + 微过冲
+```
+
+只给主体元素（每场景 1 处，与 overshoot 纪律同账户）；辅助件也用预备 = 滥用。
+
+**跟随（Follow-through / Secondary motion）**：主体停了，附属件还在动——附属件延后 **80-200ms**
+（2-4 帧）、幅度为主体的 **30-60%**、阻尼更低（弹性更大）。典型：卡片落定后卡内 chip 组多弹 0.1-0.2s、
+标题词块落定后下划线多荡半拍。"所有子元素同时静止"是 dead frames 的近亲（T5 判定点）。
+
+**曲线按角色分配（20260906 外部研究 T2）**：性格分档管"轻重"，角色曲线管"方向"——
+入场/出场/位移/强调各有专属曲线，"每个元素都是 ease-out"等价于每句话都是降调：
+
+| 角色 | bezier 基准 | GSAP 同族 |
+|------|--------|------|
+| 入场 | `cubic-bezier(0.05,0.7,0.1,1)` | power3.out 族 |
+| 出场 | `cubic-bezier(0.3,0,1,1)`（果断离场） | power2.in 族 |
+| 同屏位移 | `cubic-bezier(0.4,0,0.2,1)`（standard） | power2.inOut 族 |
+| 缩放/大变换 | `cubic-bezier(0.2,0,0,1)`（emphasized） | power3.inOut 族 |
+| 线性 | ease:none | **只给**进度条、匀速镜头漂移、数值计数器 |
+
+GSAP 用户把 bezier 表映射为 power 系即可——关键是**角色分工存在**，不是死记贝塞尔。
+触觉/开关类元素用 ease-in 起步（物理仿真证明 ease-out 让它"软塌"）。
 
 ## §接缝节奏（缝也是节奏）
 
@@ -283,6 +359,32 @@ tl.to("#d-unit", { opacity: 1, x: 0, duration: 0.5, ease: "back.out(1.5)" }, t +
 | **5. 巨幕数字翻滚与槽位流体注入 (Glyph Metric Roll & Fill)** | 数字字符快速滚动 + 底部刻度槽 `scaleX: 0 -> 1` | S5 定价 / 价值解析 | 瑞士大字报转播感 |
 | **6. 光环膨胀与字符向心收敛 (Halo Inward Convergence)** | 光环 `scale: 0.3 -> 1.0` + 文字 `scale: 1.25 -> 1.0`, `letterSpacing: 0.25em -> 0.04em` | S6 终章 / 品牌收尾 | 仪式感与终章定格 |
 
+## §两种文字节奏：字幕式 vs 图形式（20260906 外部研究 V7）
+
+| | 字幕式（跟读） | 图形式（演出） |
+|---|---|---|
+| 语义 | 观众在读 | 观众在看 |
+| 节拍 | 锚定 SRT/旁白节奏 | 按音乐拍点/重音进出 |
+| 手法 | 逐词小位移、平滑 clip | mask reveal + 缩放 + 强调 |
+| 每屏 | 3-6s 多行 | 1-2s 少字 |
+
+**交叉混用是常见病**：字幕式文字大幅飞入打断跟读、图形式大字缓慢 fade 没有节拍。
+一场之内选定一种语法：口播跟读行走字幕式（配 jtxvideo SRT），大字报/金句走图形式。
+
+## §on twos（分层拍率——代码视频独有的低廉风格化武器，E7 配方）
+
+帧率哲学与分流规则见 design-language §8。GSAP 时间轴默认 on ones（每帧新画面）；
+**on twos**（画面 2 帧一换）制造手绘式打点顿挫。GSAP 惯用法 = steps() 缓动保持帧：
+
+```js
+/* on twos@30fps：0.5s 内分 7~8 个保持段（每段 ≈2 帧） */
+tl.to(el, { x: -60, duration: 0.5, ease: "steps(8)" }, t);
+/* 通用式：steps(Math.round(duration * fps / 2)) */
+```
+
+高级用法是**分层拍率**：相机/KB 保持 on ones（平滑运镜）+ 前景主体 on twos（顿挫）+
+文字 mask reveal 保持 on ones——比全片 on twos 更有设计感。⚠ 首个使用项目渲染实测后回写坑表。
+
 ## §focus-relay（视线接力与动量传递——根治 PPT 离散感）
 
 > **原理**：PPT 动效让观众感觉生硬，是因为每个场景都在“重新洗牌”，视线在切场后到处乱晃。
@@ -321,62 +423,77 @@ function setupFocusRelay(tl, exitFocalEl, enterFocalEl, seamTime) {
 > 采用文艺复兴时期的**明暗对照法（Chiaroscuro）**：摄影机聚焦当前叙述的局部，非焦点元素自动退居幕后（降暗 + 景深微虚化）。
 
 ```js
-/* 明暗调光调度器：激活 activeId，沉降 其余 siblings */
+/* 明暗调光调度器：激活 activeId，沉降 其余 siblings（filter 与 opacity 分 tween——铁律） */
 function focusCard(tl, activeSelector, allSelector, atTime) {
   // 1. 活跃卡片高亮突起
   tl.to(activeSelector, {
-    opacity: 1.0,
     filter: "blur(0px) brightness(1.05)",
     scale: 1.02,
     zIndex: 10,
     duration: 0.45,
     ease: "power2.out"
   }, atTime);
+  tl.to(activeSelector, { opacity: 1.0, duration: 0.45, ease: "power2.out" }, atTime);
 
   // 2. 其余兄弟卡片柔和沉降
   tl.to(allSelector + ":not(" + activeSelector + ")", {
-    opacity: 0.35,
     filter: "blur(2px) brightness(0.75)",
     scale: 0.98,
     zIndex: 1,
     duration: 0.45,
     ease: "power2.out"
   }, atTime);
+  tl.to(allSelector + ":not(" + activeSelector + ")", { opacity: 0.35, duration: 0.45, ease: "power2.out" }, atTime);
 }
-
 /* 用法：解说 S7 节点 2 时 */
 focusCard(tl, "#s7-n2", ".flow-node", 25.3);
 ```
+> 性能注记：兄弟卡片多时（>4 张）沉降 blur 建议改预烘焙双层交叉淡化（见 §rack-focus 性能红线）——
+> 明暗调光的高频切换场景里，逐帧 blur 是吞吐杀手。
 
 ## §rack-focus（电影级动态拉焦与景深转移）
 
 > **原理**：真实电影摄影机在叙事切换时，会转动跟焦环（Follow Focus），使背景焦外虚化、前景锐化，或反之。
-> CSS 与 GSAP 原生支持这一物理光学特性，通过滤镜矩阵与尺寸缩放联动，彻底打破“网页全屏均处于同一平截头体焦平面”的死板感。
+> CSS 与 GSAP 可以模拟这一物理光学特性，彻底打破"网页全屏均处于同一平截头体焦平面"的死板感。
+
+⚠ **性能红线（20260906 外部研究 C7/X10——渲染耗时爆炸的头号来源）**：blur 代价 ≈ 面积×半径，
+**逐帧插值 blur 半径是最贵的写法**——输出质量不降但渲染吞吐暴跌。大面积景深一律**预烘焙**：
+sharp 层 + 静态 blur 层（CSS 一次性声明，不参与逐帧插值），拉焦 = 两层 **opacity 交叉淡化**（0.3-0.8s）+ 轻 scale。
+静态 blur 2-8px（>12px 丢轮廓）。本仓库铁律另规定：**filter 与 opacity 禁同一 tween**（headless 合成 bug）。
+
+```html
+<!-- 预烘焙两层结构：sharp 与 blur 各一份（blur 是 CSS 静态声明，渲染零逐帧成本） -->
+<div class="ph">
+  <img id="s2-sharp" src="a.jpg">
+  <img id="s2-blur" class="pre-blur" src="a.jpg" style="opacity:0">
+</div>
+```
+```css
+.pre-blur { filter: blur(6px) brightness(.8); }   /* 静态 blur，一次声明 */
+```
+```js
+/* 预烘焙拉焦：焦点从背景转移到前景数据板 = 背景交叉淡化进 blur 层 */
+function rackFocus(tl, sharpSel, blurSel, atTime, duration = 0.6) {
+  tl.to(blurSel,  { opacity: 0.9, duration, ease: "power2.inOut" }, atTime);  /* 旧焦点失焦 */
+  tl.to(sharpSel, { opacity: 0.1, duration, ease: "power2.inOut" }, atTime);
+  tl.to(sharpSel, { scale: 1.02, duration, ease: "power2.inOut" }, atTime);   /* 轻 scale 增强"换焦"感 */
+}
+/* 反向（背景重新合焦）交换两层的 opacity 目标即可。 */
+```
+
+小面积元素（≤1/4 屏的卡片/标签）短促 blur 过渡可以容忍旧写法（直接 tween filter），但**全屏背景禁止**：
 
 ```js
-/* 动态拉焦组件：从 fromEl 转移焦距到 toEl */
-function rackFocus(tl, fromSelector, toSelector, atTime, duration = 0.7) {
-  // 1. 原焦点元素：失焦、边缘漫射虚化、明度微降
-  tl.to(fromSelector, {
-    filter: "blur(8px) brightness(0.8)",
-    opacity: 0.45,
-    scale: 0.98,
-    duration: duration,
-    ease: "power2.inOut"
-  }, atTime);
-
-  // 2. 新焦点元素：合焦锐化、高光浮现、立体突起
-  tl.to(toSelector, {
-    filter: "blur(0px) brightness(1.0)",
-    opacity: 1.0,
-    scale: 1.0,
-    duration: duration,
-    ease: "power2.inOut"
-  }, atTime);
+/* 旧写法（仅限小面积短促）：filter 与 opacity 必须分两条 tween（铁律） */
+function rackFocusSmall(tl, fromSelector, toSelector, atTime, duration = 0.7) {
+  tl.to(fromSelector, { filter: "blur(8px) brightness(0.8)", duration, ease: "power2.inOut" }, atTime);
+  tl.to(fromSelector, { opacity: 0.45, duration, ease: "power2.inOut" }, atTime);
+  tl.to(toSelector,   { filter: "blur(0px) brightness(1.0)", duration, ease: "power2.inOut" }, atTime);
+  tl.to(toSelector,   { opacity: 1.0, duration, ease: "power2.inOut" }, atTime);
 }
 
-/* 用法示例：S2 视频背景在第 8.0s 解说数据时，背景视频拉焦虚化，前景 HUD 卡片瞬间锐利合焦 */
-rackFocus(tl, "#s2-bg-video", "#s2-data-board", 8.0, 0.8);
+/* 用法示例：S2 视频背景在第 8.0s 解说数据时，背景拉焦虚化，前景 HUD 卡片瞬间锐利合焦 */
+rackFocus(tl, "#s2-bg-sharp", "#s2-bg-blur", 8.0, 0.6);
 ```
 
 ## §layered-parallax（三层物理视差景深阵列）
@@ -405,8 +522,36 @@ function driveParallax(tl, distance, atTime, duration, ease = "power2.out") {
 }
 ```
 
+**速率差安全带（20260906 外部研究 C6）**：层间速率差是深度幻觉的来源，也是晕动症的来源——
+速率差 0.2-0.5 自然，**>0.7 有晕动风险（可直接当审计阈值）**；标准带：背景 0.2-0.4x / 中景
+0.4-0.6x / 前景 0.8-1.0x。上方 0.4/1.0/1.35 的配方用于**接缝一次性短 tween**（可用）；
+**连续滚动视差**（scroll-camera 长卷）必须收进安全带。视差不加在信息层上（文字永远 1.0x）；
+竖屏收敛到 2-3 层、速率差 0.2-0.4。
+
+## §hold 期 ambient（预算 #3 环境层路由——dead frames 的头号处方）
+
+> 20260906 外部研究 T10：入场动画结束后的**完全静止**（dead frames）是 PPT 感最强信号。
+> 正确形态 = **锚点静止、环境微动**：一个稳定主体给眼睛回落点，非信息层保持阈下运动。
+> 与预算 #9 的分工：#9 禁的是**信息层** idle（文字/卡片/数字不许用抖动填空）；本节是**环境层**的
+> 义务——两者互补（Mayer 连贯性原则为界：环境运动永不与当前论点争夺注意力）。
+
+| 环境层手法 | 参数 | 实现要点 |
+|---|---|---|
+| 背景漂移 | 6-20px / 10-30s（≈0.5-2px/s） | sine 无缝 `yoyo:true` 循环；照片层已有 KB 时与 KB 二选一，不叠加 |
+| 呼吸缩放 | scale 1-3% / 周期 4-8s | transformOrigin 固定；只给背景/装饰容器，不给文字 |
+| 光斑脉动 | opacity 0.15→0.30 / 6-10s | 径向渐变 overlay 层 |
+| 粒子 | 10-30 颗、opacity ≤0.25、1-3px | 用 `assets/canvas-kit.js`（draw(t) 纯函数，确定性；粒子 ≤30 颗在性能预算内） |
+
+纪律：**同屏独立运动密度 2-4 处**（相机算 1 处；超过即 X6"炫技型 PPT 感"——另一种假活）；
+ambient 速度 ≤ 主体运动 **1/5**、单次位移 ≤ 主体行程 **1/3**、永不遮挡主体；
+**周期 <2s 的循环会被注意并厌烦**（阈下感的前提是慢）；
+信息密集/教学段落 ambient 降档或收敛（Mayer：装饰性运动损害学习转移），运动预算让给服务当前论点的揭示。
+实现注记：ambient 全部用 `yoyo:true` 无缝循环 + `ease:"sine.inOut"`，禁往复位移感（与运镜 SlowMo 单方向不冲突）。
+
 ## §禁用清单（AI 味动效，design-motion-principles audit 会抓）
 
-idle 呼吸/漂浮/发光脉冲、无因处的方向翻转、每个元素各配一套 ease、
+idle 呼吸/漂浮/发光脉冲（**限信息层**——文字/卡片/数字；环境层的阈下 ambient 是义务不是禁项，见 §hold 期 ambient）、
+无因处的方向翻转、每个元素各配一套 ease、
 排队式入场（上一项落定下一项才起）、bounce/elastic、连续 3 场同构图同入场编排、
-**全片所有场景使用同一种文字入场动效（如全部从下往上 mask 升起）**。
+**全片所有场景使用同一种文字入场动效（如全部从下往上 mask 升起）**、
+均匀线性等差 stagger（X3）、同屏独立运动源 >4 处（X6）、大面积 blur/阴影逐帧插值（X10，见 §rack-focus）。

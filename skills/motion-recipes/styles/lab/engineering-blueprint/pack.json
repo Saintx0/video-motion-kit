@@ -1,0 +1,32 @@
+{
+  "id": "engineering-blueprint",
+  "name": "经典工程蓝图",
+  "family": "lab",
+  "dna": {
+    "L": 0.18,
+    "C": 0.6,
+    "R": 0,
+    "T": 0.3,
+    "D": 0.2,
+    "G": 0.95,
+    "N": 0.7
+  },
+  "hue": 215,
+  "font": "monospace",
+  "summary": "普鲁士深蓝底 + 纯白高精度细线标尺 + 极细引线标注 + 毫米刻度网格",
+  "genres": [
+    "机械原理拆解",
+    "专利设计解读",
+    "硬件架构工程图"
+  ],
+  "keywords": [
+    "图纸",
+    "机械",
+    "专利",
+    "工程",
+    "blueprint",
+    "mechanical",
+    "patent",
+    "engineering"
+  ]
+}

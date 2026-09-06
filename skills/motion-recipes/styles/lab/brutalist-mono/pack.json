@@ -1,0 +1,34 @@
+{
+  "id": "brutalist-mono",
+  "name": "硬核黑客控制台",
+  "family": "lab",
+  "dna": {
+    "L": 0.06,
+    "C": 0.7,
+    "R": 0,
+    "T": 0.2,
+    "D": 0.3,
+    "G": 0.9,
+    "N": 0.6
+  },
+  "hue": 25,
+  "font": "monospace",
+  "summary": "极客深灰 + 警戒橙/终端绿 + 1px 细密坐标网格 + 0px 直角冷硬卡片",
+  "genres": [
+    "算法演进",
+    "分布式架构",
+    "开源代码走读"
+  ],
+  "keywords": [
+    "算法",
+    "分布式",
+    "开源",
+    "代码",
+    "终端",
+    "algorithm",
+    "opensource",
+    "code",
+    "infra"
+  ],
+  "example": "examples/brutalist-algorithm-topology"
+}

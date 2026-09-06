@@ -16,7 +16,7 @@
    避免 11 场做完才发现方向错的整片返工。
 4. **Skill 加载 ≠ 会用**：SKILL.md 正文只是索引，`references/` 里才是干货。
    权威文件路由见 `skills/motion-recipes/SKILL.md` 的文件路由表（视觉规范→design-language.md、
-   坑表与骨架→scene-skeletons.md、转场→transitions-taxonomy.md，按需加载不一次读完）。
+   坑表与骨架索引→scene-skeletons.md（骨架代码在 skeletons/ 一骨架一文件）、转场→references/transitions.md，按需加载不一次读完）。
 5. **事实纪律**：屏显数据只能来自用户文案或可查证事实，禁止编造填充
    （"夜场 23:00 灯光"是编的，被用户抓包）。
 6. **审美自检独立于技术校验**：npm run check 全绿 ≠ 好看。渲染前关键帧 vs moodboard 逐场比，
@@ -44,7 +44,7 @@
     仅前景 UI 换血，呈现极致丝滑的电影级同世界长镜头。
 14-18. **2026-09-01 视觉规范四则**（详情与代码都在权威文件里，此处不再复述）：
    先锋海报展信息架构 → design-language.md §5；粗野主义大字报与 15%~20% 微压字 → design-language.md §6
-   + scene-skeletons.md「骨架六 brutalist-poster」；品牌角标顶层解耦 / 反空洞死区紧凑咬合 / 文案降噪
+   + skeletons/brutalist-poster.md（骨架六）；品牌角标顶层解耦 / 反空洞死区紧凑咬合 / 文案降噪
    与 88-96px 标题 → design-language.md §6-7 + scene-skeletons.md 坑表；版本记录见 CHANGELOG。
 
 ## 二、视觉层（"方向 A 转播包装"已验证，体育/知识类可复用）

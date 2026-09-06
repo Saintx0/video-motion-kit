@@ -16,8 +16,12 @@
   ├─ 是"长什么样"的规范？           → design-language.md
   │     （颜色/字体/版式/材质/景深——已有条目则更新原条目）
   ├─ 是"步骤/流程"问题？            → PIPELINE.md
-  ├─ 是"怎么写场景/动效怎么做"？     → scene-skeletons.md 骨架 或 motion-patterns.md 配方
-  ├─ 是"转场/接缝"？                → transitions-taxonomy.md（选型）或 transitions-lab.md（工艺）
+  ├─ 是"新场景骨架/改骨架"？        → skeletons/（一骨架一文件，索引表同步加行）
+  ├─ 是"新叙事形态/改形态"？        → forms/forms.json（九字段齐全含 tempo，pitfall 必填）
+  ├─ 是"新美学风格"？              → styles/ 新增 pack（见 styles/_schema.md）
+  ├─ 是"怎么写场景/动效怎么做"？     → skeletons/<id>.md 骨架 或 motion-patterns.md 配方
+  ├─ 是"转场/接缝"？                → references/transitions.md（选型+工艺，v0.5.0 起合并）
+  ├─ 是"被夸的/惊艳的手法"？        → references/highlights.md（手法+为什么有效+怎么复用，v0.6.0 起与坑表对称）
   ├─ 是"滚动相机"？                 → scroll-camera.md
   ├─ 是"怎么检查/审计"？            → anti-flat-audit.md 或 scripts/（可脚本化的加检测）
   ├─ 是"验证过的完整手法/骨架"？     → 提升进 references 或 examples（见下）
@@ -43,9 +47,11 @@
 
 1. **先 grep 再写**：动手前搜索关键词（中英文都试），经验已存在 → **更新原处**，禁止另起炉灶；
 2. **一个经验只有一个宿主**：宿主文件里的完整表述是权威；其他文件最多一句指针（`见 XX.md`）；
-3. **禁止双头编辑**：`skills/` 与源头技能目录是发布关系——改 `skills/` 后必须同步源头（或反向），
-   由仓库维护者在发布时统一 sync，贡献者不要两边各改一份；
-4. **指针优于复述**：你发现同一规则出现在第 3 个文件时，把新增处改成指针，并 PR 清理旧处。
+3. **本仓库是唯一权威（v0.5.0 起）**：所有内容（含 16 变体基因数据）只维护一份——变体在 `styles/` 风格包、
+   骨架代码在 `skeletons/`、转场在 `references/transitions.md`、合成契约在 `core/contracts.md`。
+   本机安装副本（如 `.agents/skills/motion-recipes`）由 `npm run sync` 单向生成，**禁止在副本里直接改**（会被下次 sync 覆盖）；
+4. **指针优于复述**：你发现同一规则出现在第 3 个文件时，把新增处改成指针，并 PR 清理旧处；
+5. **改完跑 `npm run check:links`**：结构重组后断链是最大的静默回归源，CI 也会拦。
 
 ## 例子怎么贡献（examples/）
 
@@ -95,10 +101,13 @@ examples/<slug>/
 |--------|-----|
 | 快速开始/接入 | README.md |
 | 流程怎么走 | PIPELINE.md |
-| 场景骨架/坑表 A+B | skills/motion-recipes/references/scene-skeletons.md |
+| 场景骨架代码 | skills/motion-recipes/skeletons/（一骨架一文件） |
+| 骨架索引/坑表 A+B/规格适配 | skills/motion-recipes/references/scene-skeletons.md |
+| 合成契约与公共件 | skills/motion-recipes/core/contracts.md |
+| 新美学风格包 | skills/motion-recipes/styles/（格式见 styles/_schema.md） |
 | 动效配方 | references/motion-patterns.md |
 | 视觉规范 | references/design-language.md |
-| 转场选型/工艺 | references/transitions-taxonomy.md / transitions-lab.md |
+| 转场选型/工艺 | references/transitions.md（原 taxonomy+lab 已合并） |
 | 滚动相机 | references/scroll-camera.md |
 | 环境坑/血泪史 | PLAYBOOK.md |
 | 检测脚本 | skills/motion-recipes/scripts/ |

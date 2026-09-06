@@ -1,5 +1,95 @@
 # CHANGELOG
 
+## v0.6.4 — 2026-09-06（W9 shot-diff：新旧版本关键帧自动对比，迭代摩擦闭环）
+
+- **新增 `scripts/shot-diff.mjs`（`npm run shot-diff -- 旧版.html 新版.html`）**：两版 composition
+  在相同关键帧各截一图（复用 make-shots 截图机制），像素级 diff，产出自包含 HTML 报告——
+  old / new / **红标差异叠加** 三联对照 + 每帧差异率 + **差异包围盒**（直接告诉你改动落在画面哪里）。
+- 时长自动从 composition 的 data-start/data-duration 解析；关键帧默认全片均匀 8 帧（--times 显式指定）；
+  预览自动生成且留在各自源目录（相对资源可达）。
+- **纯 Node PNG 解码/编码**（inflate/deflate + 手写 filter 反卷绕与 CRC32），零 npm 依赖，全程确定性。
+- **确定性已验证**：同文件自比全帧 0.00%；两版背景差异测试检出 99.6% 并给出正确包围盒。
+- PIPELINE 日常迭代节、SKILL 域四路由、ROADMAP W9 标记完成。
+- **新增旗舰示例 `examples/aerospace-countdown/`（夸父七号·五次轨道机动）**：v0.6.x 新纪律的完整落地样本——
+  timeline-race 形态 + **相机 rig 首个试点**（单 clip 连续相机零硬切，world 纵向 dolly 六站 SlowMo，
+  到站全落小节线）+ hold 期 ambient（canvas 星尘+光斑，密度 3≤4）+ 预烘焙景深 + 预备跟随 +
+  on twos 遥测读数 + 单位锚定 + from:center 双卡 + 竖屏安全区。抽帧目检抓出并修复 4 处问题
+  （前景道具穿越章节压暗卡片 / 两处 .rv 漏 reveal / 节点漏点亮），发现已回写 camera-rig.md 试点回写节。
+- **新增第二部示例 `examples/four-seasons-letter/`（山中来信）**：**明色镜像样本**——
+  broadsheet-1920 泛黄报纸印刷 + letter-open 拆信封形态 + 16:9 横屏黄金分割 + **标准逐 clip 显隐契约**
+  （与 rig 片互为架构镜像）+ Track 0 贯穿信纸（bg-video 双轨变体）+ 折页 rotateX 翻页 +
+  印章复用（highlights #3 正样本回流实例：邮戳盖落×2 + 火漆）+ paper-group 纵推对位。
+  用户反馈驱动的 3 条坑表新行（billboard 贴屏/preserve-3d 链/相机驻留微漂移）均出自本片与 rig 片实测。
+- npm test 与 CI 纳入第六、七部示例。
+
+## v0.6.3 — 2026-09-06（P3 外部研究吸收：相机 rig 配方 / 性能附录 / 拉片清单入册）
+
+- **C1 虚拟相机 rig 配方就绪**：新增 `references/camera-rig.md`——world 容器架构、对焦数学
+  （translate = w/2 − cx·s）、GSAP 编排（camTo 配方）、五条编排纪律（唯一运动源/C¹ 连续/
+  五大扁平化触发器联动/显隐契约照旧/坐标预留行程）；与接缝体系关系明确（rig 结构化"移"类转场，
+  不替代族表）。**状态：待首个项目实测回写**（文字放大清晰度/world 尺寸基线/audit 交互/耗时）。
+- **E3/E4 性能附录**：core/contracts.md 新增排查方向表（forced reflow/图层爆炸/渲染吞吐/确定性闪烁
+  四行：症状→诊断→修法），并声明确定性渲染下性能问题的代价是吞吐与预览而非画面。
+- **B2 拉片清单入册**：新增 `references/ecosystem.md`——10 个值得拉片的开源项目
+  （motion-canvas time-events 最可迁移；remotion-dev/skills 是本库 lint 思路的外部对标锚点）
+  + 配套基建速查（思路可移植性标注）。
+- **motion blur 验证计划**入 ROADMAP（5s 快移测试片对比方案；HyperFrames 无原生支持时的
+  CanvasKit 子帧叠加评估或 speed ramp 掩盖策略）——真机桩保留。
+- SKILL 路由表增 camera-rig/ecosystem 两行。
+
+## v0.6.2 — 2026-09-06（P2 外部研究吸收：预备跟随/呼吸配方/运镜纪律/视差安全带/构图三件套/帧率分流/声画缝合/竖屏专项）
+
+> P2 批次，对照清单见 `research/20260906-html-video-ppt-feel/ABSORPTION.md`。来源标注同 0.6.1。
+
+- **motion-patterns**：新增 §预备与跟随（T4 反向 8-12%/15-25%；T5 附属件延后 80-200ms、幅度 30-60%）、
+  §两种文字节奏（V7 字幕式 vs 图形式，交叉混用是常见病）、§on twos（E7 分层拍率 GSAP steps() 配方，待实测标注）、
+  §手持微晃（C4 0.5-2Hz 三通道异相位，阅读帧归零）；staged reveal 补 T8 重叠启动（30-50% 启动、出入重叠 2-6 帧）
+  与 T9 呼吸配方（3-5s 运动重音、开头 15-25%/结尾 10-15%、X7 加密禁令）；camera-with-intent 补 C2 Ken Burns
+  纪律（复合 pan+zoom、方向交替、平移 ≤10%）与 X11 注意力税（一镜一运动源、推镜头 <40%）；
+  layered-parallax 补速率差安全带（>0.7 禁、竖屏 0.2-0.4 收敛）；count-up 补单位锚定（V8）；
+  词块遮罩补层级与行/字级参数 + SplitText 免费注记（V6）。
+- **transitions**：§0 增 C5 切/移判断式（移=信息单元展开、切=信息单元变更）并入 §4 算法第 0 步；
+  丝滑五原则后增 C9 接力公式（exit 终态 = enter 起态、enter 提前 2-6 帧、速度差 <20%）；
+  族 A 匹配切补动态匹配参数（锚点 <5%）；族 D speed ramp 补参数（0.3-0.6s/2-3x/必配模糊）；
+  族 E 增 FLIP 原理行（两端坐标静态预知 = 代码视频优势）。
+- **design-language**：§3 增竖屏安全区数值（顶 130/底 484/右 140 + 运镜终点构图校验）；
+  §4 增影视构图三件套（三分压主体/lead room/前景遮挡 10-20% + 四问自查）；
+  §2 增离机光源/暗角参数/颗粒细调（V3/V4）；新增 §8 帧率与快门分流（24/30/60 按内容分流，
+  与 jtxvideo 2K60 管线的关系显式化）；接入点总表补四行。
+- **audio-pacing**：audio-first 增 S1 分工句（场景在重拍、元素在弱拍）；新增 §J/L-cut 与音效
+  （J 提前 0.3-0.5s、L 延后 10-20 帧、切点在句首前 0.3s；whoosh/impact/riser 排分镜时设计）。
+- **storyboard-template**：填写规则 8 补 T9 场内分配与重音频率；新增规则 9 竖屏专项
+  （纵移优先/特写中景占比/3s 变化下限/hook 1-3s/安全区终点校验）。
+- SKILL 路由表同步（motion-patterns/design-language/audio-pacing 条目更新）。
+
+## v0.6.1 — 2026-09-06（P1 外部研究吸收：hold 期 ambient / 时长体系修订 / 曲线角色 / overshoot 纪律 / 预烘焙景深）
+
+> 依据 `research/20260906-html-video-ppt-feel`（44 卡外部研究）P1 批次，对照清单见同目录 ABSORPTION.md。
+> 参数均为外部研究默认值（来源见研究报告 §7），首个使用项目实测后按反哺规则回写。
+
+- **T10 hold 期 ambient（头号处方，dead frames 的解药）**：motion-patterns 新增 §hold 期 ambient——
+  锚点静止、环境微动（背景漂移 6-20px/10-30s、呼吸缩放 1-3%/4-8s、光斑脉动、粒子 ≤30 颗 ≤0.25）；
+  ambient 速度 ≤主体 1/5、周期 <2s 会被注意；信息密集段落降档（Mayer 连贯性）。
+  与预算 #9 的分工显式化：**#9 管信息层、ambient 管环境层**。
+- **动效预算表修订**：#3 路由增加"hold 期环境 ambient"；#9 收窄为信息层防呆；
+  **新增 #10 密度上限——同屏独立运动源 ≤4 处**（本表第一个"至多"规则，防"炫技型 PPT 感" X6）。
+- **T1 时长体系修订**：废除"入场 ≤500ms"的 UI 时基表述（正是外部诊断的 R2 病灶自我印证）——
+  视频同位运动 ×1.5-2：主体入场 400-800ms 含 settle、**出场比入场短 20-30%**、
+  位移 250-500ms、强调 300-600ms、场景 3-6s/重音 1.5-2.5s/复杂 6-10s；全场 uniform = X2 反模式。
+- **T2 曲线按角色分配**：入场/出场/位移/强调/线性各有专属曲线（bezier↔GSAP power 系对照表）；
+  "每个元素都是 ease-out = 每句都是降调"；线性只给进度条/匀速漂移/计数器。
+- **T6/X4 overshoot 纪律**：每场景 1 个主体、回弹 1 次封顶、**色彩/透明度永不 overshoot**（M3）；
+  全片强过冲（>2.0）≤1 处（glyph-morph 小数点 2.2 为实测特例，编码入册）。
+- **T7/X3 stagger 非均匀化成文**：总量锁定（总展幅 ≤ 单元素时长 40-60%）、from 分布轮换、
+  对 BGM 取八分音符 0.5-1 倍；均匀线性等差入禁用清单。
+- **C7/X10 预烘焙景深**：§rack-focus 增性能红线（逐帧插值 blur 半径 = 渲染耗时爆炸）+ 预烘焙两层
+  交叉淡化正确姿势（含 HTML/CSS 样板）；**顺带修复 §rack-focus/§chiaroscuro-focus 示例违反本库
+  "filter 与 opacity 禁同 tween"铁律的自相矛盾**（两处示例已拆分 tween）。
+- **C8 扁平化触发器补全**：坑表 B 扁平化条扩写为五触发器（overflow/clip-path/opacity/filter/mix-blend-mode
+  祖先链任一即展平）+ perspective() 先于 translateZ + (p−z)/p 补偿 + 800-1200px；
+  新增"大面积 blur 逐帧插值"坑行。
+- 禁用清单同步：X3/X6/X10 三条反模式入册。
+
 ## 版本策略(2026-09-02 重设计,自 v0.1.8 起)
 
 - 版本号 `0.y.z`——**0.x 表示内容与结构仍在演进期**(pre-1.0),不假装稳定;
@@ -8,6 +98,102 @@
   结构级变更(新 reference/流程重构/骨架体系变化)→ minor +1(0.1.x → 0.2.0);
   内容稳定、结构冻结、外部使用者稳定后 → **1.0.0**。
 
+## v0.6.0 — 2026-09-06（破局批次：从"防重复"到"促突破"，ROADMAP W1-W4/W6-W8）
+
+> 背景：复盘确认系统存在无法通往惊艳的结构性掣肘（详见 ROADMAP.md 问题清单 P1-P9）。
+> 本版逐项解决流程与数据层；重工程项（three.js 试点/波形检测/shot-diff）在 ROADMAP 立桩待续。
+
+- **W1 影片级叙事形态池（治"骨架同构"的要害）**：新增 `forms/forms.json` 12 种叙事形态
+  （标准弧/倒计时揭幕/档案卷宗/拆信封/伪直播/通关HUD/伪一镜到底/数据纪录片/对决晋级/时间轴竞速/伪预告片/倒叙回放），
+  每种含节拍结构/题材关键词/骨架亲和/**形态专属 pitfall**（格式见 forms/_schema.md）。
+  pick-style 抽签新增形态维度（brief 打分 + 账本 `cooldown.form`），配方票新增 `form` 字段，
+  差异门禁升为 9 维（新增"叙事形态"）；账本 23 条历史已回填 form。**形态管顺序、骨架管版式，两层各自反重复**。
+- **W2 正面清单 + 好的度量**：新增 `references/highlights.md` 惊艳登记处——8 条从历史成片提炼的正样本
+  （道具即载体/三层景深眯眼测试/印章骑缝/色彩叙事弧/仪器叙事化/光线叙事/3D 落地投影/出版物世界观），
+  每条带"为什么有效 + 怎么复用"；examples 定位升级为标杆锚点；G6 新增自评三问（记忆点/对标/憾点）；
+  **反哺规则双向化**（PIPELINE）：被否→坑表，被夸/自评惊艳→highlights 当轮登记。
+- **W3 变体-选择循环**：新增 `scripts/make-variants.mjs`（`npm run variants`）——同一钩子场 2-4 版构图
+  并排预览页（自动逐版生成 preview、同步 ?t= 时间滑杆、←→ 微调），零渲染；
+  PIPELINE G4.5 升级为"试点+变体选择"协议，变体菜单=variation.md 骨架变体库。
+- **W4 基因补维度**：DNA 五维扩展为七维——`G`（版式网格 0=自由拼贴→1=严格模数）与
+  `N`（信息密度 0=大留白→1=高密度），16 个风格包已逐一定标；aesthetic-seed 的 design.md 输出版式/密度指引；
+  差异维度新增"版式结构"（治"换配色不换版式"的假多样性）；缺轴默认 0.5 向后兼容。
+- **W6c BPM 自动检测（拔除 W9 桩）**：新增 `scripts/bpm-detect.mjs`（`npm run bpm`）——
+  剪映「仅导出音频」→ ffmpeg 解码单声道 PCM → 能量通量 onset 包络 → 自相关 55~220 BPM 连续扫描
+  （倍周期一致性 + 速度先验 + 主区间折叠）→ 估计 BPM/置信度/首拍偏移。确定性、零 npm 依赖、
+  内置 128BPM 合成自检（检出 127.8 ✓）。至此剪映选曲工作流完全闭环。
+- **W6b 剪映适配（用户后期选曲工作流）**：forms.json 12 形态新增 `tempo` 节奏档位；
+  配方票/选曲卡输出目标 BPM 与结构提示；audio-pacing.md 新增 §剪映适配——四条路径解决「剪映库曲无法下载、
+  BPM 拿不到」与 audio-first 的冲突（选曲前置 / 黑屏导出抽频 / 节奏契约+变速对齐 / 生成 BGM 交付）。
+- **W6 audio-first 工具链（基础版）**：新增 `scripts/beat-grid.mjs`（`npm run beats`，BPM→拍线表+场次落拍建议）
+  与 `assets/beat-grid.js`（composition 内 snap API）；audio-pacing.md 升级 audio-first 工作流——
+  **先选 BGM 出拍线，接缝落重拍，配音后置**。
+- **W7 表现力扩展（canvas 先行）**：新增 `assets/canvas-kit.js`（seeded PRNG / value noise /
+  粒子场 / 流场线，draw(t) 纯函数）与 `references/canvas-motion.md`（适用边界/四条 canvas 铁律/接入写法/性能预算/
+  与 viz-dsl 分工）；core/contracts.md 补 canvas 补充铁律。⚠ headless 时序一致性待首个项目实测回写。
+- **W8 生成式素材接入（指引层）**：storyboard 资产列新增生成路径——图库搜不到精确叙事图时用
+  super-video-maker/Seedance，prompt 五要素（主体+动作+光位+镜头+风格锚），生成后逐张目检。
+- **治理**：新增 `ROADMAP.md`（破局总台账，跨会话续作以它为准）；SKILL/PIPELINE/CONTRIBUTING 路由全面对齐；
+  `npm run variants` / `npm run beats` 入口。
+
+## v0.5.0 — 2026-09-06（结构重组：风格包/骨架文件化/契约内核 + kit 成为唯一权威）
+
+**Phase 1 · 内容插件化（加东西 = 加文件，核心不动）**
+
+- **新增 `skills/motion-recipes/styles/` 风格包系统**：16 美学变体展开为 `styles/<族>/<变体>/pack.json`
+  （基因/色相/字体/题材关键词/视觉配方/示例片锚定），格式契约见 `styles/_schema.md`。
+  16 变体原先散落三处（aesthetic-growth.md 清单、aesthetic-seed.mjs PRESETS、style-genome.mjs PRESETS），
+  现收敛为 pack 单一权威数据源；`style-genome.mjs` 改为加载器（排序遍历保证跨机器确定性），
+  `pick-style.mjs` / `aesthetic-seed.mjs` 均改从 packs 加载——**新增风格不再改任何核心文件**。
+  回归验证：重构前后 `pick-style` 同 slug 输出逐字一致（数据零漂移）。
+- **骨架一骨架一文件（`skeletons/`）**：scene-skeletons.md（1147 行）拆为 11 个骨架文件 +
+  `relayout.md`（同世界重排接缝配方）；scene-skeletons.md 瘦身为**索引 + 规格适配 + 坑表 A/B**（~110 行），
+  索引表补上此前缺失的骨架十一。拆分由带标题断言与字符覆盖校验的脚本完成，零内容丢失。
+- **新增 `core/contracts.md`（合成契约与公共件铁律集）**：clip 显隐三件套、字体声明铁律、
+  三层景深公共件 CSS 自 scene-skeletons「通用约定」迁入成为唯一宿主。
+- **转场合并**：transitions-taxonomy.md + transitions-lab.md → `references/transitions.md`
+  （六大族分类 + 选型算法 v2 + 丝滑五原则 + 配方四式）；旧文件名留三行指针（1.0 冻结时移除）。
+- **SKILL.md 瘦身**（193 → ~140 行）：新增「🧩 内容插件」路由段（加风格/加骨架/加转场各去哪），
+  骨架清单表与接缝选型大表改为指针，消除与 references 的内容重复。
+- **指针全面更新**（17 处）：PIPELINE / README / CONTRIBUTING / PLAYBOOK / examples / morph-kit /
+  motion-patterns / design-language / variation 等全部对齐新结构。
+
+**Phase 2 · kit 成为唯一权威（双头维护废除）**
+
+- **`npm run sync`（scripts/sync-workspace.mjs）**：kit → 本机 `.agents/skills/motion-recipes` 单向同步。
+  一切修改只在 kit 仓库做，副本是生成物；CONTRIBUTING「单一权威原则」条款同步更新。
+- **`npm run check:links`（scripts/check-links.mjs）**：全库 Markdown 相对链接自检（52 文件 55 链接），
+  断链退出码 1——结构重组后最大的静默回归源从此有门禁；已入 CI。
+- **CI 新增链接自检步骤**；`package.json` 收敛入口（pick/ledger/seed/sync/check:links）。
+- 本机 AGENTS.md 指针化（~100 → 40 行）：7-Gate 细节、输出目录、反哺规则全部指针到 kit，
+  仅保留本机差异（WDAC 浏览器坑 / TTS 禁用 / 已卸载技能 / 抖音规格）。
+
+## v0.4.0 — 2026-09-06（多样性运行时 Phase 0：风格账本 + 选型器 + 差异门禁，机器反重复）
+
+- **为什么**：配方库明明有 16 变体/转场词池/九维差异清单，成片仍然部部撞车——
+  根因是 ①差异清单依赖"记得最近成片"，新会话没有记忆；②意图转译表是"题材→唯一推荐"的收敛器；
+  ③多样性资产是散文，机器无法消费。本版把多样性从"人工自觉"升级为"运行时保证"。
+- **新增 `scripts/style-genome.mjs`（共享基因库）**：16 美学变体（family/基因/题材关键词）、
+  骨架/转场/载体/节奏/版式选项池（与 variation.md 同源）、确定性随机（FNV-1a+mulberry32，
+  seed=hash(slug)，重跑结果一致）、配方票↔账本条目的 8 维差异计算。
+- **新增 `scripts/ledger.mjs`（跨项目风格账本）**：`report`（最近成片轨迹+撞车体检）、
+  `record --from-vote`（成片交付后从分镜配方票回填）、`record --file`（历史批量补录）、`init`。
+  账本默认存用户级 `~/.video-motion-kit/ledger.json`（私有历史不入公共仓库），
+  首次加载由 `ledger-seed.json`（五部示例公开条目）引导。
+- **新增 `scripts/pick-style.mjs`（风格选型器）**：brief 题材打分 → 候选族 × 反重复冷却
+  （与前 2 部不同族 / 同变体隔 ≥4 部 / 色相差 ≥60° / 骨架 Jaccard <0.4 / 转场重叠 ≤1 /
+  载体·节奏·版式与上一部不同）→ 确定性抽签输出「风格配方票」。约束清空候选时按
+  色相→变体→族顺序放宽并票面标注，绝不死锁；**族冷却优先于题材惯性**（SaaS 又见
+  Lucid Studio 的问题从机制上断根），强制同族走 `--allow-family` 显式覆盖。
+  35% 概率产出锚点近亲变异（DNA ±0.12 / hue ±20°），风格空间由 16 → 连续。
+- **`storyboard-lint.mjs` 新增第 ⑤ 段检查**：分镜表头必须有 `<!-- style-vote -->` 配方票
+  （缺票=警告，可经 diversity.config.json 收紧为 error）；票与账本近期成片结构性差异
+  <4 维=ERROR（列出具体相同维度）。`examples/` 豁免（历史示范片不追溯）。
+- **新增 `scripts/diversity.config.json`**：冷却参数/达标线/豁免/严重度全部可调，不写死。
+- **流程文档对齐**：SKILL.md Step 0、variation.md 差异化义务、storyboard-template.md、
+  PIPELINE.md G1 行均加入"先跑 pick-style 生成配方票"的机器化路径。
+- **验证**：确定性（同 slug 两次输出一致）、反重复（账本体检直接命中历史撞车：连续 3 部同族、
+  骨架 Jaccard=1.00）、伪造撞车票被 ERROR 拦截、record--from-vote 回填闭环、五部示例门禁回归通过。
 
 ## v0.3.1 — 2026-09-03（成片库彻底重置：全面清退旧成片，重构四大美学宇宙旗舰示范展厅）
 

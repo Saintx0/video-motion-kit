@@ -12,6 +12,7 @@
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { getPresets } from "./style-genome.mjs";
 
 const args = process.argv.slice(2);
 
@@ -20,43 +21,20 @@ function opt(name, def = null) {
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 }
 
-// 16 种始祖进化变体基因库
-const PRESETS = {
-  // A. Tech 曜石科技族
-  "obsidian-luxury":       { name: "曜石极奢 (Obsidian Luxury)", L: 0.08, C: 0.60, R: 0.4, T: 0.20, D: 0.7, hue: 195, font: "sans-serif" },
-  "cyber-terminal":        { name: "赛博霓虹终端 (Cyber Terminal)", L: 0.05, C: 0.95, R: 0.1, T: 0.40, D: 0.6, hue: 280, font: "monospace" },
-  "solaris-clean":         { name: "索拉里斯极地科技 (Solaris Clean)", L: 0.90, C: 0.20, R: 0.2, T: 0.10, D: 0.5, hue: 210, font: "sans-serif" },
-  "retro-crt-80s":         { name: "复古阴极射线管 (Retro CRT 80s)", L: 0.12, C: 0.70, R: 0.0, T: 0.90, D: 0.2, hue: 140, font: "monospace" },
-
-  // B. Studio 清透商业族
-  "lucid-corporate":       { name: "清透现代商业 (Lucid Corporate)", L: 0.96, C: 0.50, R: 0.3, T: 0.10, D: 0.6, hue: 220, font: "sans-serif" },
-  "nordic-raw":            { name: "北欧素朴极简 (Nordic Raw)", L: 0.94, C: 0.15, R: 0.2, T: 0.30, D: 0.2, hue: 150, font: "sans-serif" },
-  "neo-bento":             { name: "新便当网格大排版 (Neo Bento)", L: 0.92, C: 0.80, R: 0.5, T: 0.10, D: 0.5, hue: 250, font: "sans-serif" },
-  "fintech-regal":         { name: "金融皇家信托 (Fintech Regal)", L: 0.14, C: 0.40, R: 0.2, T: 0.30, D: 0.4, hue: 215, font: "serif" },
-
-  // C. Editorial 温暖杂志族
-  "oriental-zen":          { name: "东方意境/茶道人文 (Oriental Zen)", L: 0.88, C: 0.30, R: 0.3, T: 0.70, D: 0.3, hue: 35, font: "serif" },
-  "kinfolk-linen":         { name: "亚麻呼吸生活家 (Kinfolk Linen)", L: 0.92, C: 0.20, R: 0.2, T: 0.60, D: 0.2, hue: 45, font: "serif" },
-  "broadsheet-1920":       { name: "复古新闻纸印刷 (Broadsheet 1920)", L: 0.85, C: 0.10, R: 0.0, T: 0.90, D: 0.1, hue: 50, font: "serif" },
-  "wabi-sabi-clay":        { name: "侘寂陶土灰泥 (Wabi-Sabi Clay)", L: 0.78, C: 0.25, R: 0.4, T: 0.85, D: 0.4, hue: 30, font: "serif" },
-
-  // D. Lab 硬核工业族
-  "brutalist-mono":        { name: "硬核黑客控制台 (Brutalist Mono)", L: 0.06, C: 0.70, R: 0.0, T: 0.20, D: 0.3, hue: 25, font: "monospace" },
-  "engineering-blueprint": { name: "经典工程蓝图 (Engineering Blueprint)", L: 0.18, C: 0.60, R: 0.0, T: 0.30, D: 0.2, hue: 215, font: "monospace" },
-  "aerospace-hud":         { name: "航空航天仪表盘 (Aerospace HUD)", L: 0.04, C: 0.85, R: 0.0, T: 0.10, D: 0.5, hue: 40, font: "monospace" },
-  "concrete-brutal":       { name: "粗野清水混凝土 (Concrete Brutal)", L: 0.75, C: 0.05, R: 0.0, T: 0.70, D: 0.2, hue: 0, font: "sans-serif" }
-};
+// 16 种始祖进化变体基因库（唯一权威数据源：../styles/ 风格包，格式见 styles/_schema.md）
+const PRESETS = getPresets();
 
 const mood = opt("--mood");
 const dnaStr = opt("--dna");
 const outFile = opt("--out");
 
-let L = 0.5, C = 0.5, R = 0.3, T = 0.2, D = 0.5, hue = 200, styleName = "自定义衍生风格";
+let L = 0.5, C = 0.5, R = 0.3, T = 0.2, D = 0.5, Gv = 0.5, Nv = 0.5, hue = 200, styleName = "自定义衍生风格";
 let fontChoice = "sans-serif";
 
 if (mood && PRESETS[mood]) {
   const p = PRESETS[mood];
   L = p.L; C = p.C; R = p.R; T = p.T; D = p.D; hue = p.hue;
+  Gv = Number.isFinite(p.G) ? p.G : 0.5; Nv = Number.isFinite(p.N) ? p.N : 0.5;
   styleName = p.name;
   fontChoice = p.font;
 } else if (dnaStr) {
@@ -70,10 +48,12 @@ if (mood && PRESETS[mood]) {
       if (k === "R") R = val;
       if (k === "T") T = val;
       if (k === "D") D = val;
+      if (k === "G") Gv = val;
+      if (k === "N") Nv = val;
     }
   });
   hue = parseFloat(opt("--hue", "200")) || 200;
-  styleName = `5维自衍生 [L:${L} C:${C} R:${R} T:${T} D:${D}]`;
+  styleName = `7维自衍生 [L:${L} C:${C} R:${R} T:${T} D:${D} G:${Gv} N:${Nv}]`;
 } else {
   console.log(`[aesthetic-seed] 提示：未指定参数，默认采用 曜石极奢 (obsidian-luxury)`);
   const p = PRESETS["obsidian-luxury"];
@@ -191,6 +171,8 @@ const markdownContent = `# 视觉设计规范 — ${styleName}
 - **摄影机运动取向**：${cameraStyle}
 - **接缝衔接手法**：${R <= 0.2 ? "硬核高速切场 (cut-the-curve) 或 词块瀑布" : (D >= 0.6 ? "电影级动态拉焦 (§rack-focus)" : "同世界布局重排 (re-layout)")}
 - **安全区建议**：${isDark ? "顶部天顶聚光灯 (Spotlight) 配合 1px 镜面反光" : "柔和漫反射环境光，避免高光硬边"}
+- **版式网格（G=${Gv}）**：${Gv < 0.35 ? "自由拼贴/满版出血，禁止规整栅格" : Gv < 0.7 ? "非对称大留白（12 列只借 6~8 列）" : "严格模数网格（12 列 / 8px 间距基线）"}
+- **信息密度（N=${Nv}）**：${Nv < 0.35 ? "极简：单屏 ≤2 组信息，大字大空" : Nv < 0.7 ? "标准：单屏 ≤3 组信息" : "高密度：可到 4 组，但第 4 组必须 staged reveal 分拍进场"}
 `;
 
 console.log(`\n=======================================================`);

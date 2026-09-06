@@ -1,0 +1,31 @@
+{
+  "id": "kinfolk-linen",
+  "name": "亚麻呼吸生活家",
+  "family": "editorial",
+  "dna": {
+    "L": 0.92,
+    "C": 0.2,
+    "R": 0.2,
+    "T": 0.6,
+    "D": 0.2,
+    "G": 0.25,
+    "N": 0.15
+  },
+  "hue": 45,
+  "font": "serif",
+  "summary": "浅燕麦色 + 莫兰迪低彩度大地色 + 细密胶片微粒 6% + 慢速 Ken Burns 缓推",
+  "genres": [
+    "随笔散文",
+    "生活方式",
+    "独立杂志导读"
+  ],
+  "keywords": [
+    "生活",
+    "随笔",
+    "杂志",
+    "散文",
+    "lifestyle",
+    "essay",
+    "magazine"
+  ]
+}

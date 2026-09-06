@@ -1,0 +1,34 @@
+{
+  "id": "cyber-terminal",
+  "name": "赛博霓虹终端",
+  "family": "tech",
+  "dna": {
+    "L": 0.05,
+    "C": 0.95,
+    "R": 0.1,
+    "T": 0.4,
+    "D": 0.6,
+    "G": 0.6,
+    "N": 0.55
+  },
+  "hue": 280,
+  "font": "monospace",
+  "summary": "极夜深黑 + 紫粉/电光青双色光晕 + CRT 水平微弱扫描线 + 等宽代码微光",
+  "genres": [
+    "AI 算力大模型",
+    "Web3",
+    "次世代黑客科技"
+  ],
+  "keywords": [
+    "AI",
+    "大模型",
+    "算力",
+    "黑客",
+    "Web3",
+    "赛博",
+    "llm",
+    "web3",
+    "cyber"
+  ],
+  "example": "examples/cyber-neural-terminal"
+}

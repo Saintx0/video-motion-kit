@@ -1,0 +1,35 @@
+{
+  "id": "lucid-corporate",
+  "name": "清透现代商业",
+  "family": "studio",
+  "dna": {
+    "L": 0.96,
+    "C": 0.5,
+    "R": 0.3,
+    "T": 0.1,
+    "D": 0.6,
+    "G": 0.8,
+    "N": 0.5
+  },
+  "hue": 220,
+  "font": "sans-serif",
+  "summary": "纯净雪白 + 电光皇家蓝 + 多阶柔和高斯弥散投影 + 3D 浮板",
+  "genres": [
+    "SaaS 软件演示",
+    "企业财报",
+    "咨询洞察"
+  ],
+  "keywords": [
+    "SaaS",
+    "软件",
+    "企业",
+    "财报",
+    "咨询",
+    "数据",
+    "效率",
+    "saas",
+    "b2b",
+    "corporate",
+    "dashboard"
+  ]
+}

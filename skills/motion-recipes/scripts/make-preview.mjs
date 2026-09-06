@@ -2,7 +2,8 @@
 /*!
  * make-preview —— 把 HyperFrames composition 打包成零渲染网页预览播放器
  *
- * 用法：node make-preview.mjs [index.html]   （默认 ./index.html → 输出 ./preview.html）
+ * 用法：node make-preview.mjs [index.html] [preview.html]   （输出缺省 = 与 index 同目录 preview.html；
+ *       v0.6.0 修复：此前第二参数被静默忽略，多参数调用全靠默认路径侥幸命中）
  *
  * 机制：
  *   - 读取 composition，内联 data-composition-src 槽位（若有），原样保留总 timeline
@@ -17,6 +18,7 @@ import { readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const srcArg = process.argv[2] || "index.html";
+const outArg = process.argv[3] || null; // 显式输出路径（可选）；v0.6.0 修复：此前 argv[3] 被静默忽略
 const srcPath = resolve(srcArg);
 if (!existsSync(srcPath)) { console.error(`[make-preview] 找不到 ${srcPath}`); process.exit(2); }
 const projectDir = dirname(srcPath);
@@ -202,7 +204,7 @@ html = html.replace(/<\/body>\s*<\/html>\s*$/i, bodyBlock + "\n</body>\n</html>"
 /* ---- 剥离 composition 标记：防止 check/渲染器把 preview.html 当第二渲染入口 ---- */
 html = html.replace(/data-composition-id="[^"]*"/g, 'data-preview-id="main"');
 
-const outPath = join(projectDir, "preview.html");
+const outPath = outArg ? resolve(outArg) : join(projectDir, "preview.html");
 writeFileSync(outPath, html, "utf8");
 console.log(`[make-preview] ✓ ${outPath}（${isLandscape ? "16:9 横屏 1920×1080" : "9:16 竖屏 1080×1920"}）`);
 console.log(`[make-preview] 场景: ${scenes.map(s => s.id + "@" + s.start + "s").join(", ") || "(未解析到 .clip)"}`);

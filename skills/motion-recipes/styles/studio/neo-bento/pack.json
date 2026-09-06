@@ -1,0 +1,32 @@
+{
+  "id": "neo-bento",
+  "name": "新便当网格",
+  "family": "studio",
+  "dna": {
+    "L": 0.92,
+    "C": 0.8,
+    "R": 0.5,
+    "T": 0.1,
+    "D": 0.5,
+    "G": 0.7,
+    "N": 0.85
+  },
+  "hue": 250,
+  "font": "sans-serif",
+  "summary": "多彩高饱和糖果色卡片穿插 + 粗黑字重 + 微倾斜 3D 悬浮组件",
+  "genres": [
+    "年度产品特性盘点",
+    "消费级 App 宣传"
+  ],
+  "keywords": [
+    "盘点",
+    "特性",
+    "App",
+    "消费",
+    "年",
+    "recap",
+    "app",
+    "consumer",
+    "feature"
+  ]
+}

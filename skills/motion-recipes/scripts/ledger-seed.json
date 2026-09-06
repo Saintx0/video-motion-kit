@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "$comment": "账本冷启动种子：五部旗舰示范片的公开风格条目（不含任何客户项目）。用户级账本首次加载时由此引导创建；node ledger.mjs init --force 可重建。",
+  "entries": [
+    {
+      "slug": "perspective-web-showcase",
+      "date": "2026-09-03",
+      "family": "studio",
+      "variant": "perspective-scroll-3d",
+      "dna": {
+        "L": 0.05,
+        "C": 0.7,
+        "R": 0.4,
+        "T": 0.1,
+        "D": 0.9
+      },
+      "hue": 262,
+      "aspect": "16:9",
+      "skeletons": [
+        "perspective-mockup",
+        "closer"
+      ],
+      "transitions": [
+        "re-layout",
+        "inverse-zoom"
+      ],
+      "carrier": {
+        "type": "camera-language",
+        "note": "3D 倾斜长卷贯穿滚动 + Z 轴悬浮视差 + 地面漫反射投影"
+      },
+      "rhythm": null,
+      "layout": "center",
+      "status": "final",
+      "source": "seed",
+      "recordedAt": "2026-09-03T00:00:00.000Z",
+      "form": "one-take"
+    },
+    {
+      "slug": "precision-tech-hardware",
+      "date": "2026-09-03",
+      "family": "tech",
+      "variant": "obsidian-luxury",
+      "dna": {
+        "L": 0.08,
+        "C": 0.6,
+        "R": 0.4,
+        "T": 0.2,
+        "D": 0.7
+      },
+      "hue": 220,
+      "aspect": "9:16",
+      "skeletons": [
+        "hero-photo",
+        "data-hero",
+        "isometric-stack"
+      ],
+      "transitions": [
+        "ctc",
+        "inverse-zoom",
+        "rack-focus"
+      ],
+      "carrier": {
+        "type": "camera-language",
+        "note": "视线接力/rack-focus 镜头语言 + 顶部聚光灯 + 记分牌 count-up"
+      },
+      "rhythm": null,
+      "layout": "left",
+      "status": "final",
+      "source": "seed",
+      "recordedAt": "2026-09-03T00:00:00.000Z",
+      "form": "standard-arc"
+    },
+    {
+      "slug": "warm-editorial-lifestyle",
+      "date": "2026-09-03",
+      "family": "editorial",
+      "variant": "oriental-zen",
+      "dna": {
+        "L": 0.88,
+        "C": 0.3,
+        "R": 0.3,
+        "T": 0.7,
+        "D": 0.3
+      },
+      "hue": 28,
+      "aspect": "16:9",
+      "skeletons": [
+        "hero-photo",
+        "split-compare",
+        "closer"
+      ],
+      "transitions": [
+        "ctc",
+        "inverse-zoom"
+      ],
+      "carrier": {
+        "type": "camera-language",
+        "note": "三层视差 + 胶片 LUT + 宋体古典大留白 + 红泥印章"
+      },
+      "rhythm": "breathing",
+      "layout": "asymmetric",
+      "status": "final",
+      "source": "seed",
+      "recordedAt": "2026-09-03T00:00:00.000Z",
+      "form": "standard-arc"
+    },
+    {
+      "slug": "brutalist-algorithm-topology",
+      "date": "2026-09-03",
+      "family": "lab",
+      "variant": "brutalist-mono",
+      "dna": {
+        "L": 0.06,
+        "C": 0.7,
+        "R": 0,
+        "T": 0.2,
+        "D": 0.3
+      },
+      "hue": 25,
+      "aspect": "16:9",
+      "skeletons": [
+        "process-flow",
+        "diagram-reveal",
+        "brutalist-poster"
+      ],
+      "transitions": [
+        "re-layout",
+        "inverse-zoom"
+      ],
+      "carrier": {
+        "type": "symbol-recur",
+        "note": "1px 坐标网格标尺 + viz-dsl 能量导管 + 随动 HUD 游标"
+      },
+      "rhythm": null,
+      "layout": "left",
+      "status": "final",
+      "source": "seed",
+      "recordedAt": "2026-09-03T00:00:00.000Z",
+      "form": "data-documentary"
+    },
+    {
+      "slug": "cyber-neural-terminal",
+      "date": "2026-09-03",
+      "family": "tech",
+      "variant": "cyber-terminal",
+      "dna": {
+        "L": 0.05,
+        "C": 0.95,
+        "R": 0.1,
+        "T": 0.4,
+        "D": 0.6
+      },
+      "hue": 280,
+      "aspect": "16:9",
+      "skeletons": [
+        "brutalist-poster",
+        "data-hero",
+        "perspective-mockup"
+      ],
+      "transitions": [
+        "ctc",
+        "inverse-zoom",
+        "rack-focus"
+      ],
+      "carrier": {
+        "type": "custom",
+        "note": "CRT 扫描线 + 双色霓虹光晕 + 终端光标顿挫频闪"
+      },
+      "rhythm": null,
+      "layout": "center",
+      "status": "final",
+      "source": "seed",
+      "recordedAt": "2026-09-03T00:00:00.000Z",
+      "form": "standard-arc"
+    }
+  ]
+}

@@ -1,11 +1,20 @@
 {
   "name": "video-motion-kit",
-  "version": "0.3.1",
-  "description": "给任何 AI Agent 的视频动效生产工具包：四大美学宇宙、全量质量门禁、声明式图解 DSL 与旗舰示范成片",
+  "version": "0.6.4",
+  "description": "给任何 AI Agent 的视频动效生产工具包：四大美学宇宙、风格包系统（styles/）、叙事形态池（forms/）、多样性运行时、变体-选择循环、audio-first 工具链、确定性 canvas 动效与全量质量门禁",
   "type": "module",
   "main": "skills/motion-recipes/SKILL.md",
   "scripts": {
     "check": "node skills/motion-recipes/scripts/gate-check.mjs",
+    "pick": "node skills/motion-recipes/scripts/pick-style.mjs",
+    "ledger": "node skills/motion-recipes/scripts/ledger.mjs",
+    "seed": "node skills/motion-recipes/scripts/aesthetic-seed.mjs",
+    "variants": "node skills/motion-recipes/scripts/make-variants.mjs",
+    "beats": "node skills/motion-recipes/scripts/beat-grid.mjs",
+    "bpm": "node skills/motion-recipes/scripts/bpm-detect.mjs",
+    "shot-diff": "node skills/motion-recipes/scripts/shot-diff.mjs",
+    "sync": "node scripts/sync-workspace.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "lint:storyboard": "node skills/motion-recipes/scripts/storyboard-lint.mjs",
     "lint:design": "node skills/motion-recipes/scripts/design-lint.mjs",
     "gate:velocity": "node skills/motion-recipes/scripts/velocity-gate.mjs",
@@ -13,8 +22,7 @@
     "audit": "node skills/motion-recipes/scripts/audit.mjs",
     "preview": "node skills/motion-recipes/scripts/make-preview.mjs",
     "shots": "node skills/motion-recipes/scripts/make-shots.mjs",
-    "seed": "node skills/motion-recipes/scripts/aesthetic-seed.mjs",
-    "test": "node skills/motion-recipes/scripts/gate-check.mjs examples/perspective-web-showcase && node skills/motion-recipes/scripts/gate-check.mjs examples/precision-tech-hardware && node skills/motion-recipes/scripts/gate-check.mjs examples/warm-editorial-lifestyle && node skills/motion-recipes/scripts/gate-check.mjs examples/brutalist-algorithm-topology && node skills/motion-recipes/scripts/gate-check.mjs examples/cyber-neural-terminal"
+    "test": "node skills/motion-recipes/scripts/gate-check.mjs examples/perspective-web-showcase && node skills/motion-recipes/scripts/gate-check.mjs examples/precision-tech-hardware && node skills/motion-recipes/scripts/gate-check.mjs examples/warm-editorial-lifestyle && node skills/motion-recipes/scripts/gate-check.mjs examples/brutalist-algorithm-topology && node skills/motion-recipes/scripts/gate-check.mjs examples/cyber-neural-terminal && node skills/motion-recipes/scripts/gate-check.mjs examples/aerospace-countdown && node skills/motion-recipes/scripts/gate-check.mjs examples/four-seasons-letter"
   },
   "keywords": [
     "hyperframes",

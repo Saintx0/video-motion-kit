@@ -7,12 +7,15 @@
  *   ② 意图与规格:检查是否声明四大美学原型与画幅规格(9:16 或 16:9);
  *   ③ 资产落地:逐场检查资产列与骨架列是否非空且有明确方案(反裸写代码);
  *   ④ 节奏与防呆:单行文案字数警戒(>15 字建议三刀)、连续同景别/同表现形式单调预警。
+ *   ⑤ 风格配方票(多样性运行时):检查 <!-- style-vote --> 配方票存在性,并对比用户级风格账本
+ *      校验与近期成片结构性差异 ≥N 维(diversity.config.json 可调;examples/ 豁免)。
  *
  * 用法:node storyboard-lint.mjs [path/to/storyboard.md] [--strict]
  * 退出码:有 ERROR → 1(阻塞 G1 验收与 G4 编码)
  */
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { loadDiversityConfig, loadLedger, recentEntries, diffDimensions } from "./style-genome.mjs";
 
 const args = process.argv.slice(2);
 const isStrict = args.indexOf("--strict") >= 0;
@@ -48,6 +51,48 @@ if (!hasArchetype) {
     add("E", "aesthetic-archetype", "未声明四大美学原型（Precision Tech / Lucid Studio / Warm Editorial / Brutalist Lab）——G1 必须选定美学基准");
   } else {
     add("W", "aesthetic-archetype", "建议显式声明四大美学原型之一（Precision Tech / Lucid Studio / Warm Editorial / Brutalist Lab）以解耦视觉 Token");
+  }
+}
+
+/* ---------- 1.5 风格配方票与账本差异检查（多样性运行时，Phase 0） ---------- */
+const dcfg = loadDiversityConfig();
+const normFile = file.replace(/\\/g, "/");
+if (dcfg.lint.exempt.some((p) => normFile.includes(p))) {
+  /* 豁免目录（examples/ 等历史示范片）：跳过配方票检查 */
+} else {
+  const mVote = content.match(/<!--\s*style-vote\s*([\s\S]*?)-->/);
+  if (!mVote) {
+    const lvl = dcfg.lint.missingVote === "error" ? "E" : "W";
+    add(lvl, "style-vote", "未找到风格配方票（<!-- style-vote … -->）——运行 pick-style.mjs --slug <项目slug> 生成并粘贴到分镜表头（读用户级风格账本自动避让近期风格，机器反重复）");
+  } else {
+    let vote = null;
+    try {
+      // 皮实解析：取票内第一个 { 到最后一个 } 之间（容忍粘贴时多包一层注释）
+      const raw = mVote[1];
+      const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
+      if (start < 0 || end <= start) throw new Error("票内未找到 JSON 对象");
+      vote = JSON.parse(raw.slice(start, end + 1));
+    } catch (e) { add("E", "style-vote", `配方票 JSON 解析失败：${e.message}——请用 pick-style.mjs 重新生成，勿手改`); }
+    if (vote) {
+      const missing = ["schema", "slug", "form", "family", "variant", "skeletons", "transitions"].filter((k) => vote[k] == null);
+      if (missing.length) {
+        add("E", "style-vote", `配方票缺字段：${missing.join(", ")}——请用 pick-style.mjs 重新生成`);
+      } else if (!Array.isArray(vote.skeletons) || !Array.isArray(vote.transitions)) {
+        add("E", "style-vote", "配方票 skeletons / transitions 必须为数组——请用 pick-style.mjs 重新生成");
+      } else {
+        const ledger = loadLedger(dcfg);
+        const others = recentEntries(ledger, dcfg, dcfg.compareRecent).filter((e) => e.slug !== vote.slug);
+        for (const entry of others) {
+          const d = diffDimensions(vote, entry, dcfg);
+          const need = Math.min(dcfg.minDiffDimensions, d.comparable);
+          if (d.count < need) {
+            const same = d.dims.filter((x) => x.counted && !x.different).map((x) => `${x.name}（${x.why}）`);
+            add(dcfg.lint.badDiff === "error" ? "E" : "W", "style-diff",
+              `与近期成片「${entry.slug}」仅 ${d.count}/${d.comparable} 维结构性不同（达标线 ${need}）——相同维度：${same.join("；")}。用 pick-style.mjs --seed 换签重选，或人工重设计后再进入 G4`);
+          }
+        }
+      }
+    }
   }
 }
 

@@ -1,0 +1,38 @@
+{
+  "id": "obsidian-luxury",
+  "name": "曜石极奢",
+  "family": "tech",
+  "dna": {
+    "L": 0.08,
+    "C": 0.6,
+    "R": 0.4,
+    "T": 0.2,
+    "D": 0.7,
+    "G": 0.75,
+    "N": 0.45
+  },
+  "hue": 195,
+  "font": "sans-serif",
+  "summary": "曜石暗黑 + 顶部椭圆聚光灯 + 1px Specular 镜面扫光 + 激光青/香槟金高光",
+  "genres": [
+    "旗舰硬件发布会",
+    "豪华汽车",
+    "精密穿戴"
+  ],
+  "keywords": [
+    "硬件",
+    "发布会",
+    "旗舰",
+    "汽车",
+    "穿戴",
+    "手机",
+    "跑鞋",
+    "运动",
+    "hardware",
+    "launch",
+    "flagship",
+    "automotive",
+    "sports"
+  ],
+  "example": "examples/precision-tech-hardware"
+}

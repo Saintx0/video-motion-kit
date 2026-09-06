@@ -18,10 +18,10 @@ examples/<slug>/
 
 | 课程 | 画幅 | 美学原型 | 示范的手艺 | 对应 references |
 |---|---|---|---|---|
-| `perspective-web-showcase` | 16:9 横屏 | Lucid Studio | 骨架十一：3D 空间漫游与长网页走读 + Z 轴气泡悬浮 + 柔和漫反射投影 | `scene-skeletons.md` (骨架十一与3D坑表) |
+| `perspective-web-showcase` | 16:9 横屏 | Lucid Studio | 骨架十一：3D 空间漫游与长网页走读 + Z 轴气泡悬浮 + 柔和漫反射投影 | `skeletons/perspective-mockup.md`（骨架十一）+ scene-skeletons.md（坑表） |
 | `precision-tech-hardware` | 9:16 竖屏 | Precision Tech | 骨架一+二+九（2.5D 硬件分层抽拉）+ 动态拉焦 + 晶体记分牌 count-up | `motion-patterns.md` (§rack-focus, §focus-relay) |
 | `warm-editorial-lifestyle` | 16:9 横屏 | Warm Editorial | 骨架一+三+四（双色对比与宋体金句海报）+ 暖调胶片 LUT + 胶片微粒 8% | `design-language.md` (原型C, 暖调LUT) |
-| `brutalist-algorithm-topology` | 16:9 横屏 | Brutalist Lab | 骨架七+八（能量管道拓扑与动态趋势图）+ `viz-dsl.js` + 纯图解无实拍高级置换 | `viz-dsl.js`, `scene-skeletons.md` (抽象图解) |
+| `brutalist-algorithm-topology` | 16:9 横屏 | Brutalist Lab | 骨架七+八（能量管道拓扑与动态趋势图）+ `viz-dsl.js` + 纯图解无实拍高级置换 | `viz-dsl.js`, `skeletons/process-flow.md` + `diagram-reveal.md` |
 | `cyber-neural-terminal` | 16:9 横屏 | Cyber Terminal | 美学生长实证：`aesthetic-seed` 5维参数化自衍生 + 霓虹双色光晕 + CRT 扫描线 + 3D 终端卡片悬浮 | `aesthetic-growth.md`, `aesthetic-seed.mjs` |
 
 ## 怎么跑

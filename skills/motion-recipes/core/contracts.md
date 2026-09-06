@@ -1,0 +1,116 @@
+# 合成契约与公共件（core contracts）—— 铁律集
+
+> **域声明**：管：clip 显隐三件套、字体声明铁律、颜色 token 结构、三层景深公共件 CSS。不管：骨架代码(→../skeletons/)、坑表(→../references/scene-skeletons.md)、流程(→PIPELINE.md)
+
+> 2026-09-06（v0.5.0）自 scene-skeletons.md「通用约定」迁入，成为**唯一权威宿主**——
+> 本节是逐 clip 片与滚动片共用的机器级铁律与可复制公共件，写任何场景前先抄这里。
+
+## 通用约定
+
+```css
+/* 颜色 token —— 换成本项目 design.md 的值，结构不变 */
+:root {
+  --bg-deep: #0A0E1A;   /* 底色（必须不透明：#root 防接缝白闪） */
+  --gold:    #D8B45A;   /* 强调色 */
+  --ivory:   #F5F2E9;   /* 主文字 */
+  --alert:   #FF5470;   /* 仅警示，不做装饰 */
+  --font-display: "Noto Serif SC", "Source Han Serif SC", serif;  /* 标题：思源宋900（v2 实测，杂志质感） */
+  --font-num:     "Bahnschrift", "Segoe UI", sans-serif;          /* 数字：DIN 转播感（Win10+ 自带） */
+  --font-label:   "DengXian Light", "DengXian", "Microsoft YaHei"; /* 标签：等线Light + 疏排字距 */
+}
+```
+
+**字体声明铁律**：渲染器只解析有 `@font-face` 声明的字体族，本地已装也必须逐个声明
+（否则整体 fallback 通用字体，check 报 `font_family_without_font_face`）：
+
+```css
+/* 双源写法:渲染机本地已装即 local;未装则回退随包 OFL 字体(url 路径) */
+@font-face { font-family:"Noto Serif SC"; src:local("Noto Serif SC"), url("assets/fonts/NotoSerifSC-Black.otf"); font-display:swap; }
+@font-face { font-family:"Bahnschrift";   src:local("Bahnschrift");   font-display:swap; }
+@font-face { font-family:"DengXian Light"; src:local("DengXian Light"); font-display:swap; }
+```
+
+```css
+
+场景 DOM 契约（HyperFrames 强制；**逐 clip 片三件套缺一预览就全叠**）：
+
+```html
+<div id="el-s1" class="clip" data-track-index="0" data-start="0" data-duration="6">
+  <div class="scene">
+    <!-- L0 照片层 → L1 图形层 → L2 文字层，z 依次向上 -->
+  </div>
+</div>
+```
+
+```css
+.clip{position:absolute;inset:0;opacity:0;visibility:hidden}  /* 首段 clip 例外:CSS 直显 */
+```
+
+1. **id 必须在 class 前**——make-preview 的场景解析正则按此顺序，写反则预览器解析不到场景（chips 空、不显隐）；
+2. **data-track-index 必带**；
+3. **显隐由时间轴自管**：CSS 默认隐藏 + `tl.set(clip,{autoAlpha:1},start)` / `tl.set(clip,{autoAlpha:0},start+dur)`
+   （runtime 与裸 index.html 都不做窗口裁切；裸文件里所有 clip 堆叠可见）。
+
+三层景深的公共件（每个骨架都在用，先抄进全局 CSS；stage 渐变上叠 .dither 抗 banding）：
+
+```css
+/* L0 照片处理四件套：统一调色 grade（全片同一光影语言，防拼贴感）+ 压饱和不压成纹理 + 方向 scrim + grain */
+.ph { position: absolute; inset: 0; overflow: hidden; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block;
+          filter: saturate(.66) contrast(1.07) brightness(.78); }   /* 亮度别低于 .6——照片是主角不是纹理 */
+.grade { position: absolute; inset: 0; pointer-events: none;
+         background: linear-gradient(180deg, rgba(20,33,63,.16) 0%, rgba(10,14,26,.06) 42%, rgba(7,10,20,.38) 100%),
+                     linear-gradient(90deg, rgba(216,180,90,.05), transparent 42%); }  /* 色罩换成项目 token */
+.scrim-left  { position: absolute; inset: 0;
+               background: linear-gradient(90deg, rgba(10,14,26,.88) 0%, rgba(10,14,26,.35) 46%, transparent 72%); }
+.scrim-up    { position: absolute; inset: 0;
+               background: linear-gradient(0deg,  rgba(10,14,26,.9) 8%,  rgba(10,14,26,.25) 42%, transparent 70%); }
+.dither { position: absolute; inset: 0; opacity: .02; pointer-events: none;  /* 深色渐变抗 banding：8-bit 压缩下暗部渐变必出色带，1~2% 细噪声打断色阶（比 grain 更细更淡，专叠 stage 渐变） */
+         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23d)' opacity='.5'/%3E%3C/svg%3E"); }
+.grain { position: absolute; inset: 0; opacity: .07; pointer-events: none;
+         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
+
+/* L1 图形层公共件 */
+.eyebrow { display: inline-flex; align-items: center; gap: 10px;
+           font: 600 22px/1 var(--font-display); letter-spacing: .18em; color: var(--gold); }
+.eyebrow::before { content: ""; width: 34px; height: 2px; background: var(--gold); }
+.chip { display: inline-block; padding: 10px 18px; border: 1px solid rgba(216,180,90,.45);
+        background: rgba(10,14,26,.55); color: var(--ivory);
+        font: 500 24px/1.2 var(--font-display); letter-spacing: .06em; }
+.corner { position: absolute; width: 26px; height: 26px; border: 2px solid rgba(216,180,90,.6); }
+.corner.tl { top: 24px; left: 24px; border-right: 0; border-bottom: 0; }
+.corner.br { bottom: 24px; right: 24px; border-left: 0; border-top: 0; }
+
+/* L2 文字层公共件 */
+.kicker { font: 500 30px/1.5 var(--font-display); color: rgba(245,242,233,.85); letter-spacing: .12em; }
+.headline { font: 700 96px/1.18 var(--font-display); color: var(--ivory); }
+.hl { color: var(--gold); }                    /* 关键词强调：必配（动效预算 #5） */
+.num { font-variant-numeric: tabular-nums; }   /* 一切数字：必配（动效预算 #4） */
+```
+
+---
+
+---
+
+## canvas 补充铁律（v0.6.0，表现力扩展后新增）
+
+canvas 元素每帧重绘必须是**纯函数** `draw(t, seed)`——画面只由场内时刻 t 与 seed 决定：
+
+1. 禁止内部累加状态（`x += v` 式帧间依赖）；seek/回退后逐帧像素必须一致，否则渲染必然翻车；
+2. 禁止 `Math.random()` / `Date.now()`——随机一律来自 `CanvasKit.rng(seed)` 与 seeded noise；
+3. 驱动方式：时间轴 onUpdate 把 t 传入（标准写法见 `references/canvas-motion.md`）；
+4. canvas 仍受 clip 显隐契约约束（显隐交给 `autoAlpha`，canvas 只管重绘）；DPR ≤2，粒子 ≤120 / 流线 ≤26。
+
+---
+
+## 性能附录（E3/E4 精简版，20260906 外部研究）——排查方向表，不是教程
+
+| 症状 | 诊断 | 修法 |
+|---|---|---|
+| preview 实时预览掉帧/卡顿 | DevTools Performance 找紫色 Layout 块与 "Forced Reflow" 洞察 | 读写分离、推迟到 rAF；动画只动 transform/opacity（铁律已有） |
+| GPU 内存暴涨、越优化越卡 | DevTools Layers 面板数图层（>50 层可疑） | `will-change` 只给真动画元素、用完移除；blur/box-shadow/text-shadow/渐变一律静态化或预烘焙（坑表 B X10 行） |
+| 渲染吞吐暴跌（preview 正常） | 逐帧 blur 插值 / 大面积 filter / 超大素材 | 预烘焙交叉淡化（motion-patterns §rack-focus）；素材预降采样（4K 素材进 1080p 片先降 2K 内）、png→jpeg |
+| 同帧画面不确定（闪烁） | 并发渲染下随机/时间源泄漏 | 随机一律 seed 化（CanvasKit.rng）、时间一律取时间轴 t——确定性铁律已有；逐 `--concurrency=1` 复现排查 |
+
+> 详细机理见各条外部来源（web.dev compositor-only、chrome forced-reflow insight、remotion performance）；
+> 确定性渲染下"输出质量不随耗时降级"——性能问题的代价是**吞吐与预览体验**，不是画面。

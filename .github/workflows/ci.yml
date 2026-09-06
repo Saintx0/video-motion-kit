@@ -31,6 +31,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y chromium-browser
 
+      - name: 全库链接自检 (check-links)
+        run: node scripts/check-links.mjs
+
       - name: 运行 G1 分镜表机器门禁 (storyboard-lint)
         run: |
           echo "=== 检查五部旗舰示例分镜表 ==="
@@ -39,6 +42,8 @@ jobs:
           node skills/motion-recipes/scripts/storyboard-lint.mjs examples/warm-editorial-lifestyle/workflow/storyboard.md
           node skills/motion-recipes/scripts/storyboard-lint.mjs examples/brutalist-algorithm-topology/workflow/storyboard.md
           node skills/motion-recipes/scripts/storyboard-lint.mjs examples/cyber-neural-terminal/workflow/storyboard.md
+          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/aerospace-countdown/workflow/storyboard.md
+          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/four-seasons-letter/workflow/storyboard.md
 
       - name: 运行 G5 设计规范门禁 (design-lint)
         run: |
@@ -48,6 +53,8 @@ jobs:
           node skills/motion-recipes/scripts/design-lint.mjs examples/warm-editorial-lifestyle/index.html
           node skills/motion-recipes/scripts/design-lint.mjs examples/brutalist-algorithm-topology/index.html
           node skills/motion-recipes/scripts/design-lint.mjs examples/cyber-neural-terminal/index.html
+          node skills/motion-recipes/scripts/design-lint.mjs examples/aerospace-countdown/index.html
+          node skills/motion-recipes/scripts/design-lint.mjs examples/four-seasons-letter/index.html
 
       - name: 运行 G5 运动连续性门禁 (velocity-gate 自动接缝发现)
         env:

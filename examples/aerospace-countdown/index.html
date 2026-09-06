@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>夸父七号 · 五次轨道机动（timeline-race · 相机 rig 试点）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0B0A08; }
+
+    #root {
+      position: relative; width: 1080px; height: 1920px;
+      overflow: hidden; background: #0B0A08;
+      font-family: "Noto Sans SC", sans-serif;
+      color: #F2EFE9;
+    }
+
+    /* 字体声明铁律：local 逐个声明 */
+    @font-face { font-family: "Noto Sans SC"; src: local("Noto Sans SC"), local("Noto Sans SC Variable"); font-display: swap; }
+    @font-face { font-family: "Bahnschrift"; src: local("Bahnschrift"); font-display: swap; }
+    @font-face { font-family: "DengXian Light"; src: local("DengXian Light"), local("DengXian"); font-display: swap; }
+
+    /* ===== 相机 rig：world 是唯一被相机作用的对象（references/camera-rig.md 试点） ===== */
+    #world { position: absolute; left: 0; top: 0; width: 1080px; height: 10240px; transform-origin: 0 0; will-change: transform; }
+    .chapter { position: absolute; left: 0; width: 1080px; }
+
+    /* 首段 clip 例外：CSS 直显（单 clip 片） */
+    #el-s1 { opacity: 1; visibility: visible; }
+    .clip { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+
+    /* ===== 全局氛围层（环境层 ambient，T10：与信息层分离） ===== */
+    #fx-canvas { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+    .light-pulse {
+      position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0.12;
+      background: radial-gradient(ellipse at 78% 12%, rgba(255, 138, 28, 0.5), transparent 55%);
+    }
+    .grain {
+      position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0.02;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+    }
+    .vignette {
+      position: absolute; inset: 0; z-index: 31; pointer-events: none;
+      background: radial-gradient(ellipse, transparent 52%, rgba(0, 0, 0, 0.38) 100%);
+    }
+
+    /* ===== 轨道轴（贯穿载体：symbol-recur） ===== */
+    .axis-line { position: absolute; left: 916px; width: 2px; background: rgba(255, 122, 26, 0.4); transform-origin: top center; }
+    .axis-node {
+      position: absolute; left: 908px; width: 18px; height: 18px;
+      border: 2px solid rgba(255, 122, 26, 0.55); background: #14100C;
+    }
+    .axis-node.lit { background: #FF7A1A; box-shadow: 0 0 24px rgba(255, 122, 26, 0.55); }
+    .axis-tag {
+      position: absolute; left: 944px; font: 500 30px/1 "DengXian Light", sans-serif;
+      letter-spacing: 0.14em; color: rgba(242, 239, 233, 0.55);
+    }
+
+    /* ===== 站牌与事件卡（brutalist：0px 直角） ===== */
+    .st-eyebrow {
+      position: absolute; left: 96px; font: 500 30px/1 "DengXian Light", sans-serif;
+      letter-spacing: 0.22em; color: #FF7A1A;
+    }
+    .event-card {
+      position: absolute; left: 96px; width: 760px;
+      border: 1px solid rgba(255, 122, 26, 0.32); background: rgba(20, 16, 12, 0.72);
+      padding: 40px 44px;
+    }
+    .card-label { font: 500 30px/1 "DengXian Light", sans-serif; letter-spacing: 0.18em; color: rgba(242, 239, 233, 0.6); margin-bottom: 24px; }
+    .card-num { font: 800 150px/1 "Bahnschrift", sans-serif; color: #F2EFE9; font-variant-numeric: tabular-nums; }
+    .card-num .unit { font: 500 44px/1 "Bahnschrift", sans-serif; color: #FF7A1A; margin-left: 12px; }
+    .card-desc { font: 500 34px/1.5 "Noto Sans SC", sans-serif; color: rgba(242, 239, 233, 0.78); margin-top: 24px; }
+    .chips { display: flex; gap: 16px; margin-top: 32px; }
+    .chip {
+      display: inline-block; padding: 16px 24px; border: 1px solid rgba(255, 122, 26, 0.4);
+      font: 500 30px/1 "Bahnschrift", "Noto Sans SC", sans-serif; color: #F2EFE9;
+    }
+    .rv { opacity: 0; }
+
+    /* ===== S1 大字报（brutalist-poster） ===== */
+    .hook-grid {
+      position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0.5;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 122, 26, 0.05) 0 1px, transparent 1px 120px),
+        repeating-linear-gradient(90deg, rgba(255, 122, 26, 0.05) 0 1px, transparent 1px 120px);
+    }
+    .hook-eyebrow { position: absolute; left: 96px; top: 312px; }
+    .headline { position: absolute; left: 96px; top: 420px; }
+    .headline .msk { display: block; overflow: hidden; }
+    .headline .ch { display: block; font: 900 176px/1.08 "Noto Sans SC", sans-serif; color: #F2EFE9; }
+    .headline .ch.em { color: #FF7A1A; }
+    .hook-sub { position: absolute; left: 96px; top: 880px; font: 500 34px/1.6 "Noto Sans SC", sans-serif; color: rgba(242, 239, 233, 0.72); }
+    .hook-meta { position: absolute; left: 96px; top: 984px; font: 500 30px/1 "Bahnschrift", sans-serif; letter-spacing: 0.2em; color: rgba(242, 239, 233, 0.5); }
+
+    /* 前景遮挡：行星弧（CSS 静态 blur，永不动画——C7 预烘焙纪律） */
+    .planet-arc {
+      position: absolute; left: -420px; top: 1480px; width: 1400px; height: 1400px;
+      border-radius: 50%; background: radial-gradient(circle at 30% 20%, rgba(255, 122, 26, 0.16), rgba(11, 10, 8, 0.9) 65%);
+      filter: blur(18px); z-index: 5;
+    }
+
+    /* M1 离场预烘焙景深：sharp/blur 双层交叉淡化（C7） */
+    .hook-copy { position: absolute; inset: 0; z-index: 4; }
+    .hook-copy.pre-blur { filter: blur(10px) brightness(0.8); opacity: 0; }
+
+    /* ===== S2 速度曲线（diagram-reveal） ===== */
+    .curve-box { position: absolute; left: 96px; top: 480px; width: 760px; height: 420px; }
+    .curve-box svg { width: 100%; height: 100%; }
+    .telemetry {
+      position: absolute; left: 96px; top: 1000px;
+      font: 700 56px/1 "Bahnschrift", sans-serif; color: #46E08B; font-variant-numeric: tabular-nums;
+    }
+    .telemetry-label { position: absolute; left: 96px; top: 1092px; font: 500 30px/1 "DengXian Light", sans-serif; letter-spacing: 0.18em; color: rgba(242, 239, 233, 0.55); }
+
+    /* ===== S3 isometric 三层（preserve-3d：父链禁五触发器；文字 billboard 贴屏） ===== */
+    .iso-stage { position: absolute; left: 96px; top: 600px; width: 760px; height: 620px; perspective: 1040px; }
+    .iso-stack { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+    .iso-layer {
+      position: absolute; left: -280px; top: -160px; width: 560px; height: 320px;
+      border: 1px solid rgba(255, 122, 26, 0.5); background: rgba(20, 16, 12, 0.82);
+      transform-style: preserve-3d;
+    }
+    .iso-label { position: absolute; left: 50%; top: 50%; text-align: center; }
+    .iso-label .tag { display: block; font: 500 32px/1 "Bahnschrift", sans-serif; color: #FF7A1A; letter-spacing: 0.18em; margin-bottom: 16px; }
+    .iso-label .val { display: block; font: 500 38px/1.4 "Noto Sans SC", sans-serif; color: rgba(242, 239, 233, 0.85); }
+
+    /* ===== S5 payoff ===== */
+    .minimap { position: absolute; left: 96px; top: 300px; width: 4px; height: 700px; background: rgba(255, 122, 26, 0.18); }
+    .minimap .seg { position: absolute; left: 0; width: 4px; height: 140px; background: #FF7A1A; transform-origin: top center; }
+    .minimap .dot { position: absolute; left: -7px; width: 18px; height: 18px; background: #14100C; border: 2px solid rgba(255, 122, 26, 0.55); }
+    .minimap .dot.on { background: #FF7A1A; box-shadow: 0 0 20px rgba(255, 122, 26, 0.5); }
+    .fin-quote { position: absolute; left: 96px; top: 1120px; }
+    .fin-quote .msk { display: block; overflow: hidden; }
+    .fin-quote .ch { display: block; font: 900 96px/1.2 "Noto Sans SC", sans-serif; color: #F2EFE9; }
+    .fin-quote .ch.em { color: #FF7A1A; }
+    .fin-meta { position: absolute; left: 96px; top: 1408px; font: 500 30px/1 "Bahnschrift", sans-serif; letter-spacing: 0.2em; color: rgba(242, 239, 233, 0.5); }
+  </style>
+</head>
+<body>
+<div id="root">
+  <div id="el-s1" class="clip" data-track-index="0" data-start="0" data-duration="31.2">
+    <div id="world">
+      <!-- ===== CH1 hook（world 0-1920） ===== -->
+      <div class="chapter" id="ch1" style="top: 0px;">
+        <div class="hook-grid"></div>
+        <div class="hook-copy" id="hook-copy">
+          <div class="st-eyebrow hook-eyebrow rv" id="hook-eyebrow">KUAFU-7 · 深空轨道任务</div>
+          <div class="headline" id="headline">
+            <div class="msk"><span class="ch em">五次</span></div>
+            <div class="msk"><span class="ch">轨道机动</span></div>
+          </div>
+          <div class="hook-sub rv" id="hook-sub">一台探测器，沿一条轨道轴，逐点点亮五次变轨。</div>
+          <div class="hook-meta rv" id="hook-meta">TIMELINE · 5 MANEUVERS · 31.2S</div>
+        </div>
+        <div class="hook-copy pre-blur" id="hook-blur" aria-hidden="true">
+          <div class="st-eyebrow" style="left: 96px; top: 312px;">KUAFU-7 · 深空轨道任务</div>
+          <div class="headline" style="left: 96px; top: 420px;">
+            <div class="msk"><span class="ch em">五次</span></div>
+            <div class="msk"><span class="ch">轨道机动</span></div>
+          </div>
+        </div>
+        <div class="planet-arc"></div>
+      </div>
+
+      <!-- ===== CH2 M1（world 1920-3520） ===== -->
+      <div class="chapter" id="ch2" style="top: 1920px;">
+        <div class="st-eyebrow rv" style="top: 200px;" id="m1-eyebrow">MANEUVER 01 · 近地点抬升</div>
+        <div class="event-card rv" style="top: 340px;" id="m1-card">
+          <div class="card-label">速度增量 Δv</div>
+          <div class="card-num"><span id="m1-num">0.0</span><span class="unit">m/s</span></div>
+          <div class="card-desc">近地点抬升 512 km，进入捕获轨道。</div>
+          <div class="chips">
+            <span class="chip rv" id="m1-chip-a">近地点 512 KM</span>
+            <span class="chip rv" id="m1-chip-b">倾角 −0.3°</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CH3 M2（world 3520-5120） ===== -->
+      <div class="chapter" id="ch3" style="top: 3520px;">
+        <div class="st-eyebrow rv" style="top: 200px;" id="m2-eyebrow">MANEUVER 02 · 倾角修正</div>
+        <div class="curve-box rv" id="m2-curve">
+          <svg viewBox="0 0 760 420">
+            <path d="M 20 360 C 180 340, 300 300, 400 220 S 640 90, 740 70" fill="none" stroke="rgba(255,122,26,0.25)" stroke-width="2"/>
+            <path id="m2-path" d="M 20 360 C 180 340, 300 300, 400 220 S 640 90, 740 70" fill="none" stroke="#FF7A1A" stroke-width="4"/>
+          </svg>
+        </div>
+        <div class="telemetry rv" id="m2-tele">VEL 7.42 KM/S</div>
+        <div class="telemetry-label rv" id="m2-tele-label">遥测读数 · ON TWOS</div>
+      </div>
+
+      <!-- ===== CH4 M3（world 5120-6720） ===== -->
+      <div class="chapter" id="ch4" style="top: 5120px;">
+        <div class="st-eyebrow rv" style="top: 200px;" id="m3-eyebrow">MANEUVER 03 · 姿态重组</div>
+        <div class="event-card rv" style="top: 340px;" id="m3-card">
+          <div class="card-label">三层太阳翼 · 展开顺序</div>
+          <div class="card-desc">基板解锁 → 支架旋转 → 翼面张紧，全程 41 秒。</div>
+        </div>
+        <div class="iso-stage" id="m3-iso">
+          <div class="iso-stack" id="m3-stack">
+            <div class="iso-layer rv" id="iso-top"><div class="iso-label" id="lbl-top"><span class="tag">L3 翼面</span><span class="val">张紧 98%</span></div></div>
+            <div class="iso-layer rv" id="iso-mid"><div class="iso-label" id="lbl-mid"><span class="tag">L2 支架</span><span class="val">旋转 41°</span></div></div>
+            <div class="iso-layer rv" id="iso-base"><div class="iso-label" id="lbl-base"><span class="tag">L1 基板</span><span class="val">解锁 12 锁扣</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CH5 M4+M5（world 6720-8320） ===== -->
+      <div class="chapter" id="ch5" style="top: 6720px;">
+        <div class="st-eyebrow rv" style="top: 160px;" id="m45-eyebrow">MANEUVER 04 / 05 · 连续点火</div>
+        <div class="event-card rv" style="top: 320px;" id="m4-card">
+          <div class="card-label">M4 · 借力飞行</div>
+          <div class="card-desc">借行星引力偏转 2.4°，不耗推进剂。</div>
+        </div>
+        <div class="event-card rv" style="top: 840px;" id="m5-card">
+          <div class="card-label">M5 · 最终入轨</div>
+          <div class="card-num" style="font-size: 120px;"><span id="m5-num">0.0</span><span class="unit">m/s</span></div>
+          <div class="card-desc">156.0 m/s，捕获环日轨道。</div>
+        </div>
+      </div>
+
+      <!-- ===== CH6 payoff（world 8320-10240） ===== -->
+      <div class="chapter" id="ch6" style="top: 8320px;">
+        <div class="st-eyebrow rv" style="top: 200px;" id="fin-eyebrow">TIMELINE · 全部点亮</div>
+        <div class="minimap rv" id="minimap">
+          <div class="seg" style="top: 0px;"></div>
+          <div class="seg" style="top: 140px;"></div>
+          <div class="seg" style="top: 280px;"></div>
+          <div class="seg" style="top: 420px;"></div>
+          <div class="seg" style="top: 560px;"></div>
+          <div class="dot" style="top: 132px;"></div>
+          <div class="dot" style="top: 272px;"></div>
+          <div class="dot" style="top: 412px;"></div>
+          <div class="dot" style="top: 552px;"></div>
+          <div class="dot" style="top: 682px;"></div>
+        </div>
+        <div class="fin-quote" id="fin-quote">
+          <div class="msk"><span class="ch">追光者，</span></div>
+          <div class="msk"><span class="ch em">抵达。</span></div>
+        </div>
+        <div class="fin-meta rv" id="fin-meta">KUAFU-7 · SOLAR OBSERVATORY · 2026</div>
+      </div>
+
+      <!-- 轨道轴（贯穿全 world） -->
+      <div class="axis-line" id="axis-line" style="top: 600px; height: 9300px;"></div>
+      <div class="axis-node" id="node-m1" style="top: 2880px;"></div>
+      <div class="axis-node" id="node-m2" style="top: 4480px;"></div>
+      <div class="axis-node" id="node-m3" style="top: 6080px;"></div>
+      <div class="axis-node" id="node-m4" style="top: 7300px;"></div>
+      <div class="axis-node" id="node-m5" style="top: 7660px;"></div>
+      <div class="axis-tag" id="tag-m1" style="top: 2864px;">M1</div>
+      <div class="axis-tag" id="tag-m2" style="top: 4464px;">M2</div>
+      <div class="axis-tag" id="tag-m3" style="top: 6064px;">M3</div>
+      <div class="axis-tag" id="tag-m4" style="top: 7284px;">M4</div>
+      <div class="axis-tag" id="tag-m5" style="top: 7644px;">M5</div>
+    </div>
+
+    <canvas id="fx-canvas" style="width: 1080px; height: 1920px;"></canvas>
+    <div class="light-pulse" id="light-pulse"></div>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/EasePack.min.js"></script>
+<script src="assets/canvas-kit.js"></script>
+<script src="assets/beat-grid.js"></script>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  window.__timelines.main = tl;
+
+  const BPM = 100;
+  const T = (t) => BeatGrid.snap(t, BPM, 0);   // 拍点 API：全部事件时刻吸附小节/节拍网格
+  const SLOW = "slow(0.75, 0.5, false)";
+
+  /* ===== 相机 rig：travel(2.0s power2.inOut) + 驻留线性微漂移（≤12px/s，到站不停死） =====
+     到站时刻不变（4.8/9.6/14.4/19.2/24.0 全落小节线）；速度阶跃 <0.5px/帧 不可感知 */
+  tl.to("#world", { y: -30, duration: 2.8, ease: "none" }, 0);            /* ch1 驻留漂移 */
+  tl.to("#world", { y: -1760, duration: 2.0, ease: "power2.inOut" }, 2.8);  /* → M1 */
+  tl.to("#world", { y: -1790, duration: 2.8, ease: "none" }, 4.8);
+  tl.to("#world", { y: -3360, duration: 2.0, ease: "power2.inOut" }, 7.6);  /* → M2 */
+  tl.to("#world", { y: -3390, duration: 2.8, ease: "none" }, 9.6);
+  tl.to("#world", { y: -4960, duration: 2.0, ease: "power2.inOut" }, 12.4); /* → M3 */
+  tl.to("#world", { y: -4990, duration: 2.8, ease: "none" }, 14.4);
+  tl.to("#world", { y: -6560, duration: 2.0, ease: "power2.inOut" }, 17.2); /* → M4/M5 */
+  tl.to("#world", { y: -6610, duration: 3.2, ease: "none" }, 19.2);
+  tl.to("#world", { y: -8320, duration: 1.6, ease: "power2.inOut" }, 22.4); /* → payoff */
+  tl.to("#world", { y: -8360, duration: 7.2, ease: "none" }, 24.0);         /* payoff 驻留漂移 */
+
+  /* ===== 环境层 ambient（T10：相机 1 + 星尘 1 + 光斑 1 = 3 处 ≤4） ===== */
+  const fx = CanvasKit.particles(document.getElementById("fx-canvas"),
+    { seed: 7, count: 30, size: [1, 3], color: "rgba(255, 150, 70, 0.22)", dpr: 1 });
+  const fxState = { t: 0 };
+  tl.to(fxState, { t: 31.2, duration: 31.2, ease: "none", onUpdate: () => fx.draw(fxState.t) }, 0);
+  tl.fromTo("#light-pulse", { opacity: 0.12 },
+    { opacity: 0.24, duration: 3.5, ease: "sine.inOut", yoyo: true, repeat: 8 }, 0.2);
+
+  /* ===== S1 hook（0-9.6） ===== */
+  tl.fromTo("#hook-eyebrow", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out" }, 0.3);
+  tl.fromTo("#headline .ch", { y: "112%" }, { y: "0%", duration: 0.6, ease: "power3.out", stagger: 0.12 }, 0.5);
+  tl.fromTo("#hook-sub", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out" }, 1.4);
+  tl.fromTo("#hook-meta", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power2.out" }, 1.8);
+  tl.fromTo("#axis-line", { scaleY: 0 }, { scaleY: 1, duration: 1.4, ease: "power2.inOut" }, 2.0);
+  tl.fromTo(".planet-arc", { x: -120 }, { x: 0, duration: 2.4, ease: SLOW }, 2.4);
+  /* M1 到站（4.8 小节线）：预备→跟随（T4/T5） */
+  tl.to("#node-m1", { backgroundColor: "#FF7A1A", boxShadow: "0 0 24px rgba(255,122,26,0.55)", duration: 0.4, ease: "power2.out" }, T(4.8));
+  tl.fromTo("#m1-eyebrow", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, T(4.8) - 0.15);
+  tl.fromTo("#m1-card", { y: 48, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out" }, T(4.8) - 0.15);
+  (function () {
+    const el = document.getElementById("m1-num"), proxy = { v: 0 };
+    tl.to(proxy, { v: 43.2, duration: 0.9, ease: "power1.inOut",
+      onUpdate: () => { el.textContent = proxy.v.toFixed(1); } }, 5.0);
+  })();
+  tl.fromTo("#m1-chip-a", { y: 32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.18, ease: "expo.out" }, 7.6);
+  tl.fromTo("#m1-chip-b", { y: 32, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.18, ease: "expo.out" }, 7.75);
+  /* 离场预烘焙景深：sharp/blur 双层交叉淡化（C7——只动 opacity） */
+  tl.to("#hook-blur", { opacity: 1, duration: 0.6, ease: "power2.inOut" }, 3.2);
+  /* 前景道具随相机离场淡出（C9：行星弧属 hook 章节，不许穿越后续站位压暗卡片） */
+  tl.to(".planet-arc", { autoAlpha: 0, duration: 0.8, ease: "power2.inOut" }, 3.6);
+
+  /* ===== S2 M2（9.6-14.4） ===== */
+  tl.fromTo("#m2-eyebrow", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, T(9.6) - 0.15);
+  tl.fromTo("#m2-curve", { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out" }, T(9.6) - 0.15);
+  (function () {
+    const path = document.getElementById("m2-path");
+    const L = path.getTotalLength();
+    path.style.strokeDasharray = L;
+    tl.fromTo(path, { strokeDashoffset: L }, { strokeDashoffset: L * 0.45, duration: 1.4, ease: "power2.inOut" }, 9.9);
+  })();
+  (function () {
+    const el = document.getElementById("m2-tele"), proxy = { v: 0 };
+    tl.to(proxy, { v: 87, duration: 1.2, ease: "steps(8)",          /* on twos：仪表跳变语义（E7） */
+      onUpdate: () => { el.textContent = "VEL " + (7.42 + proxy.v * 0.01).toFixed(2) + " KM/S"; } }, 11.5);
+  })();
+  tl.fromTo("#m2-tele", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, 11.4);
+  tl.fromTo("#m2-tele-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power2.out" }, 11.5);
+  tl.to("#node-m2", { backgroundColor: "#FF7A1A", boxShadow: "0 0 24px rgba(255,122,26,0.55)", duration: 0.4, ease: "power2.out" }, T(9.6));
+
+  /* ===== S3 M3（14.4-19.2） ===== */
+  tl.fromTo("#m3-eyebrow", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, T(14.4) - 0.15);
+  tl.fromTo("#m3-card", { y: 48, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, ease: "power3.out" }, T(14.4) - 0.15);
+  /* 三层抽拉：transform-only；板面只给几何（俯仰 55°，无面内旋转），文字 billboard 反向旋转贴屏 */
+  tl.set("#m3-stack", { x: 0, y: 0, rotationX: 55, rotationZ: 0 }, 0);
+  tl.set("#iso-top", { z: 0, y: 0 }, 0);
+  tl.set("#iso-mid", { z: 0, y: 0 }, 0);
+  tl.set("#iso-base", { z: 0, y: 0 }, 0);
+  tl.set(".iso-label", { xPercent: -50, yPercent: -50, rotationX: -55, rotationZ: 0 }, 0);
+  tl.fromTo("#iso-top", { autoAlpha: 0 }, { autoAlpha: 1, z: 220, y: -190, duration: 0.5, ease: "power3.inOut" }, 15.0);
+  tl.fromTo("#iso-mid", { autoAlpha: 0 }, { autoAlpha: 1, z: 100, y: 0, duration: 0.5, ease: "power3.inOut" }, 15.4);
+  tl.fromTo("#iso-base", { autoAlpha: 0 }, { autoAlpha: 1, z: 0, y: 130, duration: 0.5, ease: "power3.inOut" }, 15.8);
+  tl.to("#node-m3", { backgroundColor: "#FF7A1A", boxShadow: "0 0 24px rgba(255,122,26,0.55)", duration: 0.4, ease: "power2.out" }, T(14.4));
+
+  /* ===== S4 M4/M5（19.2-24.0） ===== */
+  tl.fromTo("#m45-eyebrow", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, T(19.2) - 0.15);
+  tl.fromTo("#m4-card", { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, ease: "power3.out" }, T(19.2) - 0.15);
+  tl.to("#node-m4", { backgroundColor: "#FF7A1A", boxShadow: "0 0 24px rgba(255,122,26,0.55)", duration: 0.4, ease: "power2.out" }, T(19.2));
+  /* M5：预备蓄力（T4，反向 12% 行程）→ 释放；全片唯一 overshoot 在节点（T6 纪律） */
+  tl.set("#m5-card", { y: -64 }, 19.7);
+  tl.fromTo("#m5-card", { autoAlpha: 0 }, { autoAlpha: 1, y: -72, duration: 0.12, ease: "power2.in" }, 19.8);
+  tl.to("#m5-card", { y: 0, duration: 0.5, ease: "power3.out" }, 19.95);
+  (function () {
+    const el = document.getElementById("m5-num"), proxy = { v: 0 };
+    tl.to(proxy, { v: 156, duration: 0.9, ease: "power1.inOut",
+      onUpdate: () => { el.textContent = proxy.v.toFixed(1); } }, 20.4);
+  })();
+  tl.to("#node-m5", { backgroundColor: "#FF7A1A", boxShadow: "0 0 32px rgba(255,122,26,0.7)", duration: 0.5, ease: "back.out(1.7)" }, T(21.0));
+
+  /* ===== S5 payoff（24.0-31.2） ===== */
+  tl.set("#minimap .seg", { scaleY: 0 }, 0);
+  tl.fromTo("#fin-eyebrow", { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" }, T(24.0) - 0.15);
+  tl.fromTo("#minimap", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power2.out" }, T(24.0) - 0.1);
+  tl.to("#minimap .seg", { scaleY: 1, duration: 0.4, ease: "power1.out", stagger: { each: 0.5, from: "start" } }, 24.3);
+  tl.to("#minimap .dot", { backgroundColor: "#FF7A1A", boxShadow: "0 0 18px rgba(255,122,26,0.5)", duration: 0.35, ease: "power2.out", stagger: { each: 0.5, from: "start" } }, 24.4);
+  tl.fromTo("#fin-quote .ch", { y: "112%" }, { y: "0%", duration: 0.7, ease: "power3.out", stagger: 0.12 }, 26.0);
+  tl.fromTo("#fin-meta", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power2.out" }, 28.5);
+  /* 28.9-31.2：结尾 settle/ambient（T9：结尾留 10-15%） */
+</script>
+</body>
+</html>

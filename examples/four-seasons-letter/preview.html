@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>山中来信（broadsheet-1920 · 拆信封 · 16:9）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 1920px; height: 1080px; overflow: hidden; background: #E8DCC3; }
+
+    #root {
+      position: relative; width: 1920px; height: 1080px;
+      overflow: hidden; background: #E8DCC3;
+      font-family: "Noto Serif SC", serif; color: #1C1917;
+    }
+
+    @font-face { font-family: "Noto Serif SC"; src: local("Noto Serif SC"), local("Noto Serif SC Variable"); font-display: swap; }
+    @font-face { font-family: "Noto Sans SC"; src: local("Noto Sans SC"), local("Noto Sans SC Variable"); font-display: swap; }
+    @font-face { font-family: "KaiTi"; src: local("KaiTi"); font-display: swap; }
+    @font-face { font-family: "DengXian Light"; src: local("DengXian Light"), local("DengXian"); font-display: swap; }
+    @font-face { font-family: "Bahnschrift"; src: local("Bahnschrift"); font-display: swap; }
+
+    /* ===== 层序：bg 纹理(0) < 章节 clips(5) < 信封组(10) < 信纸组(20) < 窗光(29) < grain(30) < 暗角(31) ===== */
+
+    .bg-texture {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 252, 240, 0.5), transparent 45%),
+        repeating-linear-gradient(45deg, rgba(28, 25, 23, 0.03) 0 2px, transparent 2px 6px),
+        linear-gradient(180deg, #EAE0C8, #E0D2B4);
+    }
+
+    .clip { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; z-index: 5; }
+    #el-s1 { opacity: 1; visibility: visible; }
+
+    /* 信封组（root 常驻层）：信封本体 + 口盖 + 火漆两半 */
+    #envelope-group { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+    .env-body {
+      position: absolute; left: 860px; top: 360px; width: 700px; height: 380px;
+      background: linear-gradient(180deg, #EFE6D0, #E2D5B8);
+      border: 1px solid rgba(28, 25, 23, 0.25);
+      box-shadow: 0 24px 48px rgba(28, 25, 23, 0.22);
+    }
+    .env-flap {
+      position: absolute; left: 860px; top: 360px; width: 700px; height: 210px;
+      background: linear-gradient(180deg, #E6DCC4, #EBE2CC);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-bottom: 1px solid rgba(28, 25, 23, 0.18);
+      transform-origin: top center;
+    }
+    .env-addr { position: absolute; left: 920px; top: 560px; font: 400 40px/1.6 "KaiTi", serif; color: rgba(28, 25, 23, 0.8); }
+    .env-from { position: absolute; left: 1370px; top: 660px; font: 400 28px/1.4 "KaiTi", serif; color: rgba(28, 25, 23, 0.55); }
+    .seal {
+      position: absolute; left: 1170px; top: 470px; width: 64px; height: 64px;
+      background: radial-gradient(circle at 35% 30%, #A34A38, #8C3B2E 70%);
+      border-radius: 50%;
+      font: 700 34px/64px "Noto Serif SC", serif; color: #F2EAD8; text-align: center;
+      box-shadow: 0 4px 12px rgba(140, 59, 46, 0.4);
+    }
+
+    /* 信纸组（Track 0 贯穿）：信纸 + 信文 + 邮戳 + 折页 + 车票 */
+    #paper-group { position: absolute; inset: 0; z-index: 20; pointer-events: none; perspective: 1600px; }
+    .paper {
+      position: absolute; left: 703px; top: 160px; width: 1120px; height: 760px;
+      background:
+        repeating-linear-gradient(180deg, transparent 0 62px, rgba(28, 25, 23, 0.1) 62px 63px),
+        linear-gradient(180deg, #F4EDDC, #EFE5CE);
+      box-shadow: 0 30px 60px rgba(28, 25, 23, 0.28);
+      border: 1px solid rgba(28, 25, 23, 0.18);
+    }
+    .paper-leaf {
+      position: absolute; left: 703px; top: 920px; width: 1120px; height: 560px;
+      background: linear-gradient(180deg, #F2EBD9, #EBE1C9);
+      box-shadow: 0 24px 48px rgba(28, 25, 23, 0.2);
+      border: 1px solid rgba(28, 25, 23, 0.15);
+      transform-origin: top center;
+    }
+    .letter-head { position: absolute; left: 80px; top: 72px; font: 700 48px/1 "KaiTi", serif; color: #1C1917; }
+    .letter-date { position: absolute; left: 80px; top: 140px; font: 400 24px/1 "Bahnschrift", "DengXian Light", sans-serif; letter-spacing: 0.2em; color: rgba(28, 25, 23, 0.55); }
+    .season-tag { position: absolute; font: 700 36px/1 "Noto Serif SC", serif; color: #8C3B2E; }
+    .letter-line { position: absolute; font: 400 40px/1.7 "KaiTi", serif; color: #1C1917; }
+    .col-line { position: absolute; top: 0; width: 1px; height: 100%; background: rgba(28, 25, 23, 0.18); }
+
+    .postmark {
+      position: absolute; width: 150px; height: 150px; border-radius: 50%;
+      border: 3px double rgba(140, 59, 46, 0.75); color: rgba(140, 59, 46, 0.85);
+      font: 700 34px/150px "Bahnschrift", sans-serif; text-align: center;
+      opacity: 0;
+    }
+    .ticket {
+      position: absolute; left: 300px; top: 1090px; width: 640px; height: 250px;
+      background: linear-gradient(180deg, #F0E7D2, #E7DBC0);
+      border: 1px solid rgba(28, 25, 23, 0.35); border-right: 2px dashed rgba(28, 25, 23, 0.4);
+      box-shadow: 0 20px 40px rgba(28, 25, 23, 0.25);
+      padding: 32px 40px; transform: rotate(-3deg);
+    }
+    .ticket .t-route { font: 700 40px/1 "Noto Serif SC", serif; color: #1C1917; }
+    .ticket .t-no { font: 500 30px/1 "Bahnschrift", sans-serif; color: #8C3B2E; letter-spacing: 0.12em; margin-top: 20px; }
+    .ticket .t-seat { position: absolute; right: 120px; top: 96px; font: 400 30px/1 "KaiTi", serif; color: rgba(28, 25, 23, 0.65); }
+    .ticket-note { position: absolute; left: 80px; top: 1064px; font: 400 34px/1.6 "KaiTi", serif; color: #1C1917; }
+
+    /* 季节大字（左 38.2% 区） */
+    .season-word { position: absolute; left: 140px; top: 300px; font: 900 220px/1 "Noto Serif SC", serif; }
+    .season-word .en { display: block; font: 500 30px/1 "Bahnschrift", sans-serif; letter-spacing: 0.4em; color: rgba(28, 25, 23, 0.45); margin-top: 24px; }
+    .sw-spring { color: #7A8B5E; } .sw-summer { color: #4A5668; } .sw-autumn { color: #A05A2C; } .sw-winter { color: #6B7F8E; }
+
+    /* 报头（S1 hook） */
+    .masthead { position: absolute; left: 140px; top: 200px; }
+    .masthead .m-big { font: 900 130px/1.1 "Noto Serif SC", serif; color: #1C1917; }
+    .masthead .m-sub { font: 500 30px/1 "Bahnschrift", "DengXian Light", sans-serif; letter-spacing: 0.35em; color: rgba(28, 25, 23, 0.5); margin-top: 32px; }
+    .fold-creases { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 358px, rgba(28,25,23,0.08) 358px 360px); }
+
+    /* 氛围层 */
+    #fx-canvas { position: absolute; inset: 0; z-index: 28; pointer-events: none; }
+    .window-light {
+      position: absolute; inset: 0; z-index: 29; pointer-events: none;
+      background: radial-gradient(ellipse at 18% 8%, rgba(255, 250, 230, 0.4), transparent 50%);
+    }
+    .firefly { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: rgba(220, 230, 160, 0.9); box-shadow: 0 0 14px rgba(220, 230, 160, 0.8); }
+    .grain {
+      position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0.09;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+    }
+    .vignette {
+      position: absolute; inset: 0; z-index: 31; pointer-events: none;
+      background: radial-gradient(ellipse, transparent 52%, rgba(40, 30, 16, 0.32) 100%);
+    }
+    .rv { opacity: 0; }
+  </style>
+
+<style id="pv-style">
+  html, body { width: 100% !important; height: 100% !important; overflow: hidden !important; }
+  body { background: #05070D; display: flex; flex-direction: column; }
+  #pv-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #pv-stage { flex: none; overflow: hidden; border-radius: 28px;
+              box-shadow: 0 0 0 10px #1B2333, 0 30px 80px rgba(0,0,0,.6); }
+  #pv-stage > #root { transform-origin: top left; }
+  #pv-bar { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+            background: #0B1220; border-top: 1px solid #1E2A44; color: #E2E8F0;
+            font: 13px/1 Consolas, "Microsoft YaHei", monospace; }
+  .pv-btn { padding: 7px 14px; border: 1px solid #2A3A5C; border-radius: 8px; background: #101A30;
+            color: #E2E8F0; cursor: pointer; font: inherit; white-space: nowrap; }
+  .pv-btn:hover { background: #1A2A4A; }
+  .pv-btn.primary { background: #D8B45A; border-color: #D8B45A; color: #0A0E1A; font-weight: 700; }
+  #pv-slider { flex: 1; accent-color: #D8B45A; }
+  .pv-chip { padding: 5px 9px; border: 1px solid #2A3A5C; border-radius: 999px; background: transparent;
+             color: #9FB0D0; cursor: pointer; font: inherit; font-size: 12px; }
+  .pv-chip:hover { color: #F5F2E9; border-color: #D8B45A; }
+  #pv-time { min-width: 110px; text-align: center; color: #D8B45A; }
+  #pv-hint { color: #6C7A96; font: 12px/1 Consolas, monospace; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="bg-texture"></div>
+
+  <!-- 章节内容层 -->
+  <div id="el-s1" class="clip" data-track-index="1" data-start="0" data-duration="30">
+    <div class="masthead" id="masthead">
+      <div class="m-big msk-line"><span class="ch rv">山中来信</span></div>
+      <div class="m-sub rv" id="m-sub">A LETTER FROM THE HILLS · 1922—1925</div>
+    </div>
+    <div class="fold-creases"></div>
+  </div>
+  <div id="el-s2" class="clip" data-track-index="1" data-start="6" data-duration="6.2">
+    <div class="season-word sw-spring" id="word-spring">春<span class="en">SPRING</span></div>
+  </div>
+  <div id="el-s3" class="clip" data-track-index="1" data-start="12.2" data-duration="6.2">
+    <div class="season-word sw-summer" id="word-summer" style="top: 240px;">夏<span class="en">SUMMER</span></div>
+    <div class="season-word sw-autumn" id="word-autumn" style="top: 620px;">秋<span class="en">AUTUMN</span></div>
+    <div class="firefly rv" id="ff1" style="left: 300px; top: 380px;"></div>
+    <div class="firefly rv" id="ff2" style="left: 480px; top: 640px;"></div>
+    <div class="firefly rv" id="ff3" style="left: 220px; top: 820px;"></div>
+  </div>
+  <div id="el-s4" class="clip" data-track-index="1" data-start="18.4" data-duration="6.2">
+    <div class="season-word sw-winter" id="word-winter">冬<span class="en">WINTER</span></div>
+  </div>
+  <div id="el-s5" class="clip" data-track-index="1" data-start="24.4" data-duration="5.6">
+    <div class="season-word" id="word-fin" style="color: #8C3B2E; top: 340px;">待启<span class="en">TO BE OPENED</span></div>
+  </div>
+
+  <!-- 信封组（root 常驻，z10） -->
+  <div id="envelope-group">
+    <div class="env-body rv" id="env-body"></div>
+    <div class="env-flap rv" id="env-flap"></div>
+    <div class="env-addr rv" id="env-addr">启明 君启</div>
+    <div class="env-from rv" id="env-from">山中人 缄</div>
+    <div class="seal rv" id="seal">山</div>
+  </div>
+
+  <!-- 信纸组（Track 0 贯穿，z20） -->
+  <div id="paper-group">
+    <div class="paper rv" id="paper">
+      <div class="letter-head rv" id="letter-head">见字如面</div>
+      <div class="letter-date rv" id="letter-date">一九二二年三月 · 山中</div>
+      <div class="season-tag rv" style="left: 80px; top: 230px;" id="tag-spring">〔春山〕</div>
+      <div class="letter-line rv" style="left: 80px; top: 300px;" id="line-spring">春山的雪化了，茶芽三万。</div>
+      <div class="col-line" style="left: 560px;"></div>
+    </div>
+    <div class="paper-leaf rv" id="paper-leaf">
+      <div class="season-tag" style="left: 80px; top: 60px;" id="tag-summer">〔夏夜〕</div>
+      <div class="letter-line" style="left: 80px; top: 128px;" id="line-summer">萤火入帐，星河低到屋檐。</div>
+      <div class="season-tag" style="left: 620px; top: 60px;" id="tag-autumn">〔秋霜〕</div>
+      <div class="letter-line" style="left: 620px; top: 128px;" id="line-autumn">霜降之后，柿红满山。</div>
+      <div class="col-line" style="left: 560px;"></div>
+      <div class="ticket-note rv" id="ticket-note" style="left: 620px; top: 300px;">冬雪将至，附票一张。</div>
+    </div>
+    <div class="postmark rv" id="postmark-1" style="left: 1490px; top: 240px;">1922</div>
+    <div class="postmark rv" id="postmark-2" style="left: 1560px; top: 980px;">1923</div>
+    <div class="ticket rv" id="ticket">
+      <div class="t-route">入山 · 冬雪班次</div>
+      <div class="t-no">NO. 1925-0117 · SINGLE</div>
+      <div class="t-seat">靠窗</div>
+    </div>
+  </div>
+
+  <canvas id="fx-canvas" style="width: 1920px; height: 1080px;"></canvas>
+  <div class="window-light"></div>
+  <div class="firefly" id="ff-none" style="display: none;"></div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/EasePack.min.js"></script>
+<script src="assets/canvas-kit.js"></script>
+<script src="assets/beat-grid.js"></script>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  window.__timelines.main = tl;
+
+  const BPM = 80;
+  const T = (t) => BeatGrid.snap(t, BPM, 0);
+  const SLOW = "slow(0.75, 0.5, false)";
+  const tlSet = (t, sel, props) => tl.set(sel, props, t);
+
+  /* 全片 KB（镜头语言载体：同方向缓推，逐章接力；S3 起 group 纵推让折页/夹层入画） */
+  tl.fromTo("#el-s1", { scale: 1 }, { scale: 1.05, duration: 9, ease: SLOW }, 0);
+  tl.fromTo("#paper-group", { scale: 1 }, { scale: 1.02, duration: 6, ease: SLOW }, 6);
+  tl.to("#paper-group", { y: -460, duration: 0.8, ease: "power2.inOut" }, 12.0);
+  tl.fromTo("#el-s3", { scale: 1 }, { scale: 1.04, duration: 6, ease: SLOW }, 12.2);
+  tl.fromTo("#el-s4", { scale: 1 }, { scale: 1.04, duration: 6, ease: SLOW }, 18.4);
+
+  /* ===== S1 信封（0-6） ===== */
+  tl.fromTo("#masthead .ch", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.5);
+  tl.fromTo("#m-sub", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 1.3);
+  tl.fromTo("#env-body", { y: 60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: "power3.out" }, 1.9);
+  tl.fromTo("#env-flap", { rotationX: -70, autoAlpha: 0 }, { rotationX: 0, autoAlpha: 1, duration: 0.7, ease: "power3.out" }, 2.2);
+  tl.fromTo("#env-addr", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 2.6);
+  tl.fromTo("#env-from", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 2.8);
+  tl.fromTo("#seal", { autoAlpha: 0, scale: 1.2 }, { autoAlpha: 1, scale: 1.12, duration: 0.35, ease: "power2.in" }, 2.9);  /* 火漆盖落 */
+  tl.to("#seal", { scale: 1, duration: 0.4, ease: "power2.in" }, 3.4);   /* 火漆预备蓄力 */
+  /* 火漆裂开（4.2）：整颗压裂摇晃 + 信封口开启承担"开了"的表达 */
+  tl.to("#seal", { rotation: -5, y: 4, duration: 0.12, ease: "power2.in" }, 4.2);
+  tl.to("#seal", { rotation: 4, y: -2, duration: 0.14, ease: "power2.inOut" }, 4.32);
+  tl.to("#seal", { rotation: -2, duration: 0.3, ease: "power2.out" }, 4.46);
+  tl.to("#env-flap", { rotationX: 24, duration: 0.7, ease: "power2.inOut" }, 4.2);
+  /* 信纸露头（5.2）：peek */
+  tl.fromTo("#paper", { y: 60, autoAlpha: 0 }, { y: -40, autoAlpha: 0.55, duration: 0.8, ease: "power2.out" }, 5.2);
+
+  /* ===== S2 信纸升起 + 春（6.0-12.0） ===== */
+  tl.to("#paper", { y: 0, autoAlpha: 1, duration: 1.4, ease: "power2.inOut" }, 5.8);   /* kb-relay：升至阅读位 */
+  tlSet(6.0, "#el-s2", { autoAlpha: 1 });
+  tlSet(6.3, "#el-s1", { autoAlpha: 0.28 });                                            /* 报头退位成背景 */
+  tl.fromTo("#word-spring", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: "power3.out" }, 6.4);
+  tl.fromTo("#letter-head", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 6.6);
+  tl.fromTo("#letter-date", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, 6.9);
+  tl.fromTo("#tag-spring", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, 7.4);
+  tl.fromTo("#line-spring", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, 7.6);
+  /* 邮戳 1922 盖落（highlights #3 印章复用） */
+  tl.fromTo("#postmark-1", { scale: 1.45, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.9, duration: 0.45, ease: "power2.in" }, 10.0);
+
+  /* ===== S3 折页展开·夏秋（12.0-18.0）：折页是真折叠，章节字随章退场 ===== */
+  tlSet(12.0, "#el-s2", { autoAlpha: 0 });
+  tlSet(12.2, "#el-s3", { autoAlpha: 1 });
+  tl.set("#paper-leaf", { rotationX: -100 }, 0);
+  tl.to("#paper-leaf", { rotationX: 0, duration: 1.0, ease: "power2.inOut" }, 12.0);
+  tl.fromTo("#paper-leaf", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: "power2.out" }, 12.0);
+  tl.fromTo("#word-summer", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: "power3.out" }, 13.2);
+  tl.fromTo("#tag-summer", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power2.out" }, 13.6);
+  tl.fromTo("#line-summer", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, 13.9);
+  tl.fromTo("#word-autumn", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: "power3.out" }, 14.2);
+  tl.fromTo("#tag-autumn", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power2.out" }, 14.6);
+  tl.fromTo("#line-autumn", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, 14.9);
+  tl.fromTo("#postmark-2", { scale: 1.45, autoAlpha: 0 }, { scale: 1, autoAlpha: 0.9, duration: 0.45, ease: "power2.in" }, 15.6);
+  /* 萤火（S3 内 ambient，随章退场） */
+  tl.fromTo("#ff1", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power2.out" }, 13.2);
+  tl.to("#ff1", { x: 60, y: -40, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 13.2);
+  tl.fromTo("#ff2", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power2.out" }, 13.6);
+  tl.to("#ff2", { x: -50, y: -60, duration: 2.0, ease: "sine.inOut", yoyo: true, repeat: 1 }, 13.6);
+  tl.fromTo("#ff3", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power2.out" }, 14.2);
+  tl.to("#ff3", { x: 70, y: -30, duration: 2.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 14.2);
+  tl.to(["#ff1", "#ff2", "#ff3"], { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 17.8);
+
+  /* ===== S4 夹层车票（18.0-24.0） ===== */
+  tlSet(18.0, "#el-s3", { autoAlpha: 0 });
+  tlSet(18.4, "#el-s4", { autoAlpha: 1 });
+  tl.fromTo("#word-winter", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: "power3.out" }, 18.6);
+  /* 掀角：paper-leaf 右下角上掀露出夹层（transform-origin 右下） */
+  tl.to("#paper-leaf", { rotationX: -9, y: 30, duration: 0.8, ease: "power2.inOut" }, 17.8);
+  /* 车票滑出（跟随：掀角后 0.15s） */
+  tl.fromTo("#ticket", { x: 300, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.9, ease: "power3.out" }, 18.6);
+  tl.fromTo("#ticket-note", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power2.out" }, 21.0);
+
+  /* ===== S5 折回+落款（24.0-30.0）：章节字已全部退场，仅报头低透明常驻 ===== */
+  tlSet(24.0, "#el-s4", { autoAlpha: 0 });
+  tlSet(24.4, "#el-s5", { autoAlpha: 1 });
+  tlSet(24.4, "#el-s1", { autoAlpha: 0.15 });
+  tl.to("#paper-group", { y: 0, duration: 1.2, ease: "power2.inOut" }, 24.2);
+  tl.to("#paper-leaf", { rotationX: -100, y: 0, duration: 1.2, ease: "power2.inOut" }, 24.2);
+  tl.to("#ticket", { x: 260, autoAlpha: 0, duration: 1.0, ease: "power2.in" }, 24.2);
+  tl.to("#paper", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 25.4);
+  tl.to("#paper-leaf", { autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 25.4);
+  tl.to("#postmark-1", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 25.4);
+  tl.to("#postmark-2", { autoAlpha: 0, duration: 0.5, ease: "power2.in" }, 25.5);
+  /* 信封合上：口盖复位 + 火漆回正 */
+  tl.to("#env-flap", { rotationX: 0, duration: 0.8, ease: "power2.inOut" }, 25.8);
+  tl.to("#seal", { rotation: 0, y: 0, duration: 0.6, ease: "power2.inOut" }, 27.0);
+  /* 落版 */
+  tl.fromTo("#word-fin", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power3.out" }, 28.2);
+  /* 28.2-30.0：结尾 settle（T9） */
+
+  /* ===== 环境层 ambient（KB 1 + 浮尘 1 + 萤火 1 = 3 ≤4） ===== */
+  const fx = CanvasKit.particles(document.getElementById("fx-canvas"),
+    { seed: 11, count: 20, size: [1, 2.5], color: "rgba(140, 100, 40, 0.2)", dpr: 1 });
+  const fxState = { t: 0 };
+  tl.to(fxState, { t: 30, duration: 30, ease: "none", onUpdate: () => fx.draw(fxState.t) }, 0);
+</script>
+
+<div id="pv-wrap"><div id="pv-stage"></div></div>
+<div id="pv-bar">
+  <button class="pv-btn primary" id="pv-play">▶ 播放 (Space)</button>
+  <span id="pv-time">00:00.0 / 00:30.0</span>
+  <input id="pv-slider" type="range" min="0" max="30" step="0.05" value="0">
+  <button class="pv-btn" id="pv-prev" title="上一帧 (←)">◂帧</button>
+  <button class="pv-btn" id="pv-next" title="下一帧 (→)">帧▸</button>
+  <button class="pv-btn" id="pv-rate">1.0×</button>
+  <button class="pv-chip" data-t="0">s1·0s</button><button class="pv-chip" data-t="6">s2·6s</button><button class="pv-chip" data-t="12.2">s3·12.2s</button><button class="pv-chip" data-t="18.4">s4·18.4s</button><button class="pv-chip" data-t="24.4">s5·24.4s</button>
+  <span id="pv-hint" title="Space 播放/暂停 · ←/→ 逐帧 · Shift+←/→ 跳1s · URL 加 ?t=秒 直达">Space·←/→·Shift=1s</span>
+</div>
+<script>
+(function () {
+  "use strict";
+  var root = document.getElementById("root");
+  if (!root) { document.body.insertAdjacentHTML("afterbegin", "<p style='color:#f66;padding:20px'>[preview] 未找到 #root</p>"); return; }
+  var stage = document.getElementById("pv-stage");
+  stage.appendChild(root);                       /* 画布挪入缩放舞台（transform 不影响内部布局） */
+  var FPS = Number(root.getAttribute("data-fps")) || 30;
+  var TOTAL = Number(root.getAttribute("data-duration")) || 30;
+  var STAGE_W = 1920;
+  var STAGE_H = 1080;
+  function fit() {
+    var s = Math.min((innerWidth - 48) / STAGE_W, (innerHeight - 110) / STAGE_H);
+    stage.style.width = STAGE_W * s + "px";
+    stage.style.height = STAGE_H * s + "px";
+    root.style.transform = "scale(" + s.toFixed(4) + ")";
+  }
+  addEventListener("resize", fit); fit();
+
+  var tl = (window.__timelines || {})["main"];
+  var hint = document.getElementById("pv-hint");
+  if (!tl) { hint.textContent = "❌ window.__timelines['main'] 未注册（composition 脚本未执行 / GSAP CDN 未加载）"; hint.style.color = "#f66"; return; }
+
+  var t = 0, playing = false, rate = 1.0, last = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var slider = $("pv-slider"), timeEl = $("pv-time"), playBtn = $("pv-play"), rateBtn = $("pv-rate");
+  var videos = Array.prototype.slice.call(document.querySelectorAll("video"));
+
+  function syncVideos(forceSeek) {
+    for (var i = 0; i < videos.length; i++) {
+      var v = videos[i];
+      var start = parseFloat(v.getAttribute("data-start") || 0);
+      var dur = parseFloat(v.getAttribute("data-duration") || TOTAL);
+      var mediaStart = parseFloat(v.getAttribute("data-media-start") || 0);
+      var isActive = (t >= start - 0.05 && t < start + dur);
+      if (isActive) {
+        var expected = mediaStart + Math.max(0, t - start);
+        if (playing) {
+          v.playbackRate = rate;
+          if (v.paused) {
+            v.currentTime = expected;
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          } else if (Math.abs(v.currentTime - expected) > 0.25) {
+            v.currentTime = expected;
+          }
+        } else {
+          if (!v.paused) v.pause();
+          if (forceSeek || Math.abs(v.currentTime - expected) > 0.04) {
+            v.currentTime = expected;
+          }
+        }
+      } else {
+        if (!v.paused) v.pause();
+      }
+    }
+  }
+
+  function fmtT(s) { var m = Math.floor(s / 60), r = s - m * 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r.toFixed(1); }
+  function render(forceSeek) {
+    tl.seek(t, false);
+    slider.value = t;
+    timeEl.textContent = fmtT(t) + " / " + fmtT(TOTAL);
+    syncVideos(forceSeek);
+  }
+  function pause() {
+    playing = false;
+    playBtn.textContent = "▶ 播放 (Space)";
+    playBtn.classList.add("primary");
+    videos.forEach(function (v) { if (!v.paused) v.pause(); });
+  }
+  function play() { if (t >= TOTAL - 0.01) t = 0; playing = true; playBtn.textContent = "⏸ 暂停 (Space)"; playBtn.classList.remove("primary"); }
+  function seek(v, keepPlay) { t = Math.max(0, Math.min(TOTAL, v)); if (!keepPlay) pause(); render(true); }
+
+  playBtn.onclick = function () { playing ? pause() : play(); };
+  slider.oninput = function () { seek(Number(slider.value)); };
+  $("pv-prev").onclick = function () { seek(t - 1 / FPS); };
+  $("pv-next").onclick = function () { seek(t + 1 / FPS); };
+  rateBtn.onclick = function () {
+    rate = rate === 1 ? 2 : rate === 2 ? 0.5 : 1;
+    rateBtn.textContent = rate.toFixed(1) + "×";
+    videos.forEach(function (v) { v.playbackRate = rate; });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".pv-chip"), function (c) {
+    c.onclick = function () { seek(Number(c.getAttribute("data-t"))); };
+  });
+  addEventListener("keydown", function (e) {
+    if (e.code === "Space") { e.preventDefault(); playing ? pause() : play(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); seek(t + (e.shiftKey ? 1 : 1 / FPS)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); seek(t - (e.shiftKey ? 1 : 1 / FPS)); }
+  });
+  function loop(now) {
+    if (playing) {
+      t += (last ? (now - last) / 1000 : 0) * rate;
+      if (t >= TOTAL) { t = TOTAL; pause(); }
+      render(false);
+    }
+    last = now;
+    requestAnimationFrame(loop);
+  }
+  var q = new URLSearchParams(location.search).get("t");   /* ?t=秒：加载即定位 */
+  seek(q ? Number(q) : 0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
