@@ -1,7 +1,7 @@
 # 视频生产经验手册（PLAYBOOK）
 
 > **角色声明**：本文件 = 血泪叙事 + 本机环境坑（§四）。规范与配方不在本文件维护——
-> 视觉规范→design-language.md、骨架坑→scene-skeletons.md 坑表 A/B、流程→PIPELINE.md、
+> 视觉规范→design-language.md、踩坑记录→pits.md、流程→PIPELINE.md、
 > 索引→SKILL.md 文件路由表、反哺规则→CONTRIBUTING.md。发现本文件出现"规范正文"，
 > 请 PR 移到权威文件并留指针（防"哪个文件都有"）。
 > 来源：20260820 起各实战项目的持续复盘（美网/咖啡/城市夜/茶/睡眠/滚动相机/跑鞋/转场实验等），越往后越新。
@@ -16,13 +16,13 @@
    避免 11 场做完才发现方向错的整片返工。
 4. **Skill 加载 ≠ 会用**：SKILL.md 正文只是索引，`references/` 里才是干货。
    权威文件路由见 `skills/motion-recipes/SKILL.md` 的文件路由表（视觉规范→design-language.md、
-   坑表与骨架索引→scene-skeletons.md（骨架代码在 skeletons/ 一骨架一文件）、转场→references/transitions.md，按需加载不一次读完）。
+   坑表与布局族→pits.md、转场→knowledge/transitions.md，按需加载不一次读完）。
 5. **事实纪律**：屏显数据只能来自用户文案或可查证事实，禁止编造填充
    （"夜场 23:00 灯光"是编的，被用户抓包）。
 6. **审美自检独立于技术校验**：npm run check 全绿 ≠ 好看。渲染前关键帧 vs moodboard 逐场比，
    自己先以"用户会骂什么"的视角过一遍（网球像不像、歪不歪、简不简陋）。
 7. **反呆板配方库 `motion-recipes`**（20260828 新增，20260903 v0.2.0 升维，G4/G6 强制）：写场景从十大骨架抄起（禁裸 div）、
-   每场过动效预算（视线接力+明暗调光）；"平滑"转场优先同世界 re-layout——morph-kit 有"清场飞行"前科
+   每场过动效预算（视线接力+明暗调光）；"平滑"转场优先同世界 re-layout——共享元素飞行（morph）本内核未实现
    （20260826 demo 实测效果差），三前提缺一不可；渲染前跑反呆板 22 条审计（anti-flat-audit.md）。
 8. **渲染授权门（2026-09-01 起强制，取代旧"两步生成法则"）**：无 `preview.html` 人工确认禁止导出 MP4——
    ① preview 与 index 同版 ② 用户本会话明确满意 ③ 三道门禁绿。完整条款见 PIPELINE.md「渲染授权门」。
@@ -36,7 +36,7 @@
     UI 卡片与文字挂在 Track 1（`z-index: 10`），层级分明。
 12. **HTML5 视频网页满帧播放 vs 频繁 Seek 避坑（2026-08-31 性能铁律）**：
     严禁用 GSAP 逐帧修改 `video.currentTime`（会造成显卡硬件解码器频繁排队重寻关键帧，导致帧率骤降至 5~10fps 发生灾难级卡顿）。
-    播放时必须由浏览器原生硬件解码驱动（`video.play()`/`pause()`），网页播放器（`make-preview.mjs`）自动调度当前活跃视频播放并暂停后台视频，
+    播放时必须由浏览器原生硬件解码驱动（`video.play()`/`pause()`），播放交给 `npx hyperframes preview`，它自动调度当前活跃视频播放并暂停后台视频，
     仅在用户手动拖拽滑杆或逐帧步进时触发单次精确 Seek。
 13. **跨场景同源素材同世界长镜头（2026-08-31 运镜铁律）**：
     相邻场景（如数据场 → 硬件生态 Bento）若共用同一环境机位素材，禁止拆分为两个独立视频从头重播（会导致切场时画面突变倒带）；
@@ -44,8 +44,8 @@
     仅前景 UI 换血，呈现极致丝滑的电影级同世界长镜头。
 14-18. **2026-09-01 视觉规范四则**（详情与代码都在权威文件里，此处不再复述）：
    先锋海报展信息架构 → design-language.md §5；粗野主义大字报与 15%~20% 微压字 → design-language.md §6
-   + skeletons/brutalist-poster.md（骨架六）；品牌角标顶层解耦 / 反空洞死区紧凑咬合 / 文案降噪
-   与 88-96px 标题 → design-language.md §6-7 + scene-skeletons.md 坑表；版本记录见 CHANGELOG。
+   + kit/layouts/index.mjs 的 anchor 族；品牌角标顶层解耦 / 反空洞死区紧凑咬合 / 文案降噪
+   与 88-96px 标题 → design-language.md §6-7 + pits.md；版本记录见 CHANGELOG。
 
 ## 二、视觉层（"方向 A 转播包装"已验证，体育/知识类可复用）
 
@@ -135,7 +135,7 @@
 
 ## 六、渲染与交付
 
-- **渲染授权门（2026-09-01 强制）**：日常看片/定调/验收一律 preview.html（make-preview.mjs 生成，零渲染）；
+- **渲染授权门（2026-09-01 强制）**：日常看片/定调/验收一律走 `npx hyperframes preview`（零渲染）；
   无 preview 人工确认禁止渲染，完整条款见 PIPELINE.md。无渲染抽帧：chrome-headless-shell `--screenshot` + `preview.html?t=秒`
 - 渲染前停 preview（防并发改文件 + 让出 CPU）
 - ffprobe 验收：无声片=单 h264 轨即正确；有声片必须 h264+aac 双轨、时长匹配

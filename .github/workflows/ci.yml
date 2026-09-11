@@ -7,119 +7,124 @@ on:
     branches: [ main ]
   workflow_dispatch:
     inputs:
-      full_render:
-        description: '是否跑全量成片渲染 (耗时约 15-30 分钟)'
+      render:
+        description: '是否额外渲染一部验收成片（较慢）'
         required: false
         default: false
         type: boolean
 
 jobs:
-  gates-validation:
-    name: 7-Gate 质量门禁全检
+  # ---------------------------------------------------------------
+  # 第一层：不需要浏览器。运行时自测 + 结构自检 + 端到端生成 + 差异报告。
+  # 这一层是"真正的单元测试"——旧版没有，它的"测试"是拿 7 部 example 跑门禁，
+  # 而那些门禁里有两个平凡通过、一个永远 exit 0。
+  # ---------------------------------------------------------------
+  kernel:
+    name: 运行时自测与端到端生成
     runs-on: ubuntu-latest
     steps:
-      - name: 检出代码
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: 设置 Node.js 环境
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: 安装 Chromium 与依赖
+      - name: 运行时自测（35 项断言）
+        run: npm test
+
+      - name: 全库链接自检
+        run: npm run check:links
+
+      - name: 端到端：生成两部不同 brief 的成片 + 差异报告
+        run: node cli/vmk.mjs demo --out "$RUNNER_TEMP/vmk-demo"
+
+      - name: 断言产物确实生成且带合成契约
+        run: |
+          set -e
+          for d in demo-hardware-launch demo-tea-ritual; do
+            f="$RUNNER_TEMP/vmk-demo/$d/index.html"
+            test -f "$f" || { echo "缺少 $f"; exit 1; }
+            grep -q 'data-composition-id="main"' "$f" || { echo "$d 缺 composition-id"; exit 1; }
+            grep -q 'data-duration=' "$f" || { echo "$d 缺 duration"; exit 1; }
+            grep -q 'window.__timelines\["main"\]' "$f" || { echo "$d 未注册时间轴"; exit 1; }
+            echo "$d OK ($(wc -c < "$f") bytes)"
+          done
+
+      - name: 断言两部成片在结构上确实不同（反过拟合回归）
+        run: node test/assert-diversity.mjs "$RUNNER_TEMP/vmk-demo"
+
+      - name: 断言确定性（同 spec 两次生成字节相同）
+        run: node test/assert-determinism.mjs "$RUNNER_TEMP/vmk-demo"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-compositions
+          path: ${{ runner.temp }}/vmk-demo/*/index.html
+
+  # ---------------------------------------------------------------
+  # 第二层：需要浏览器。跑平台自己的全量门禁——比旧版自制的三个脚本更全，
+  # 且不会像旧版那样"平凡通过"。
+  # ---------------------------------------------------------------
+  platform-gate:
+    name: 平台全量门禁（hyperframes check）
+    needs: kernel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 安装 Chromium
         run: |
           sudo apt-get update
           sudo apt-get install -y chromium-browser
 
-      - name: 全库链接自检 (check-links)
-        run: node scripts/check-links.mjs
+      - name: 生成验收用成片
+        run: node cli/vmk.mjs demo --out "$RUNNER_TEMP/vmk-demo"
 
-      - name: 运行 G1 分镜表机器门禁 (storyboard-lint)
-        run: |
-          echo "=== 检查五部旗舰示例分镜表 ==="
-          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/perspective-web-showcase/workflow/storyboard.md
-          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/precision-tech-hardware/workflow/storyboard.md
-          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/warm-editorial-lifestyle/workflow/storyboard.md
-          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/brutalist-algorithm-topology/workflow/storyboard.md
-          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/cyber-neural-terminal/workflow/storyboard.md
-          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/aerospace-countdown/workflow/storyboard.md
-          node skills/motion-recipes/scripts/storyboard-lint.mjs examples/four-seasons-letter/workflow/storyboard.md
-
-      - name: 运行 G5 设计规范门禁 (design-lint)
-        run: |
-          echo "=== 检查五部旗舰示例成片设计规范 ==="
-          node skills/motion-recipes/scripts/design-lint.mjs examples/perspective-web-showcase/index.html
-          node skills/motion-recipes/scripts/design-lint.mjs examples/precision-tech-hardware/index.html
-          node skills/motion-recipes/scripts/design-lint.mjs examples/warm-editorial-lifestyle/index.html
-          node skills/motion-recipes/scripts/design-lint.mjs examples/brutalist-algorithm-topology/index.html
-          node skills/motion-recipes/scripts/design-lint.mjs examples/cyber-neural-terminal/index.html
-          node skills/motion-recipes/scripts/design-lint.mjs examples/aerospace-countdown/index.html
-          node skills/motion-recipes/scripts/design-lint.mjs examples/four-seasons-letter/index.html
-
-      - name: 运行 G5 运动连续性门禁 (velocity-gate 自动接缝发现)
+      - name: 平台门禁（竖向）
         env:
           HYPERFRAMES_BROWSER_PATH: /usr/bin/chromium-browser
-        run: |
-          echo "=== 验证运动连续性与缓推无突跳 ==="
-          node skills/motion-recipes/scripts/velocity-gate.mjs examples/perspective-web-showcase/index.html
-          node skills/motion-recipes/scripts/velocity-gate.mjs examples/precision-tech-hardware/index.html
+        run: npx --yes hyperframes check "$RUNNER_TEMP/vmk-demo/demo-hardware-launch"
 
-      - name: 验证一体化门禁调度器 (gate-check 全量回归)
+      - name: 平台门禁（横向）
         env:
           HYPERFRAMES_BROWSER_PATH: /usr/bin/chromium-browser
-        run: npm test
+        run: npx --yes hyperframes check "$RUNNER_TEMP/vmk-demo/demo-tea-ritual"
 
-  smoke-snapshot:
-    name: 网页预览与冒烟快照抽检
-    needs: gates-validation
+  # ---------------------------------------------------------------
+  # 第三层：可选渲染。旧版的这一步因为 needs 了一个永远失败的任务而永远不可达。
+  # ---------------------------------------------------------------
+  render:
+    name: 渲染验收成片（可选）
+    if: ${{ github.event.inputs.render == 'true' }}
+    needs: [kernel, platform-gate]
     runs-on: ubuntu-latest
     steps:
-      - name: 检出代码
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: 设置 Node.js 环境
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: 生成网页预览播放器
-        run: |
-          node skills/motion-recipes/scripts/make-preview.mjs examples/perspective-web-showcase/index.html examples/perspective-web-showcase/preview.html
-
-      - name: 验证 preview.html 产物完整性
-        run: |
-          test -f examples/perspective-web-showcase/preview.html
-          grep -q "HyperFrames Web Player" examples/perspective-web-showcase/preview.html
-
-  full-render:
-    name: 全量成片渲染 (可选/手动触发)
-    if: ${{ github.event.inputs.full_render == 'true' || startsWith(github.ref, 'refs/tags/v') }}
-    needs: [gates-validation, smoke-snapshot]
-    runs-on: ubuntu-latest
-    steps:
-      - name: 检出代码
-        uses: actions/checkout@v4
-
-      - name: 设置 Node.js 环境
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: 安装 ffmpeg
+      - name: 安装依赖
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg chromium-browser
 
-      - name: 安装 HyperFrames CLI
-        run: npm install -g hyperframes
-
-      - name: 渲染旗舰示范成片
+      - name: 生成并渲染
+        env:
+          HYPERFRAMES_BROWSER_PATH: /usr/bin/chromium-browser
         run: |
+          node cli/vmk.mjs demo --out "$RUNNER_TEMP/vmk-demo"
+          cd "$RUNNER_TEMP/vmk-demo/demo-hardware-launch"
           mkdir -p renders
-          npx hyperframes render examples/precision-tech-hardware renders/precision-tech.mp4 --resolution portrait
+          npx --yes hyperframes render . -o renders/final.mp4
+          ffprobe -v error -show_entries stream=codec_name -of csv=p=0 renders/final.mp4
 
-      - name: 上传成片产物
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: demo-renders
-          path: renders/*.mp4
+          name: rendered-film
+          path: ${{ runner.temp }}/vmk-demo/demo-hardware-launch/renders/*.mp4

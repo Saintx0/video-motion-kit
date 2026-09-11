@@ -1,13 +1,23 @@
-# 归档产物(发布用 zip 不入库)
+# 依赖与缓存
+node_modules/
+
+# vmk 的验收产物（demo / 项目输出）
+demo-out/
+snapshots/
+snapshots-diff/
+renders/
+delivery/
+variants.html
+*.diff-*.preview.html
+
+# 探针临时文件
+_velocity-probe*.html
+_*.html
+
+# 归档产物（发布用 zip 不入库）
 *.zip
+
 # 系统垃圾
 Thumbs.db
 desktop.ini
 .DS_Store
-# 探针临时文件
-_velocity-probe*.html
-_*.html
-# 依赖与缓存
-node_modules/
-snapshots/
-

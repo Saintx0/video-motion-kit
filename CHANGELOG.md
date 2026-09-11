@@ -1,5 +1,87 @@
 # CHANGELOG
 
+## v0.7.0 — 2026-09-12（**系统性重写：从「配方库」到「运行时」**）
+
+> 破坏性版本。仓库 24.0 MB → 0.5 MB。重写依据、诊断证据与验收结果见 [REWRITE.md](REWRITE.md)。
+
+### 诊断（为什么必须重写）
+
+- 旧版是**配方库**：7 部示范成片 + 11 份可复制的场景骨架 + 20 篇工艺散文。
+  它管住了下限，但 Agent 的产出路径是「读一部示范片 → 照抄编排 → 从骨架 md 复制 HTML」，
+  产出空间 ≈ `11 骨架 × 7 示范片` 的排列组合——**不是发明画面，是挑模板改字**。
+- **反重复系统把自己的样板房排除在外**：`diversity.config.json` 写着 `exempt: ["examples/"]`。
+  制度性后果：`cyber-neural-terminal` 与 `precision-tech-hardware` 归一化后 **JS 51% 逐位相同**；
+  7 部 `index.html` 里 30–45% 是逐字重复的脚手架。
+- **CI 是红的**：`ci.yml:92` 的 grep 字符串全库 0 命中，`smoke-snapshot` 必失败，
+  `full-render` 因此**永远不可达**。
+- **运动门禁平凡通过**：`velocity-gate` 默认选择器 `.ph img` 在 7 部示范片中 **0 命中**，
+  6 部直接走"逐 clip"分支放行。
+- **契约文档随平台腐烂**：`core/contracts.md` 用整节教人手写 clip 显隐逻辑，
+  而实测确认 hyperframes 0.8.33 **已由框架接管**——那份指导已过时且有害。
+
+### 新增：`kit/` 运行时（纯 ESM，零 npm 依赖）
+
+- `core/`：确定性 PRNG（含**派生随机流**，加维度不会重洗全片）· OKLCH 色彩 + WCAG 反解 ·
+  七维基因 · 设计 token · 字体角色 · 三层景深 · **契约常量（唯一权威）** · 文档组装
+- `motion/`：运镜 · 入场（waterfall / maskRise / blurIn）· 强调与 count-up · 环境层 ambient
+- `seams/`：cut / ctc / zoomThrough / mask（**全部用 set+to 而非 fromTo**，见下）
+- `graphics/`：生成期 SVG 图解原语（趋势/拓扑/柱状/draw-on）+ 确定性 canvas 氛围运行时
+- `layouts/`：**7 个参数化布局族**（anchor / split / stack / field / rail / diagram / mosaic）
+- `planner/`：种子 + 账本约束的抽样器（反重复的硬约束落点）· 距离度量 · 账本 · 风格包加载 · 12 种影片级叙事形态
+- `verify/`：生成期不变量 + **冒烟求值**（把产出脚本放进桩件环境跑一遍）
+- `build.mjs` · `delivery.mjs` · `audio/`（BPM 检测 + 拍线表）
+
+### 新增：`cli/vmk.mjs`（唯一入口，取代 17 个各自为政的脚本）
+
+`new` · `build` · `verify` · `demo` · `delivery` · `ledger` · `beats` · `bpm`
+
+### 正确的做法变了
+
+- **契约只写在机器可读处**，散文只做指针。生成期自检 + 平台 lint 双重把关。
+- **正确性由构造保证**：对比度是**反解**出来的，不是配完再检查。
+- **布局族必须参数化**——禁止提交写死版式的"骨架"，这是防同质化的设计约束（见 CONTRIBUTING）。
+- **能机器判定的经验写进 `kit/verify`**，不只写散文。
+
+### 删除（破坏性）
+
+- `examples/`（23 MB / 7 部示范成片）——**过拟合的源头**。锚点改为运行时 + 风格包 + `npm run demo` 按需生成。
+- `skills/motion-recipes/skeletons/`（11 份可复制骨架）——被参数化布局族取代。
+- `skills/motion-recipes/scripts/`（17 个脚本 3254 行）——能力并入 `kit/` 与 `cli/`。
+- `morph-kit.js`（36 KB，**从未被任何成片使用过**）· `viz-dsl.js`（被 `kit/graphics/svg.mjs` 取代）
+- `scripts/sync-workspace.mjs`（双头同步的历史包袱）· `ROADMAP.md`（被 REWRITE.md 取代）
+- 过时文档：`scene-skeletons.md` · `storyboard-template.md` · `morph-kit.md` · 两个 0.3KB 的 transitions 桩
+
+### 保留并重组
+
+- `knowledge/`：散文知识库（坑表 / 动效配方 / 视觉语言 / 设计依据 / 音频）
+- `styles/`：16 个风格包（纯数据，加风格=加目录）· `forms/forms.json`：12 种影片级叙事形态
+- `PLAYBOOK.md`（环境坑与血泪史）
+
+### 实测发现并修掉的真 bug
+
+1. 中灰配色对比度只有 2.47:1 —— 明暗方向判界用了 0.5 亮度，真正的交叉点是相对亮度 **0.1791**
+2. 中明度带**无解** —— `bg` 与 `surface` 分跨 WCAG 交叉点两侧时不存在达标的文字色；
+   改为约束设计空间（表面色朝远离交叉点偏移 + 底色推离死区）
+3. 浏览器 `dir is not defined` —— tween 字符串把变量名当字面量发射；新增生成期冒烟求值兜底
+4. `compare` 场景渲染成空网格 —— `stack` 布局不认 `sides` 字段
+5. 入场 tween 指向不存在的 `.ch` —— 布局声明 `maskReady`，动效据此降级
+6. 下一场在接缝前提前可见 —— 接缝 `fromTo` 的 from 值在编写时互相覆盖，改为 `set`+`to`
+7. 装饰光斑被判"内容溢出" —— 加 `data-layout-ignore`
+8. 交叉淡化期文字重叠告警 —— 构造期给参与动画的入场文字块标 `data-layout-allow-overlap`
+9. `rail` 布局元素跳位 —— CSS 居中 transform 与 GSAP tween 互相覆盖（旧库坑表早有此条，实现时仍踩到）
+
+### 验收（全部实测）
+
+| 项目 | 结果 |
+|---|---|
+| 平台门禁 | 4 部不同配置的成片 `npx hyperframes check` **全绿**（含 9:16 / 16:9 / 含素材 / 含图解与 canvas） |
+| 对比度 | 1528 组配色扫描全部 ≥4.5:1；成片 11–27/27 text checks 通过 |
+| 确定性 | 同 spec 两次生成**字节相同** |
+| 反过拟合 | 两个不同 brief 的成片在 **8/13 维**结构性不同；像素层面同序号帧平均差 **46.2/255** |
+| 自测 | `npm test` **35 通过 / 0 失败**（旧版零单元测试） |
+
+---
+
 ## v0.6.7 — 2026-09-11（实战反哺：实拍商业视频去框立骨 · 四阶深空阴影 · 独立浏览器原生驱动）
 
 - **实拍商业视频动态包装四铁律（OUT/20260907-floating-island-packaging 实战回流）**：

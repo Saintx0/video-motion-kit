@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /* check-links —— 全库 Markdown 相对链接自检（重构防回归）
  *
- * 为什么存在：v0.5.0 结构重组（skeletons/ styles/ core/ 拆分、transitions 合并）后，
+ * 为什么存在：结构重组（删除 examples/、references/ → knowledge/、脚本收敛进 kit/）后，
  * 指针断链是最大的静默回归源。本脚本扫描仓库 Markdown 的相对链接（含图片/代码文件），
  * 校验目标存在；断链 → 退出码 1，CI 拦截。
  *
  * 用法：node scripts/check-links.mjs [--root <dir>]
- * 范围：README/PIPELINE/PLAYBOOK/CONTRIBUTING/CHANGELOG + skills/** + examples/**（跳过 CHANGELOG 的历史锚点不豁免——链接只查文件存在性）
+ * 范围：全仓 *.md（CHANGELOG 的历史条目同样检查——链接只查文件是否存在性）
  */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
