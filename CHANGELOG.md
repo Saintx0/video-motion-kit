@@ -1,6 +1,22 @@
 # CHANGELOG
 
+## v0.6.7 — 2026-09-11（实战反哺：实拍商业视频去框立骨 · 四阶深空阴影 · 独立浏览器原生驱动）
+
+- **实拍商业视频动态包装四铁律（OUT/20260907-floating-island-packaging 实战回流）**：
+  - **去框立骨（Containerless Kinetic Typography）**：彻底推翻实拍运镜视频套用 Bento 实心矩形/卡片边框的“视频贴 PPT”反模式。文字裸浮于视频画面，仅以单边 6px 荧光绿/高亮立骨线（`.accent-rail`）与 44px 等宽大序号引导视线；
+  - **四阶深空文字阴影（Quad-layer Deep Shadow）**：通过 4 层重叠阴影（`0 2px 4px` 到 `0 24px 60px`）建立光学激光外轮廓，在任何高反光球场顶棚与复杂运动背景下实现 100% 辨识度，同时 100% 维持底层原片通透度与流动感；
+  - **核心转化行动项大字化（64px~84px）**：商业转化信息（`留言 / 私信`、`内测资格`）坚决打破小盒子限制，飙升至 **64px** 加粗呈现；主标题 **84px~112px**；
+  - **商业文案解耦与抗断行**：时间胶囊 Badge 独立设置 `white-space: nowrap` 与 `display: inline-flex`，副标弹性自适应并用中圆点 `·` 分隔，防止客户改文案时单字尴尬掉行（如“日”单字换行）；
+  - **去英文装饰降噪**：坚决剔除假洋气、占层级的英文装饰小标（如 `AIR DOME SPORTS COMPLEX`、装饰栏目标），商业信息纯粹化。
+- **正样本库新增 #9**：登记至 `references/highlights.md`（去框立骨与四阶深空文字阴影），建立实拍视频包装的审美标杆。
+- **场景骨架与坑表 B 扩展**：
+  - `skeletons/bg-video.md` 扩充「实拍商业视频动态包装模式（Commercial Live-Action Video Packaging）」全套 CSS 与版式；
+  - `references/scene-skeletons.md` 坑表 B 新增 4 条实战排查项（实拍视频 Bento PPT 感、假英文小字降噪、活动文案断行、裸 index 播放）。
+- **独立浏览器交互驱动契约（Standalone Browser Interactive Runner Contract）**：
+  - 沉淀至 `core/contracts.md` 与 `PLAYBOOK.md` §四：在保持 HyperFrames headless 逐帧求值（`paused: true`）契约不变的前提下，通过 `!navigator.webdriver && !window.__HF_HEADLESS__ && !location.pathname.endsWith("preview.html")` 严格三层守卫，为普通浏览器双击打开提供全屏居中自适应无滚动条缩放，并挂载轻量居中播放按钮与 Space 快捷键，同步唤醒 GSAP、视频与音频，根治「index有bug，打开播放不了」的用户反馈。
+
 ## v0.6.6 — 2026-09-06（剪映就绪包：补上画面轨到成片之间的交接断板）
+
 
 - **新增 `scripts/make-delivery.mjs`（`npm run delivery -- <项目目录>`）**：渲染授权门通过后、
   进剪映前跑一次，把分镜表与 composition 的既有信息**纯转译**成 `delivery/` 交接包——

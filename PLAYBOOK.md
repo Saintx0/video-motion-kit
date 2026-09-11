@@ -65,6 +65,13 @@
 - 实物道具（网球等）：分层 SVG（径向受光渐变+白缝线+AO 椭圆+drop-shadow）能过眯眼测试；
   AI 实拍抠图更佳（需 OPENAI_API_KEY）
 - 图标级简陋元素（线稿奖杯类）→ 升级为渐变填充+描边+高光的"伪 3D"SVG
+- **实拍商业视频动态包装四铁律（2026-09-11 实测，20260907-floating-island-packaging）**：
+  - **去框立骨（Containerless Kinetic Typography）**：实拍动态画面（航拍/运镜/场馆）上严禁套用 Bento 实心矩形或封闭卡片底色（会导致强烈的“视频上贴 PPT”廉价感，并压扁字号）。文字直接裸浮在画面上，仅以单边 6px 荧光绿/高亮立骨线（`.accent-rail`）与 44px 等宽大序号建立视线导轨；
+  - **四阶深空文字阴影（Quad-layer Deep Shadow）**：0 实心框、0 遮光 scrim 依赖——文字直接浮动于实景之上，采用四阶深度阴影堆栈（`text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 6px 16px rgba(0,0,0,0.8), 0 16px 36px rgba(0,0,0,0.7), 0 24px 60px rgba(0,0,0,0.6);`），在任何高亮球场顶棚、复杂背景反光下均达到 100% 激光级文字辨识度，同时底层原片 100% 通透流动；
+  - **核心转化行动项大字化（64px~84px）**：商业核心转化项（`留言 / 私信`、`内测资格`）绝不缩在 28-34px 小盒子里，直接拉大到 **64px** 加粗呈现，主标题 **84px~112px**，形成不可忽视的第一视觉冲力；
+  - **去英文装饰降噪**：坚决剔除假洋气、占层级的英文装饰小标（如 `AIR DOME SPORTS COMPLEX`、装饰栏目标），避免稀释核心商业号召；
+  - **商业文案解耦与抗断行**：时间标签与状态文案物理拆分，胶囊 Badge 强制 `white-space: nowrap` 与 `display: inline-flex`，副标弹性自适应并用中圆点 `·` 分隔，防止客户改文案时单字掉行（如“日”单独换行）。
+
 
 ## 三、运镜层
 
@@ -95,6 +102,8 @@
 | Wikimedia/Commons 国内超时；Unsplash napi 401 | Unsplash/Pexels **CDN 直链**可用（需已知图片 ID，下载小图拼 contact sheet 一次审）；用户供图最稳 |
 | OPENAI_API_KEY 未配置 | super-video-maker 的 AI 生图/Seedance 不可用；先图库+用户供图，key 到位后升级 |
 | check 的对比度警告 | 照片场景加 scrim / 压 brightness，别调文字颜色迁就 |
+| 双击 index.html 在普通浏览器静止/无声无法播放（2026-09-11 实测） | HyperFrames 时间轴默认 `paused: true`（供 headless 逐帧求值），且普通浏览器禁止未交互音频自动播放（Autoplay Policy） | 注入独立浏览器交互驱动（Standalone Browser Interactive Runner）：以 `!navigator.webdriver && !window.__HF_HEADLESS__ && !location.pathname.endsWith("preview.html")` 严格隔离 headless CLI 渲染；自适应居中缩放窗口；居中提供轻量播放按钮与 Space 键监听，一键同步唤醒 GSAP timeline、video 与 audio（详见 core/contracts.md） |
+
 
 ## 五、可复用资产
 

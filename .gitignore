@@ -9,3 +9,5 @@ _velocity-probe*.html
 _*.html
 # 依赖与缓存
 node_modules/
+snapshots/
+

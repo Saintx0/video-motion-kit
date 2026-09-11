@@ -69,4 +69,114 @@ tl.to("#el-s2 .hero", { x: -80, opacity: 0, duration: 0.35, ease: "power2.in" },
 tl.set("#el-s2", { autoAlpha: 0 }, 12.35);
 ```
 
+
+
+### 3. 实拍商业视频动态包装模式（去框立骨 · 四阶深空阴影 · 大字号行动转化，2026-09-11 实测）
+
+适用：探店实拍、场馆宣传、商业活动招募、品牌成片二次包装。  
+核心：**0 实心卡片框、0 遮光 scrim 依赖、去无意义假洋气英文装饰**，文字直接裸浮在画面上，依靠四阶深空文字阴影确保 100% 激光级辨识度，辅以单边 6px 高亮立骨线与 64px~84px 超大转化字号。
+
+```css
+/* 实拍视频动态包装核心 CSS */
+:root {
+  --c-volt: #D4FF00;      /* 电光黄绿强调色 */
+  --c-white: #FFFFFF;     /* 皓白大字 */
+  --c-deep: #0A0E1A;      /* 纯黑深底 */
+  --font-display: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Bahnschrift", "Segoe UI", monospace;
+  /* 四阶深空阴影堆栈：0 实心卡片下，在任何高反光球场顶棚/复杂运动背景下实现 100% 激光级文字轮廓 */
+  --shadow-deep-4: 
+    0 2px 4px rgba(0,0,0,0.9),
+    0 6px 16px rgba(0,0,0,0.8),
+    0 16px 36px rgba(0,0,0,0.7),
+    0 24px 60px rgba(0,0,0,0.6);
+}
+
+/* 巨幅通透大字 */
+.headline-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--c-white);
+  text-shadow: var(--shadow-deep-4);
+}
+.hl-volt {
+  color: var(--c-volt);
+  text-shadow: 
+    0 0 24px rgba(212,255,0,0.45),
+    var(--shadow-deep-4);
+}
+
+/* 单边 6px 高亮立骨线（取代闭合实心卡片框） */
+.accent-rail {
+  width: 6px;
+  height: 100%;
+  min-height: 72px;
+  background: var(--c-volt);
+  box-shadow: 0 0 16px rgba(212,255,0,0.5);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* 64px 核心转化行动项 */
+.cta-metric-pure {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.cta-num {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 900;
+  color: var(--c-volt);
+  line-height: 1;
+  text-shadow: var(--shadow-deep-4);
+}
+.cta-title {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 900;
+  color: var(--c-white);
+  line-height: 1.1;
+  text-shadow: var(--shadow-deep-4);
+  white-space: nowrap;
+}
+.cta-desc {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.95);
+  text-shadow: var(--shadow-deep-4);
+  margin-top: 6px;
+}
+
+/* 商业文案弹性解耦行：标签 + 副标（中圆点分隔，绝不断行） */
+.lead-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+.cta-badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--c-volt);
+  color: #0A0E1A;
+  font-size: 24px;
+  font-weight: 900;
+  padding: 6px 18px;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(212,255,0,0.3);
+  white-space: nowrap;
+}
+.sub-lead {
+  font-size: 32px;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-shadow: var(--shadow-deep-4);
+  white-space: nowrap;
+}
+```
+
 ---

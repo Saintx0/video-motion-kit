@@ -127,3 +127,108 @@ canvas 元素每帧重绘必须是**纯函数** `draw(t, seed)`——画面只�
   输出路径不再是第二个位置参数。
 - 耗时基线：5s 竖屏 30fps 单场景 ≈15s（worker 启动+编码占大头）；filter blur/ghost 副本/canvas
   ambient 层对耗时**无可见增量**（13.8s vs 14.9s 同量级）。
+
+---
+
+## 独立浏览器交互驱动契约（Standalone Browser Interactive Runner，2026-09-11 实测）
+
+> **为什么需要**：HyperFrames 的时间轴契约必须保持 `paused: true`（供 headless 引擎逐帧求值截帧）。当用户或客户**在桌面直接双击 `index.html`** 用普通浏览器（Chrome / Edge）打开查看时，既无 headless driver 驱动，也没有 `preview.html` 外部播放器外壳，画面停滞在第 0 帧且静音，引发「index有bug，打开播放不了」的误解与返工。
+
+### 运行环境隔离铁律（强制守卫）
+
+驱动代码必须用以下三层环境守卫包裹，**严禁裸跑**，确保 100% 不污染 CLI headless 截帧渲染、不干扰 `make-preview.mjs`：
+
+```javascript
+(function initStandaloneBrowserRunner() {
+  // 严格环境隔离守卫：
+  // 1. navigator.webdriver 为 true 时为 headless 渲染进程，立即退出
+  // 2. window.__HF_HEADLESS__ 为 true 时为 hyperframes 环境，立即退出
+  // 3. 当前 URL 命中 preview.html 时，已有 make-preview 播放器接管，立即退出
+  if (navigator.webdriver || window.__HF_HEADLESS__ || location.pathname.endsWith("preview.html")) {
+    return;
+  }
+
+  const root = document.getElementById("root");
+  if (!root) return;
+
+  // 1. 窗口视口自适应居中缩放（无滚动条）
+  document.body.style.margin = "0";
+  document.body.style.padding = "0";
+  document.body.style.overflow = "hidden";
+  document.body.style.backgroundColor = "#000";
+  document.body.style.height = "100vh";
+  document.body.style.width = "100vw";
+
+  const targetW = parseFloat(root.dataset.width || "1920");
+  const targetH = parseFloat(root.dataset.height || "1080");
+
+  function resizeRoot() {
+    const scale = Math.min(window.innerWidth / targetW, window.innerHeight / targetH);
+    root.style.position = "absolute";
+    root.style.left = "50%";
+    root.style.top = "50%";
+    root.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    root.style.transformOrigin = "center center";
+  }
+  window.addEventListener("resize", resizeRoot);
+  resizeRoot();
+
+  // 2. 居中交互式播放按钮（解决浏览器 Autoplay Policy 限制）
+  const playOverlay = document.createElement("div");
+  playOverlay.id = "browser-play-trigger";
+  playOverlay.style.cssText = `
+    position: fixed; inset: 0; z-index: 99999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.55); backdrop-filter: blur(8px); cursor: pointer;
+    color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: opacity 0.3s ease;
+  `;
+  playOverlay.innerHTML = `
+    <div style="width: 88px; height: 88px; border-radius: 50%; background: #D4FF00; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 32px rgba(212,255,0,0.4); margin-bottom: 20px;">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="#0A0E1A" style="margin-left: 4px;"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+    <div style="font-size: 20px; font-weight: 700; letter-spacing: 0.1em; color: #FFFFFF;">点击或按 Space 播放预览</div>
+    <div style="font-size: 14px; opacity: 0.65; margin-top: 8px;">音画同步 · 独立浏览器原生驱动</div>
+  `;
+  document.body.appendChild(playOverlay);
+
+  const tl = window.__timelines && window.__timelines["main"];
+  const mediaElements = Array.from(document.querySelectorAll("video, audio"));
+  let isPlaying = false;
+
+  function togglePlay() {
+    if (!tl) return;
+    if (!isPlaying) {
+      if (tl.progress() >= 1) tl.restart();
+      else tl.play();
+      mediaElements.forEach(m => m.play().catch(() => {}));
+      playOverlay.style.opacity = "0";
+      playOverlay.style.pointerEvents = "none";
+      isPlaying = true;
+    } else {
+      tl.pause();
+      mediaElements.forEach(m => m.pause());
+      playOverlay.style.opacity = "1";
+      playOverlay.style.pointerEvents = "auto";
+      isPlaying = false;
+    }
+  }
+
+  playOverlay.addEventListener("click", togglePlay);
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      togglePlay();
+    }
+  });
+
+  if (tl) {
+    tl.eventCallback("onComplete", () => {
+      isPlaying = false;
+      playOverlay.style.opacity = "1";
+      playOverlay.style.pointerEvents = "auto";
+    });
+  }
+})();
+```
+
